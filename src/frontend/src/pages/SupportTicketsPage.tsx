@@ -14,7 +14,7 @@ import PageHeader from "../components/layout/PageHeader";
 import AdvancedSearchFilters from "../components/tickets/AdvancedSearchFilters";
 import useJson from "../hooks/useJson";
 import usePaginatedList from "../hooks/usePaginatedList";
-import { shouldUseLightTextOnColor } from "../utils/formatting";
+import { shouldUseLightTextOnColor, toQueryString } from "../utils/formatting";
 import useNumberShortcuts from "../hooks/useNumberShortcuts";
 import { SmartLink } from "../utils/routing";
 import {
@@ -284,13 +284,67 @@ export default function SupportTicketsPage({
     getPath: (ticket) => ticket?.detailPath,
   });
 
+  const [exporting, setExporting] = useState(false);
+  const [exportError, setExportError] = useState<string | null>(null);
+  // The export carries the same filters as the list (the search term, or the
+  // advanced criteria) and the sort, but not the page, so every row is exported.
+  const urlQuery = toQueryString({
+    ...extraParams,
+    sort: sort || undefined,
+    dir: dir || undefined,
+  });
+  const exportUrl = useMemo(
+    () => `${apiBase}${advancedSearch ? "/search" : ""}/export${urlQuery}`,
+    [apiBase, advancedSearch, urlQuery],
+  );
+
+  const exportHandler = async () => {
+    setExporting(true);
+    setExportError(null);
+    try {
+      const res = await fetch(exportUrl, {
+        credentials: "same-origin",
+        headers: { "X-Billetsys-Client": "react" },
+      });
+      if (!res.ok) {
+        throw new Error(
+          res.status === 401
+            ? "You need to sign in again."
+            : "Unable to export.",
+        );
+      }
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "tickets-" + currentView + ".csv";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+    } catch (error) {
+      setExportError(
+        error instanceof Error ? error.message : "Unable to export tickets.",
+      );
+    } finally {
+      setExporting(false);
+    }
+  };
+
   return (
     <div className="w-full mx-auto mt-2">
       <PageHeader
         title={pageTitle}
         actions={
-          showCreateButton ? (
-            <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-2">
+            <Button
+              variant="outline"
+              onClick={exportHandler}
+              disabled={exporting || totalItems === 0}
+            >
+              {exporting ? "Exporting..." : "Export CSV"}
+            </Button>
+            {showCreateButton ? (
               <Button asChild>
                 <SmartLink
                   href={ticketsState.data?.createPath || createFallbackPath}
@@ -298,10 +352,16 @@ export default function SupportTicketsPage({
                   Create
                 </SmartLink>
               </Button>
-            </div>
-          ) : undefined
+            ) : null}
+          </div>
         }
       />
+
+      {exportError ? (
+        <p className="px-2 pt-2 text-sm font-medium text-destructive">
+          {exportError}
+        </p>
+      ) : null}
 
       <div className="w-full">
         {advancedSearch ? (
