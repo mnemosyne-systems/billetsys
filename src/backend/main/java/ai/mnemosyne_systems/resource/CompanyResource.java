@@ -19,7 +19,6 @@ import ai.mnemosyne_systems.model.User;
 import ai.mnemosyne_systems.util.AuthHelper;
 import io.smallrye.common.annotation.Blocking;
 import jakarta.annotation.security.RolesAllowed;
-import jakarta.servlet.http.HttpServletRequest;
 import jakarta.transaction.Transactional;
 import jakarta.ws.rs.BadRequestException;
 import jakarta.ws.rs.Consumes;
@@ -136,7 +135,7 @@ public class CompanyResource {
             @FormParam("levelIds") java.util.List<Long> levelIds,
             @FormParam("entitlementDates") java.util.List<String> entitlementDates,
             @FormParam("entitlementDurations") java.util.List<Integer> entitlementDurations,
-            @FormParam("phoneNumber") String phoneNumber, @Context HttpServletRequest request) {
+            @FormParam("phoneNumber") String phoneNumber, @Context org.jboss.resteasy.spi.HttpRequest request) {
         Company company = Company.findById(id);
         if (company == null) {
             throw new NotFoundException();
@@ -154,7 +153,7 @@ public class CompanyResource {
         company.timezone = timezoneId != null ? Timezone.findById(timezoneId) : null;
         company.phoneNumber = phoneNumber;
         List<Long> previousMemberIds = company.users.stream().map(member -> member.id).toList();
-        if (request.getParameterMap().containsKey("userIds") || request.getParameterMap().containsKey("tamIds")) {
+        if (request.getFormParameters().containsKey("userIds") || request.getFormParameters().containsKey("tamIds")) {
             company.users.clear();
             company.users.addAll(resolveUsers(userIds, tamIds, company.id));
         }
