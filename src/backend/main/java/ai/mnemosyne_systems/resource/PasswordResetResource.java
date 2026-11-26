@@ -10,8 +10,6 @@ package ai.mnemosyne_systems.resource;
 
 import ai.mnemosyne_systems.model.PasswordResetToken;
 import ai.mnemosyne_systems.model.User;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import io.quarkus.elytron.security.common.BcryptUtil;
 import io.quarkus.mailer.Mail;
 import io.quarkus.mailer.Mailer;
@@ -39,6 +37,8 @@ import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.Optional;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 @Path("/api/password-reset")
 @Consumes(MediaType.APPLICATION_JSON)

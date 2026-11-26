@@ -8,20 +8,19 @@
 
 package ai.mnemosyne_systems.infra;
 
-import com.fasterxml.jackson.core.StreamReadConstraints;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import io.quarkus.jackson.ObjectMapperCustomizer;
+import io.quarkus.jackson.JsonFactoryBuilderCustomizer;
 import jakarta.inject.Singleton;
+import tools.jackson.core.StreamReadConstraints;
+import tools.jackson.core.json.JsonFactoryBuilder;
 
 @Singleton
-public class JacksonConstraintsCustomizer implements ObjectMapperCustomizer {
+public class JacksonConstraintsCustomizer implements JsonFactoryBuilderCustomizer {
 
     // 50 MiB binary uploads expand to roughly 67 MiB as base64 data URLs.
     private static final int MAX_JSON_STRING_LENGTH = 75 * 1024 * 1024;
 
     @Override
-    public void customize(ObjectMapper objectMapper) {
-        objectMapper.getFactory().setStreamReadConstraints(
-                StreamReadConstraints.builder().maxStringLength(MAX_JSON_STRING_LENGTH).build());
+    public void customize(JsonFactoryBuilder builder) {
+        builder.streamReadConstraints(StreamReadConstraints.builder().maxStringLength(MAX_JSON_STRING_LENGTH).build());
     }
 }

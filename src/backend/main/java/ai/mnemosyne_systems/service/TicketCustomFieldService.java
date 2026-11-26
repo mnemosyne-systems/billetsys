@@ -11,9 +11,6 @@ package ai.mnemosyne_systems.service;
 import ai.mnemosyne_systems.model.CustomField;
 import ai.mnemosyne_systems.model.Ticket;
 import ai.mnemosyne_systems.model.TicketCustomFieldValue;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import io.quarkus.cache.CacheInvalidateAll;
 import io.quarkus.cache.CacheResult;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -31,6 +28,9 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * Central custom-field definition lookup, validation and value persistence.
@@ -158,14 +158,14 @@ public class TicketCustomFieldService {
         JsonNode root;
         try {
             root = MAPPER.readTree(customFieldsJson);
-        } catch (JsonProcessingException ex) {
+        } catch (JacksonException ex) {
             throw badRequest("Custom fields must be valid JSON");
         }
         if (root == null || !root.isObject()) {
             throw badRequest("Custom fields must be a JSON object");
         }
         Map<Long, String> values = new LinkedHashMap<>();
-        Iterator<Map.Entry<String, JsonNode>> fields = root.fields();
+        Iterator<Map.Entry<String, JsonNode>> fields = root.properties().iterator();
         while (fields.hasNext()) {
             Map.Entry<String, JsonNode> entry = fields.next();
             Long fieldId;
@@ -185,7 +185,7 @@ public class TicketCustomFieldService {
             if (!node.isTextual()) {
                 throw badRequest("Custom field " + fieldId + " must be a string");
             }
-            values.put(fieldId, node.asText());
+            values.put(fieldId, node.asString());
         }
         return values;
     }
