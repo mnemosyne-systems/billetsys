@@ -2,32 +2,33 @@
  * Eclipse Public License - v 2.0
  *
  *   THE ACCOMPANYING PROGRAM IS PROVIDED UNDER THE TERMS OF THIS ECLIPSE
- *   PUBLIC LICENSE ("AGREEMENT"). ANY USE, REPRODUCTION OR DISTRIBUTION
- *   OF THE PROGRAM CONSTITUTES RECIPIENT'S ACCEPTANCE OF THIS AGREEMENT.
+ * PUBLIC LICENSE ("AGREEMENT"). ANY USE, REPRODUCTION OR DISTRIBUTION
+ * OF THE PROGRAM CONSTITUTES RECIPIENT'S ACCEPTANCE OF THIS AGREEMENT.
  */
 
 package ai.mnemosyne_systems.infra;
 
 import io.quarkus.runtime.LaunchMode;
-import jakarta.servlet.Filter;
-import jakarta.servlet.FilterChain;
-import jakarta.servlet.ServletException;
-import jakarta.servlet.ServletRequest;
-import jakarta.servlet.ServletResponse;
-import jakarta.servlet.annotation.WebFilter;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
+import io.vertx.core.buffer.Buffer;
+import io.vertx.core.http.HttpMethod;
+import io.vertx.ext.web.Router;
+import io.vertx.ext.web.RoutingContext;
+import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.enterprise.event.Observes;
 import java.io.IOException;
 import java.io.InputStream;
-import java.net.URI;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
 import java.util.List;
 import java.util.regex.Pattern;
 
-@WebFilter("/*")
-public class ReactShellFilter implements Filter {
+/**
+ * Serves the React shell for browser navigation requests without relying on the servlet stack. Serving the shell
+ * through a Vert.x route keeps Quinoa's production static resources reachable; the Undertow extension shadows them.
+ */
+@ApplicationScoped
+public class ReactShellRoute {
+
+    private static final int ROUTE_ORDER = 1000;
+    private static final String INDEX_RESOURCE = "META-INF/resources/index.html";
 
     private static final List<Pattern> SPA_PATHS = List.of(Pattern.compile("^/$"), Pattern.compile("^/login$"),
             Pattern.compile(
@@ -52,30 +53,30 @@ public class ReactShellFilter implements Filter {
             Pattern.compile("^/forgot-password$"), Pattern.compile("^/reset-password$"),
             Pattern.compile("^/manual(?:$|/[^/]+$)"));
 
-    @Override
-    public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain)
-            throws IOException, ServletException {
-        HttpServletRequest httpRequest = (HttpServletRequest) request;
-        HttpServletResponse httpResponse = (HttpServletResponse) response;
-        if (shouldCanonicalizeAppShell(httpRequest)) {
-            httpResponse.setHeader("Cache-Control", "no-store");
-            httpResponse.sendRedirect(canonicalAppLocation(httpRequest));
-            return;
-        }
-        if (shouldServeReactShell(httpRequest)) {
-            httpResponse.setHeader("Cache-Control", "no-store");
-            serveReactShell(httpRequest, httpResponse);
-            return;
-        }
-        chain.doFilter(request, response);
+    void register(@Observes Router router) {
+        router.route().order(ROUTE_ORDER).handler(this::handle);
     }
 
-    private boolean shouldServeReactShell(HttpServletRequest request) {
-        if (!"GET".equalsIgnoreCase(request.getMethod())) {
-            return false;
+    private void handle(RoutingContext context) {
+        if (context.request().method() != HttpMethod.GET) {
+            context.next();
+            return;
         }
-        String path = request.getRequestURI().substring(request.getContextPath().length());
-        String accept = request.getHeader("Accept");
+        String path = context.normalizedPath();
+        if (shouldCanonicalizeAppShell(context, path)) {
+            context.response().setStatusCode(302).putHeader("Cache-Control", "no-store")
+                    .putHeader("Location", canonicalAppLocation(context, path)).end();
+            return;
+        }
+        if (shouldServeReactShell(context, path)) {
+            serveReactShell(context);
+            return;
+        }
+        context.next();
+    }
+
+    private boolean shouldServeReactShell(RoutingContext context, String path) {
+        String accept = context.request().getHeader("Accept");
         if (!acceptsReactShell(accept, path)) {
             return false;
         }
@@ -99,11 +100,7 @@ public class ReactShellFilter implements Filter {
         };
     }
 
-    private boolean shouldCanonicalizeAppShell(HttpServletRequest request) {
-        if (!"GET".equalsIgnoreCase(request.getMethod())) {
-            return false;
-        }
-        String path = request.getRequestURI().substring(request.getContextPath().length());
+    private boolean shouldCanonicalizeAppShell(RoutingContext context, String path) {
         if (!path.equals("/app") && !path.equals("/app/") && !path.startsWith("/app/")) {
             return false;
         }
@@ -111,14 +108,13 @@ public class ReactShellFilter implements Filter {
                 || path.startsWith("/app/src/")) {
             return false;
         }
-        String accept = request.getHeader("Accept");
+        String accept = context.request().getHeader("Accept");
         return accept != null && (accept.contains("text/html") || accept.contains("application/xhtml+xml"));
     }
 
-    private String canonicalAppLocation(HttpServletRequest request) {
-        String path = request.getRequestURI().substring(request.getContextPath().length());
-        String query = request.getQueryString();
-        StringBuilder location = new StringBuilder(request.getContextPath());
+    private String canonicalAppLocation(RoutingContext context, String path) {
+        String query = context.request().query();
+        StringBuilder location = new StringBuilder();
         if (!path.equals("/app") && !path.equals("/app/")) {
             location.append(path.substring("/app".length()));
         } else {
@@ -130,35 +126,24 @@ public class ReactShellFilter implements Filter {
         return location.toString();
     }
 
-    private void serveReactShell(HttpServletRequest request, HttpServletResponse response)
-            throws IOException, ServletException {
-        HttpRequest shellRequest = HttpRequest.newBuilder(reactShellUri(request)).header("Accept", "text/html").GET()
-                .build();
-        try {
-            HttpResponse<InputStream> shellResponse = HttpClient.newHttpClient().send(shellRequest,
-                    HttpResponse.BodyHandlers.ofInputStream());
-            response.setStatus(shellResponse.statusCode());
-            shellResponse.headers().firstValue("content-type").ifPresentOrElse(response::setContentType,
-                    () -> response.setContentType("text/html;charset=UTF-8"));
-            try (InputStream body = shellResponse.body()) {
-                body.transferTo(response.getOutputStream());
-            }
-        } catch (InterruptedException ex) {
-            Thread.currentThread().interrupt();
-            throw new ServletException("Unable to load React shell.", ex);
+    private void serveReactShell(RoutingContext context) {
+        byte[] shell = readIndexHtml();
+        if (shell == null) {
+            // Development mode serves the index page through the Quinoa dev server.
+            context.response().putHeader("Cache-Control", "no-store");
+            context.reroute("/index.html");
+            return;
         }
+        context.response().putHeader("Cache-Control", "no-store").putHeader("Content-Type", "text/html;charset=UTF-8")
+                .end(Buffer.buffer(shell));
     }
 
-    private URI reactShellUri(HttpServletRequest request) {
-        String scheme = request.getScheme();
-        String host = request.getServerName();
-        int port = request.getServerPort();
-        String contextPath = request.getContextPath();
-        String defaultPortScheme = "https".equalsIgnoreCase(scheme) ? ":443" : ":80";
-        String portPart = ":" + port;
-        if (portPart.equals(defaultPortScheme)) {
-            portPart = "";
+    private byte[] readIndexHtml() {
+        ClassLoader classLoader = ReactShellRoute.class.getClassLoader();
+        try (InputStream stream = classLoader.getResourceAsStream(INDEX_RESOURCE)) {
+            return stream == null ? null : stream.readAllBytes();
+        } catch (IOException ex) {
+            return null;
         }
-        return URI.create(scheme + "://" + host + portPart + contextPath + "/index.html");
     }
 }

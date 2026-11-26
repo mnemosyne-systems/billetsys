@@ -31,7 +31,6 @@ import io.quarkus.elytron.security.common.BcryptUtil;
 import io.smallrye.common.annotation.Blocking;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
-import jakarta.servlet.http.HttpServletRequest;
 import jakarta.transaction.Transactional;
 import jakarta.ws.rs.BadRequestException;
 import jakarta.ws.rs.Consumes;
@@ -46,7 +45,6 @@ import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.WebApplicationException;
-import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import java.net.URI;
@@ -191,7 +189,7 @@ public class SupportResource {
             @FormParam("phoneNumber") String phoneNumber, @FormParam("phoneExtension") String phoneExtension,
             @FormParam("timezoneId") Long timezoneId, @FormParam("countryId") Long countryId,
             @FormParam("password") String password, @FormParam("type") String type,
-            @FormParam("companyId") Long companyId, @Context HttpServletRequest request) {
+            @FormParam("companyId") Long companyId) {
         if (name == null || name.isBlank()) {
             throw new BadRequestException("Username is required");
         }
