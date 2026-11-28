@@ -100,6 +100,21 @@ class ReportCacheTest extends AccessTestSupport {
                 .body("company.label", Matchers.not(Matchers.hasItem(COMPANY_B)));
     }
 
+    @Test
+    @TestSecurity(user = "tam-empty@mnemosyne-systems.ai", roles = "tam")
+    @JwtSecurity(claims = { @Claim(key = "email", value = "tam-empty@mnemosyne-systems.ai"),
+            @Claim(key = "sub", value = "tam-empty") })
+    void tamWithNoTicketedCompaniesReceivesEmptyReport() {
+        ensureUser("tam-empty", "tam-empty@mnemosyne-systems.ai", User.TYPE_TAM);
+        Long companyA = ensureCompany(COMPANY_A);
+        ensureTicket(companyA);
+        Long emptyCompany = ensureCompany("Report Cache Empty Company");
+        ensureCompanyUsers(emptyCompany, "tam-empty@mnemosyne-systems.ai");
+
+        RestAssured.given().get("/api/reports").then().statusCode(200).body("totalTickets", Matchers.equalTo(0))
+                .body("company", Matchers.empty());
+    }
+
     int reportTotal(Long companyId) {
         return RestAssured.given().queryParam("companyId", companyId).get("/api/reports").then().statusCode(200)
                 .extract().path("totalTickets");

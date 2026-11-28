@@ -83,6 +83,9 @@ public class ReportService {
                     : Company.list(
                             "select distinct c from Company c join c.users u where u = ?1 and exists (select t from Ticket t where t.company = c) order by c.name",
                             user);
+            if (companies.isEmpty()) {
+                return emptyReport();
+            }
             return buildReportData(companies, safePeriod);
         }
         return buildReportData(null, safePeriod);
