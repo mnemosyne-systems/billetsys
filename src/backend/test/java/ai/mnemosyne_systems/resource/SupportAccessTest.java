@@ -1163,4 +1163,17 @@ class SupportAccessTest extends AccessTestSupport {
         Assertions.assertEquals(requester.id, updatedTicket.requester.id);
     }
 
+    @Test
+    @TestSecurity(user = "support1@mnemosyne-systems.ai", roles = "support")
+    @JwtSecurity(claims = { @Claim(key = "email", value = "support1@mnemosyne-systems.ai"),
+            @Claim(key = "sub", value = "support1") })
+    void supportUserBootstrapOnlyOffersCreatableTypes() {
+        ensureUser("support1", "support1@mnemosyne-systems.ai", User.TYPE_SUPPORT);
+        Long companyId = ensureCompany("Support Bootstrap Co");
+
+        RestAssured.given().get("/api/support/users/bootstrap?companyId=" + companyId).then().statusCode(200)
+                .body("submitPath", Matchers.equalTo("/support/users"))
+                .body("types.value", Matchers.contains(User.TYPE_USER, User.TYPE_EXTERNAL));
+    }
+
 }
