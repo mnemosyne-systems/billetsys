@@ -44,7 +44,11 @@ final class CsvImportRows {
                 continue;
             }
             if (ch == '"') {
-                quoted = true;
+                if (field.isEmpty()) {
+                    quoted = true;
+                } else {
+                    field.append(ch);
+                }
             } else if (ch == ',') {
                 row.add(field.toString());
                 field.setLength(0);
