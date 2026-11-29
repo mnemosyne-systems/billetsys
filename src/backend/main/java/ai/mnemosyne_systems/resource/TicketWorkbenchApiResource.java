@@ -113,6 +113,8 @@ public class TicketWorkbenchApiResource {
         List<TicketCustomFieldService.CustomFieldView> customFields = ticketId == null
                 ? TicketCustomFieldService.toViews(ticketCustomFieldService.activeDefinitions())
                 : ticketCustomFieldService.valuesForTicket(ticket);
+        Long affectsVersionId = ticketId == null ? (defaultVersion == null ? null : defaultVersion.id())
+                : (ticket.affectsVersion == null ? null : ticket.affectsVersion.id);
         return new TicketFormResponse(ticketId == null ? "New ticket" : "Edit ticket",
                 ticketId == null ? "/tickets" : "/tickets/" + ticketId, "/tickets", ticketId != null,
                 ticketBootstrapService.allCompanyOptions().stream()
@@ -129,8 +131,7 @@ public class TicketWorkbenchApiResource {
                                 .map(this::toMessageSummary).toList(),
                 new TicketFormData(ticket.id, ticket.displayTitle(), ticket.status,
                         ticket.company == null ? null : ticket.company.id, selectedEntitlementId,
-                        ticket.category == null ? null : ticket.category.id, ticket.externalIssueLink,
-                        defaultVersion == null ? null : defaultVersion.id(),
+                        ticket.category == null ? null : ticket.category.id, ticket.externalIssueLink, affectsVersionId,
                         ticket.resolvedVersion == null ? null : ticket.resolvedVersion.id, ticket.rating,
                         ticket.ratingComment),
                 customFields);

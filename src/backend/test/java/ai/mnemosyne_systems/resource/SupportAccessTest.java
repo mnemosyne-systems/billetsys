@@ -1176,4 +1176,31 @@ class SupportAccessTest extends AccessTestSupport {
                 .body("types.value", Matchers.contains(User.TYPE_USER, User.TYPE_EXTERNAL));
     }
 
+    @Test
+    @TestSecurity(user = "support1@mnemosyne-systems.ai", roles = "support")
+    @JwtSecurity(claims = { @Claim(key = "email", value = "support1@mnemosyne-systems.ai"),
+            @Claim(key = "sub", value = "support1") })
+    void ticketWorkbenchDetailAndBootstrapPreserveAffectsVersion() {
+        ensureUser("user", "user@mnemosyne-systems.ai", User.TYPE_USER);
+        ensureUser("support1", "support1@mnemosyne-systems.ai", User.TYPE_SUPPORT);
+        ensureUser("tam1", "tam1@mnemosyne-systems.ai", User.TYPE_TAM);
+        ensureEntitlement("Starter", "Email support");
+        ensureLevel("Normal", "Normal response level", 1440, "White");
+        Long companyId = ensureCompany("Workbench Version Co");
+        ensureCompanyUsers(companyId, "user@mnemosyne-systems.ai", "tam1@mnemosyne-systems.ai");
+        Ticket ticket = ensureTicket(companyId);
+        Version defaultVersion = ensureVersion(ticket.companyEntitlement.entitlement, "1.0.0");
+        Version selectedVersion = ensureVersion(ticket.companyEntitlement.entitlement, "2.0.0");
+        Assertions.assertNotEquals(defaultVersion.id, selectedVersion.id);
+        io.quarkus.narayana.jta.QuarkusTransaction.requiringNew().run(() -> {
+            Ticket managed = Ticket.findById(ticket.id);
+            managed.affectsVersion = Version.findById(selectedVersion.id);
+        });
+
+        RestAssured.given().get("/api/ticket-workbench/" + ticket.id).then().statusCode(200)
+                .body("ticket.affectsVersionId", Matchers.equalTo(selectedVersion.id.intValue()));
+        RestAssured.given().get("/api/ticket-workbench/bootstrap?ticketId=" + ticket.id).then().statusCode(200)
+                .body("ticket.affectsVersionId", Matchers.equalTo(selectedVersion.id.intValue()));
+    }
+
 }
