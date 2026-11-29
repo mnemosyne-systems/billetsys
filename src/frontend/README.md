@@ -235,7 +235,7 @@ user study has established faster lookup or a practical benefit for Billetsys.
 Keep the feature disabled if the existing ticket names and search are sufficient.
 The dependency is installed even when the UI is disabled.
 
-Use Node.js 26 from `.nvmrc` for frontend checks (also used in CI). The dependency requires
+Use Node.js 24.15 or newer from `.nvmrc` for frontend checks (also used in CI). The dependency requires
 Node.js 22 or newer, and the tests use Node's native TypeScript support:
 
 ```bash
