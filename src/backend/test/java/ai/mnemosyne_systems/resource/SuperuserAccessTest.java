@@ -101,6 +101,24 @@ class SuperuserAccessTest extends AccessTestSupport {
         Assertions.assertEquals(superuserCreateVersion.id, createdSuperuserTicket.affectsVersion.id);
         Assertions.assertTrue(superuserCreateRedirect.endsWith("/superuser/tickets/" + createdSuperuserTicket.id));
 
+        Version otherSuperuserEntitlementVersion = Version
+                .find("entitlement != ?1 order by date asc, id asc", superuserCreateEntitlement.entitlement)
+                .firstResult();
+        Assertions.assertNotNull(otherSuperuserEntitlementVersion);
+        RestAssured.given().redirects().follow(false).multiPart("status", "Open")
+                .multiPart("title", "Superuser create invalid version title")
+                .multiPart("message", "Invalid version test").multiPart("companyId", companyId)
+                .multiPart("companyEntitlementId", superuserCreateEntitlement.id)
+                .multiPart("categoryId", Category.findDefault().id)
+                .multiPart("affectsVersionId", otherSuperuserEntitlementVersion.id).post("/superuser/tickets").then()
+                .statusCode(400);
+
+        RestAssured.given().redirects().follow(false).multiPart("status", "Open")
+                .multiPart("title", "Superuser create missing version title")
+                .multiPart("message", "Missing version test").multiPart("companyId", companyId)
+                .multiPart("companyEntitlementId", superuserCreateEntitlement.id)
+                .multiPart("categoryId", Category.findDefault().id).post("/superuser/tickets").then().statusCode(400);
+
         RestAssured.given().redirects().follow(false).get("/superuser/users/" + companyId).then().statusCode(303)
                 .header("Location", Matchers.endsWith("/superuser/users?companyId=" + companyId));
         RestAssured.given().queryParam("companyId", companyId).get("/api/superuser/users").then().statusCode(200)

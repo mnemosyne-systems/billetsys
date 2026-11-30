@@ -227,7 +227,7 @@ public class SuperuserResource {
         ticket.company = entitlement.company;
         ticket.requester = user;
         ticket.companyEntitlement = entitlement;
-        ticket.affectsVersion = resolveKnownVersion(affectsVersionId, "Affects");
+        ticket.affectsVersion = resolveVersionForTicket(ticket, affectsVersionId, "Affects");
         ticket.category = categoryId != null ? Category.findById(categoryId) : Category.findDefault();
         ticket.persist();
         ticketCustomFieldService.saveValues(ticket, AttachmentHelper.readFormValue(input, "customFields"), true);
@@ -748,29 +748,6 @@ public class SuperuserResource {
 
     Version defaultAffectsVersion(CompanyEntitlement entitlement) {
         return ticketBootstrapService.defaultAffectsVersion(entitlement);
-    }
-
-    List<Version> knownVersions() {
-        java.util.Map<String, Version> versionsByRelease = new java.util.LinkedHashMap<>();
-        for (Version version : Version.<Version> list("order by date asc, id asc")) {
-            String key = version.name + "|" + version.date;
-            versionsByRelease.putIfAbsent(key, version);
-        }
-        return new java.util.ArrayList<>(versionsByRelease.values());
-    }
-
-    private Version resolveKnownVersion(Long versionId, String label) {
-        if (versionId == null) {
-            if (!knownVersions().isEmpty()) {
-                throw new BadRequestException(label + " version is required");
-            }
-            return null;
-        }
-        Version version = Version.findById(versionId);
-        if (version == null) {
-            throw new BadRequestException(label + " version is invalid");
-        }
-        return version;
     }
 
     private Response createTicketRedirect(String client, String path) {
