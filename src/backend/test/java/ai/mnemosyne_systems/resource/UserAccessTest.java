@@ -112,6 +112,20 @@ class UserAccessTest extends AccessTestSupport {
         Assertions.assertEquals(userCreateVersion.id, createdUserTicket.affectsVersion.id);
         Assertions.assertTrue(userCreateRedirect.endsWith("/user/tickets/" + createdUserTicket.id));
 
+        Version otherEntitlementVersion = Version
+                .find("entitlement != ?1 order by date asc, id asc", userCreateEntitlement.entitlement).firstResult();
+        Assertions.assertNotNull(otherEntitlementVersion);
+        RestAssured.given().redirects().follow(false).multiPart("status", "Open")
+                .multiPart("title", "User create invalid version title").multiPart("message", "Invalid version test")
+                .multiPart("companyId", companyId).multiPart("companyEntitlementId", userCreateEntitlement.id)
+                .multiPart("categoryId", Category.findDefault().id)
+                .multiPart("affectsVersionId", otherEntitlementVersion.id).post("/user/tickets").then().statusCode(400);
+
+        RestAssured.given().redirects().follow(false).multiPart("status", "Open")
+                .multiPart("title", "User create missing version title").multiPart("message", "Missing version test")
+                .multiPart("companyId", companyId).multiPart("companyEntitlementId", userCreateEntitlement.id)
+                .multiPart("categoryId", Category.findDefault().id).post("/user/tickets").then().statusCode(400);
+
         Long ticketId = userTicket == null ? null : userTicket.id;
         User supportUser = User.find("email", "support1@mnemosyne-systems.ai").firstResult();
         User tamUser = User.find("email", "tam1@mnemosyne-systems.ai").firstResult();
