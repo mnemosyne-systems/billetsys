@@ -41,12 +41,13 @@ public class TicketImportService {
     @Inject
     TicketCreationService ticketCreationService;
 
-    @Transactional
+    @Inject
+    TicketImportService self;
+
     public TicketImportSummary importCsv(byte[] data, String fileName, User actor) {
         return importRows(csvSource, csvSource.parse(data), fileName, actor);
     }
 
-    @Transactional
     public TicketImportSummary importBugzilla(byte[] data, String fileName, User actor, Long companyId,
             Long companyEntitlementId, String timezone, String baseUrl) {
         Company company = requireCompany(companyId);
@@ -61,30 +62,56 @@ public class TicketImportService {
 
     TicketImportSummary importRows(TicketImportSource source, List<TicketImportRow> rows, String fileName, User actor,
             ImportSelection selection) {
+        TicketImportBatch batch = self.startBatch(source.sourceType(), fileName, actor);
+        int createdCount = 0;
+        int skippedCount = 0;
+        int failedCount = 0;
+
+        List<TicketImportResult> results = new ArrayList<>();
+        for (TicketImportRow row : rows) {
+            String sourceSystem = sourceIdentity(row.sourceSystem(), batch.sourceType);
+            String sourceKey = sourceIdentity(row.sourceKey(), "__missing_source_key_row_" + row.rowNumber());
+            TicketImportResult result;
+            try {
+                result = self.importRow(batch.id, row, actor, selection);
+            } catch (RuntimeException ex) {
+                result = self.recordRowFailure(batch.id, row, sourceSystem, sourceKey, ex);
+            }
+            results.add(result);
+            if (TicketImportRecord.RESULT_CREATED.equals(result.result())) {
+                createdCount++;
+            } else if (TicketImportRecord.RESULT_SKIPPED.equals(result.result())) {
+                skippedCount++;
+            } else {
+                failedCount++;
+            }
+        }
+        TicketImportBatch completed = self.completeBatch(batch.id, createdCount, skippedCount, failedCount);
+        return new TicketImportSummary(completed.id, completed.sourceType, completed.fileName, completed.status,
+                rows.size(), completed.createdCount, completed.skippedCount, completed.failedCount, results);
+    }
+
+    @Transactional(Transactional.TxType.REQUIRES_NEW)
+    TicketImportBatch startBatch(String sourceType, String fileName, User actor) {
         TicketImportBatch batch = new TicketImportBatch();
-        batch.sourceType = source.sourceType();
+        batch.sourceType = sourceType;
         batch.fileName = fileName;
         batch.actor = actor;
         batch.startedAt = LocalDateTime.now();
         batch.status = "Running";
         batch.persist();
+        return batch;
+    }
 
-        List<TicketImportResult> results = new ArrayList<>();
-        for (TicketImportRow row : rows) {
-            TicketImportResult result = importRow(batch, row, actor, selection);
-            results.add(result);
-            if (TicketImportRecord.RESULT_CREATED.equals(result.result())) {
-                batch.createdCount++;
-            } else if (TicketImportRecord.RESULT_SKIPPED.equals(result.result())) {
-                batch.skippedCount++;
-            } else {
-                batch.failedCount++;
-            }
-        }
+    @Transactional(Transactional.TxType.REQUIRES_NEW)
+    TicketImportBatch completeBatch(Long batchId, int createdCount, int skippedCount, int failedCount) {
+        TicketImportBatch batch = TicketImportBatch.findById(batchId);
+        batch.createdCount = createdCount;
+        batch.skippedCount = skippedCount;
+        batch.failedCount = failedCount;
         batch.completedAt = LocalDateTime.now();
         batch.status = batchStatus(batch);
-        return new TicketImportSummary(batch.id, batch.sourceType, batch.fileName, batch.status, rows.size(),
-                batch.createdCount, batch.skippedCount, batch.failedCount, results);
+        return batch;
     }
 
     private String batchStatus(TicketImportBatch batch) {
@@ -97,40 +124,44 @@ public class TicketImportService {
         return TicketImportBatch.STATUS_COMPLETED;
     }
 
-    private TicketImportResult importRow(TicketImportBatch batch, TicketImportRow row, User actor,
-            ImportSelection selection) {
+    @Transactional(Transactional.TxType.REQUIRES_NEW)
+    TicketImportResult importRow(Long batchId, TicketImportRow row, User actor, ImportSelection selection) {
+        TicketImportBatch batch = TicketImportBatch.findById(batchId);
         String sourceSystem = sourceIdentity(row.sourceSystem(), batch.sourceType);
         String sourceKey = sourceIdentity(row.sourceKey(), "__missing_source_key_row_" + row.rowNumber());
-        try {
-            sourceKey = normalizeRequired(row.sourceKey(), "Source key is required");
-            TicketImportRecord existing = TicketImportRecord
-                    .find("sourceSystem = ?1 and sourceKey = ?2 and result = ?3 order by id asc", sourceSystem,
-                            sourceKey, TicketImportRecord.RESULT_CREATED)
-                    .firstResult();
-            if (existing != null && existing.ticket != null) {
-                TicketImportRecord record = record(batch, row, sourceSystem, sourceKey,
-                        TicketImportRecord.RESULT_SKIPPED, existing.ticket, "Duplicate source ticket");
-                return toResult(record);
-            }
-            String title = normalizeRequired(row.title(), "Title is required");
-            String initialMessage = normalizeRequired(row.initialMessage(), "Initial message is required");
-            Company company = selection == null ? resolveCompany(row.company()) : selection.company();
-            CompanyEntitlement entitlement = selection == null ? resolveEntitlement(company, row.entitlement())
-                    : selection.entitlement();
-            Category category = resolveCategory(row.category());
-            User requester = resolveRequester(row.requesterEmail(), actor);
-            String status = row.status() == null || row.status().isBlank() ? "Open" : row.status().trim();
-            Ticket ticket = ticketCreationService.createTicketWithInitialMessage(
-                    new TicketCreationService.TicketCreationRequest(title, status, company, entitlement, category,
-                            requester, initialMessage, parseCreatedAt(row.createdAt()), row.externalIssueLink(), true));
-            TicketImportRecord record = record(batch, row, sourceSystem, sourceKey, TicketImportRecord.RESULT_CREATED,
-                    ticket, null);
-            return toResult(record);
-        } catch (RuntimeException ex) {
-            TicketImportRecord record = record(batch, row, sourceSystem, sourceKey, TicketImportRecord.RESULT_FAILED,
-                    null, cleanError(ex));
+        sourceKey = normalizeRequired(row.sourceKey(), "Source key is required");
+        TicketImportRecord existing = TicketImportRecord
+                .find("sourceSystem = ?1 and sourceKey = ?2 and result = ?3 order by id asc", sourceSystem, sourceKey,
+                        TicketImportRecord.RESULT_CREATED)
+                .firstResult();
+        if (existing != null && existing.ticket != null) {
+            TicketImportRecord record = record(batch, row, sourceSystem, sourceKey, TicketImportRecord.RESULT_SKIPPED,
+                    existing.ticket, "Duplicate source ticket");
             return toResult(record);
         }
+        String title = normalizeRequired(row.title(), "Title is required");
+        String initialMessage = normalizeRequired(row.initialMessage(), "Initial message is required");
+        Company company = selection == null ? resolveCompany(row.company()) : selection.company();
+        CompanyEntitlement entitlement = selection == null ? resolveEntitlement(company, row.entitlement())
+                : selection.entitlement();
+        Category category = resolveCategory(row.category());
+        User requester = resolveRequester(row.requesterEmail(), actor);
+        String status = row.status() == null || row.status().isBlank() ? "Open" : row.status().trim();
+        Ticket ticket = ticketCreationService.createTicketWithInitialMessage(
+                new TicketCreationService.TicketCreationRequest(title, status, company, entitlement, category,
+                        requester, initialMessage, parseCreatedAt(row.createdAt()), row.externalIssueLink(), true));
+        TicketImportRecord record = record(batch, row, sourceSystem, sourceKey, TicketImportRecord.RESULT_CREATED,
+                ticket, null);
+        return toResult(record);
+    }
+
+    @Transactional(Transactional.TxType.REQUIRES_NEW)
+    TicketImportResult recordRowFailure(Long batchId, TicketImportRow row, String sourceSystem, String sourceKey,
+            RuntimeException ex) {
+        TicketImportBatch batch = TicketImportBatch.findById(batchId);
+        TicketImportRecord record = record(batch, row, sourceSystem, sourceKey, TicketImportRecord.RESULT_FAILED, null,
+                cleanError(ex));
+        return toResult(record);
     }
 
     private String sourceIdentity(String value, String fallback) {

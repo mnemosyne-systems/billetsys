@@ -179,6 +179,41 @@ class TicketImportResourceTest extends AccessTestSupport {
                 .post("/api/ticket-imports/csv").then().statusCode(400).body(Matchers.containsString("entitlement"));
     }
 
+    @Test
+    @TestSecurity(user = "import-support", roles = "support")
+    @JwtSecurity(claims = { @Claim(key = "email", value = "import-support@mnemosyne-systems.ai"),
+            @Claim(key = "sub", value = "import-support") })
+    void persistenceFailureInOneRowDoesNotRollBackOtherRows() {
+        ImportFixture fixture = fixture("import-partial-rollback");
+        long suffix = System.nanoTime();
+        String key1 = "csv-ok-1-" + suffix;
+        String key2 = "csv-fail-2-" + suffix;
+        String key3 = "csv-ok-3-" + suffix;
+        String longTitle = "x".repeat(300);
+        String csv = """
+                source_key,title,company,entitlement,status,initial_message,category
+                %s,First valid ticket,%s,%s,Open,First message,Bug
+                %s,%s,%s,%s,Open,Second message,Bug
+                %s,Third valid ticket,%s,%s,Open,Third message,Bug
+                """.formatted(key1, fixture.companyName(), fixture.entitlementName(), key2, longTitle,
+                fixture.companyName(), fixture.entitlementName(), key3, fixture.companyName(),
+                fixture.entitlementName());
+
+        RestAssured.given().contentType("multipart/form-data")
+                .multiPart("file", "tickets.csv", csv.getBytes(StandardCharsets.UTF_8), "text/csv")
+                .post("/api/ticket-imports/csv").then().statusCode(200)
+                .body("status", Matchers.equalTo("Completed with errors")).body("rowCount", Matchers.equalTo(3))
+                .body("createdCount", Matchers.equalTo(2)).body("failedCount", Matchers.equalTo(1))
+                .body("results[0].result", Matchers.equalTo("created"))
+                .body("results[1].result", Matchers.equalTo("failed"))
+                .body("results[2].result", Matchers.equalTo("created"));
+
+        Assertions.assertNotNull(importedTicket(key1));
+        Assertions.assertNull(importedTicket(key2));
+        Assertions.assertNotNull(importedTicket(key3));
+        Assertions.assertEquals(1, importRecordCountBySourceKey(key2));
+    }
+
     private ImportFixture fixture(String suffix) {
         ensureUser("import-support", "import-support@mnemosyne-systems.ai", User.TYPE_SUPPORT);
         ensureUser("import-user", "import-user@mnemosyne-systems.ai", User.TYPE_USER);
