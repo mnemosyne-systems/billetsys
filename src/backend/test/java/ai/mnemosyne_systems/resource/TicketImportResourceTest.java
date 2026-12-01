@@ -21,6 +21,11 @@ import io.quarkus.test.junit.QuarkusTest;
 import io.restassured.RestAssured;
 import jakarta.transaction.Transactional;
 import java.nio.charset.StandardCharsets;
+import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
+import java.time.ZoneId;
+import java.time.ZoneOffset;
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -212,6 +217,34 @@ class TicketImportResourceTest extends AccessTestSupport {
         Assertions.assertNull(importedTicket(key2));
         Assertions.assertNotNull(importedTicket(key3));
         Assertions.assertEquals(1, importRecordCountBySourceKey(key2));
+    }
+
+    @Test
+    @TestSecurity(user = "import-support", roles = "support")
+    @JwtSecurity(claims = { @Claim(key = "email", value = "import-support@mnemosyne-systems.ai"),
+            @Claim(key = "sub", value = "import-support") })
+    void createdAtWithOffsetIsConvertedToServerTimezone() {
+        ImportFixture fixture = fixture("import-created-at-offset");
+        String sourceKey = "csv-created-at-offset-" + System.nanoTime();
+        Instant instant = Instant.parse("2026-04-26T10:15:30Z");
+        int systemOffset = ZoneId.systemDefault().getRules().getOffset(instant).getTotalSeconds();
+        ZoneOffset otherOffset = ZoneOffset
+                .ofTotalSeconds(systemOffset >= 0 ? systemOffset - 3 * 3600 : systemOffset + 3 * 3600);
+        String createdAt = OffsetDateTime.ofInstant(instant, otherOffset).toString();
+        String csv = """
+                source_key,title,company,entitlement,status,initial_message,category,created_at
+                %s,Offset ticket,%s,%s,Open,Offset message,Bug,%s
+                """.formatted(sourceKey, fixture.companyName(), fixture.entitlementName(), createdAt);
+
+        RestAssured.given().contentType("multipart/form-data")
+                .multiPart("file", "tickets.csv", csv.getBytes(StandardCharsets.UTF_8), "text/csv")
+                .post("/api/ticket-imports/csv").then().statusCode(200).body("createdCount", Matchers.equalTo(1));
+
+        Ticket ticket = importedTicket(sourceKey);
+        Assertions.assertNotNull(ticket);
+        Message message = Message.find("ticket = ?1", ticket).firstResult();
+        Assertions.assertNotNull(message);
+        Assertions.assertEquals(LocalDateTime.ofInstant(instant, ZoneId.systemDefault()), message.date);
     }
 
     private ImportFixture fixture(String suffix) {
