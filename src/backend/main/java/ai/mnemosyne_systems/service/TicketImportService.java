@@ -275,7 +275,7 @@ public class TicketImportService {
             return LocalDateTime.parse(trimmed);
         } catch (DateTimeParseException ignored) {
             try {
-                return OffsetDateTime.parse(trimmed).toLocalDateTime();
+                return OffsetDateTime.parse(trimmed).atZoneSameInstant(ZoneId.systemDefault()).toLocalDateTime();
             } catch (DateTimeParseException ex) {
                 throw new IllegalArgumentException("Created at is invalid: " + trimmed);
             }
