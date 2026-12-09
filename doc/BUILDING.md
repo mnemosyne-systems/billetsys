@@ -69,9 +69,11 @@ make platform-start
 The root `compose.yaml` starts:
 
 - `postgres` (PostgreSQL 19) on `127.0.0.1:5432`, database, user and password `ticketdb`
-- `cap` on `http://localhost:3000`
+- `cap` on `http://127.0.0.1:3000`
 - `valkey` for CAP storage
-- `keycloak` on `http://localhost:8180`
+- `keycloak` on `http://127.0.0.1:8180`
+
+The published ports listen on `127.0.0.1` only.
 
 Then start billetsys itself in development mode:
 
@@ -110,7 +112,7 @@ mvn quarkus:dev
 
 The local CAP container needs these Compose environment values:
 
-- `ADMIN_KEY`: Admin password for the CAP service. Replace the placeholder value in `compose.yaml` before using it outside throwaway local testing.
+- `ADMIN_KEY`: Admin password for the CAP service, taken from `CAP_ADMIN_KEY`. `make platform-start` generates a random 64-character key into `contrib/cap/.env-cap` (not in Git) when the file is missing. To run Compose directly, pass the file with `--env-file contrib/cap/.env-cap`.
 - `REDIS_URL`: CAP storage connection string. The provided Compose file uses `redis://valkey:6379`.
 
 ### Application environment variables

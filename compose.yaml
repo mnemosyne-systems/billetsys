@@ -22,9 +22,9 @@ services:
     image: tiago2/cap:latest
     container_name: billetsys-cap
     ports:
-      - "3000:3000"
+      - "127.0.0.1:3000:3000"
     environment:
-      ADMIN_KEY: your_secret_password
+      ADMIN_KEY: ${CAP_ADMIN_KEY:?run make platform-start to generate contrib/cap/.env-cap}
       REDIS_URL: redis://valkey:6379
     depends_on:
       valkey:
@@ -54,7 +54,7 @@ services:
       KC_HTTP_RELATIVE_PATH: /
       KC_SPI_THEME__DEFAULT: billetsys
     ports:
-      - "8180:8080"
+      - "127.0.0.1:8180:8080"
     volumes:
       - ./contrib/keycloak/keycloak-realm.json:/opt/keycloak/data/import/realm.json:ro,z
       - ./contrib/keycloak/themes/billetsys:/opt/keycloak/themes/billetsys:ro,z

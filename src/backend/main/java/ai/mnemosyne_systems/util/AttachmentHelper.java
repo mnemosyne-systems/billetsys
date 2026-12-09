@@ -29,6 +29,14 @@ public final class AttachmentHelper {
 
     private static final Logger LOGGER = Logger.getLogger(AttachmentHelper.class);
 
+    private static final Map<String, String> EXTENSION_TYPES = Map.ofEntries(Map.entry("txt", "text/plain"),
+            Map.entry("log", "text/plain"), Map.entry("md", "text/plain"), Map.entry("csv", "text/csv"),
+            Map.entry("json", "application/json"), Map.entry("cast", "application/x-asciinema"),
+            Map.entry("mp3", "audio/mpeg"), Map.entry("wav", "audio/wav"), Map.entry("ogg", "audio/ogg"),
+            Map.entry("oga", "audio/ogg"), Map.entry("m4a", "audio/mp4"), Map.entry("mp4", "video/mp4"),
+            Map.entry("m4v", "video/mp4"), Map.entry("webm", "video/webm"), Map.entry("ogv", "video/ogg"),
+            Map.entry("mov", "video/quicktime"));
+
     private AttachmentHelper() {
     }
 
@@ -281,56 +289,89 @@ public final class AttachmentHelper {
         return null;
     }
 
-    private static String detectMimeType(String provided, String fileName, byte[] data) {
+    public static String detectMimeType(String provided, String fileName, byte[] data) {
+        String contentType = detectContentType(data);
+        if (contentType != null) {
+            return contentType;
+        }
+        String extensionType = EXTENSION_TYPES.get(extension(fileName));
+        if (extensionType != null) {
+            return extensionType;
+        }
         if (provided != null && !provided.isBlank()) {
-            String cleaned = provided.split(";", 2)[0].trim();
-            if (!cleaned.isBlank() && !"application/octet-stream".equalsIgnoreCase(cleaned)) {
+            String cleaned = provided.split(";", 2)[0].trim().toLowerCase(Locale.ROOT);
+            if (!cleaned.isBlank()) {
                 return cleaned;
             }
         }
-        String imageType = detectImageType(data);
-        if (imageType != null) {
-            return imageType;
-        }
-        String extension = fileName == null ? "" : fileName.trim().toLowerCase(Locale.ENGLISH);
-        if (extension.endsWith(".txt") || extension.endsWith(".log") || extension.endsWith(".md")) {
-            return "text/plain";
-        }
-        if (extension.endsWith(".csv")) {
-            return "text/csv";
-        }
-        if (extension.endsWith(".json")) {
-            return "application/json";
-        }
-        if (extension.endsWith(".png")) {
-            return "image/png";
-        }
-        if (extension.endsWith(".jpg") || extension.endsWith(".jpeg")) {
-            return "image/jpeg";
-        }
-        if (extension.endsWith(".gif")) {
-            return "image/gif";
-        }
-        if (extension.endsWith(".cast")) {
-            return "application/x-asciinema";
-        }
-        return "text/plain";
+        return "application/octet-stream";
     }
 
-    private static String detectImageType(byte[] data) {
+    // The type to serve inline, or null when the attachment must be downloaded. Only passive types the UI
+    // previews qualify, and only when the extension or content agrees with them.
+    public static String inlineType(String fileName, String mimeType, byte[] data) {
+        String contentType = detectContentType(data);
+        if (contentType != null) {
+            return contentType;
+        }
+        String extension = extension(fileName);
+        String type = mimeType == null ? "" : mimeType.toLowerCase(Locale.ROOT);
+        String extensionType = EXTENSION_TYPES.get(extension);
+        if (extensionType == null) {
+            return null;
+        }
+        if ((type.startsWith("audio/") || type.startsWith("video/"))
+                && (extensionType.startsWith("audio/") || extensionType.startsWith("video/"))) {
+            return extensionType;
+        }
+        if ("text/plain".equals(extensionType)) {
+            return "text/plain; charset=UTF-8";
+        }
+        if ("application/x-asciinema".equals(extensionType)) {
+            return extensionType;
+        }
+        return null;
+    }
+
+    private static String extension(String fileName) {
+        if (fileName == null) {
+            return "";
+        }
+        String name = fileName.trim().toLowerCase(Locale.ROOT);
+        int dot = name.lastIndexOf('.');
+        return dot < 0 ? "" : name.substring(dot + 1);
+    }
+
+    private static String detectContentType(byte[] data) {
         if (data == null || data.length < 4) {
             return null;
         }
         if (data.length >= 8 && (data[0] & 0xFF) == 0x89 && data[1] == 0x50 && data[2] == 0x4E && data[3] == 0x47) {
             return "image/png";
         }
-        if (data.length >= 3 && (data[0] & 0xFF) == 0xFF && (data[1] & 0xFF) == 0xD8 && (data[2] & 0xFF) == 0xFF) {
+        if ((data[0] & 0xFF) == 0xFF && (data[1] & 0xFF) == 0xD8 && (data[2] & 0xFF) == 0xFF) {
             return "image/jpeg";
         }
-        if (data[0] == 'G' && data[1] == 'I' && data[2] == 'F') {
+        if (data.length >= 6 && startsWith(data, "GIF8")) {
             return "image/gif";
         }
+        if (data.length >= 12 && startsWith(data, "RIFF") && data[8] == 'W' && data[9] == 'E' && data[10] == 'B'
+                && data[11] == 'P') {
+            return "image/webp";
+        }
+        if (data.length >= 5 && startsWith(data, "%PDF-")) {
+            return "application/pdf";
+        }
         return null;
+    }
+
+    private static boolean startsWith(byte[] data, String prefix) {
+        for (int i = 0; i < prefix.length(); i++) {
+            if (data[i] != prefix.charAt(i)) {
+                return false;
+            }
+        }
+        return true;
     }
 
     public record UploadedFile(String fileName, byte[] data) {

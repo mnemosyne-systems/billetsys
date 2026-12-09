@@ -75,7 +75,7 @@ cp .env.example .env
 
 Start the support services (PostgreSQL + CAP + Valkey + Keycloak) with compose. This also
 generates the Keycloak realm file from `contrib/keycloak/.env-keycloak`, created
-from the example when missing:
+from the example when missing, and a random CAP admin key in `contrib/cap/.env-cap`:
 
 ```sh
 make platform-start
@@ -84,7 +84,8 @@ make platform-start
 This detects whether you have Podman Compose or Docker Compose and starts the
 containers defined in `compose.yaml`. If neither is installed, the command
 is skipped with a warning. PostgreSQL 19 listens on `127.0.0.1:5432` with
-database, user and password `ticketdb`.
+database, user and password `ticketdb`. CAP (3000) and Keycloak (8180) also
+listen on `127.0.0.1` only.
 
 Run `make platform-stop` to stop the containers and keep their data, or `make reset`
 to stop them and delete the PostgreSQL and Valkey data after asking for confirmation.

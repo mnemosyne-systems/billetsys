@@ -15,14 +15,12 @@ import io.smallrye.common.annotation.Blocking;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.BadRequestException;
 import jakarta.ws.rs.Consumes;
-import jakarta.ws.rs.NotFoundException;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import java.util.List;
-import org.eclipse.microprofile.config.inject.ConfigProperty;
 import org.jboss.resteasy.plugins.providers.multipart.MultipartFormDataInput;
 
 @Path("/mail/incoming")
@@ -34,14 +32,8 @@ public class IncomingEmailResource {
     @Inject
     IncomingEmailService incomingEmailService;
 
-    @ConfigProperty(name = "ticket.mail.incoming.enabled", defaultValue = "true")
-    boolean incomingEmailEnabled;
-
     @POST
     public Response receive(MultipartFormDataInput input) {
-        if (!incomingEmailEnabled) {
-            throw new NotFoundException();
-        }
         String from = AttachmentHelper.readFormValue(input, "from");
         String subject = AttachmentHelper.readFormValue(input, "subject");
         String body = AttachmentHelper.readFormValue(input, "body");
@@ -49,11 +41,8 @@ public class IncomingEmailResource {
             throw new BadRequestException("Body is required");
         }
         List<Attachment> attachments = AttachmentHelper.readAttachments(input, "attachments");
-        IncomingEmailService.IncomingEmailResult result = incomingEmailService.processIncomingEmail(from, subject, body,
-                attachments);
-        if (!result.processed()) {
-            return Response.accepted().build();
-        }
-        return Response.ok(result.ticketName()).build();
+        // Same answer for every sender, so callers can't probe which addresses are known.
+        incomingEmailService.processIncomingEmail(from, subject, body, attachments);
+        return Response.accepted().build();
     }
 }

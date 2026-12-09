@@ -26,13 +26,16 @@ Sign in with one of the test accounts, such as `admin` / `admin`. The accounts a
 
 ## Keycloak
 
-Keycloak is required. `make platform-start` starts it at <http://localhost:8180>, with the
+Keycloak is required. `make platform-start` starts it at <http://localhost:8180>, listening on `127.0.0.1` only, with the
 `billetsys` realm imported from `contrib/keycloak/keycloak-realm.json`.
 
 That file is not in Git. `make platform-start` generates it from
 `contrib/keycloak/keycloak-realm.template.json` and `contrib/keycloak/.env-keycloak`, and creates
 `.env-keycloak` from `.env-keycloak.example` when it is missing. Edit `.env-keycloak` to change the
 realm, for example to configure SMTP.
+
+`make platform-start` also generates a random CAP admin key into `contrib/cap/.env-cap` when it is
+missing.
 
 Keycloak imports the realm only when its container is created, so after a change run
 
