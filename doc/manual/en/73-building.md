@@ -2,12 +2,64 @@
 
 # Building
 
+## Requirements
+
+* Java 25 and Maven
+* Node.js 24 and npm
+* PostgreSQL
+* Podman with `podman-compose`, or Docker with `docker compose`
+* Python 3
+* Pandoc and the Eisvogel template, for `make docs`
+
+## First run
+
+Create the database user once, with password `ticketdb`
+
+```sh
+createuser -P ticketdb
+```
+
+then, from the repository root
+
+```sh
+make full
+```
+
+This recreates the `ticketdb` database, starts the compose services, runs the checks and tests,
+generates the manual and starts the application at <http://localhost:8080>.
+
+Sign in with one of the test accounts, such as `admin` / `admin`. The accounts are listed in
+`README.md`.
+
+## Keycloak
+
+Keycloak is required. `make platform-start` starts it at <http://localhost:8180>, with the
+`billetsys` realm imported from `contrib/keycloak/keycloak-realm.json`.
+
+That file is not in Git. `make platform-start` generates it from
+`contrib/keycloak/keycloak-realm.template.json` and `contrib/keycloak/.env-keycloak`, and creates
+`.env-keycloak` from `.env-keycloak.example` when it is missing. Edit `.env-keycloak` to change the
+realm, for example to configure SMTP.
+
+Keycloak imports the realm only when its container is created, so after a change run
+
+```sh
+make platform-stop
+make platform-start
+```
+
+The Keycloak administration console is at <http://localhost:8180/admin> with `admin` / `admin`.
+
+If the browser shows a Keycloak "Page not found" page, the realm was not imported. Run the two
+commands above.
+
 ## Development workflow
 
 [**billetsys**][billetsys] uses [Quarkus][quarkus] for the backend and integrates the React frontend
 through [Quinoa][quinoa] and [Vite][vite].
 
-For normal development, start the application from the repository root with
+For normal development, start the compose services with `make platform-start`, then the
+application from the repository root with
 
 ```sh
 mvn quarkus:dev
@@ -66,8 +118,10 @@ The targets are
 * `run` - Run in development mode
 * `test` - Run test cases
 * `docs` - Generate documentation
-* `db-drop` - Drop the database
+* `setup` - Install frontend dependencies and the Git hooks
+* `db-drop` - Drop the database, if it exists
 * `db-create` - Create the database
-* `platform-start` - Start compose services (KeyCloak + CAP + Valkey)
-* `platform-stop` - Stop compose services (KeyCloak + CAP + Valkey)
+* `keycloak-realm` - Generate the Keycloak realm file
+* `platform-start` - Generate the Keycloak realm file and start compose services (Keycloak + CAP + Valkey)
+* `platform-stop` - Stop compose services (Keycloak + CAP + Valkey)
 * `full` - Run everything (db-drop, db-create, platform-start, clean, format, test, docs, run)

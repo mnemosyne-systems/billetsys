@@ -143,18 +143,14 @@ VITE_KEYCLOAK_CLIENT_ID=billetsys-frontend
 
 ## Running the keycloak
 
-### 1. Set up Environment & Generate Realm
 ```bash
-cd contrib/keycloak
-cp .env-keycloak.example .env-keycloak
-python generate_realm.py
-cd ../..
+make platform-start
 ```
 
-### 2. Start Services via Docker Compose
-```bash
-docker compose up -d keycloak
-```
+This creates `.env-keycloak` from the example when missing, generates
+`keycloak-realm.json` and starts the compose services. Keycloak imports the
+realm only when its container is created, so after changing `.env-keycloak` run
+`make platform-stop` and `make platform-start`.
 
 Access keycloak at `http://localhost:8180`.
 

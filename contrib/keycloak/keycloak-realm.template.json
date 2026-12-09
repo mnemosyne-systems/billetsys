@@ -86,6 +86,7 @@
       "username": "${KEYCLOAK_ADMIN_USER}",
       "enabled": true,
       "email": "${KEYCLOAK_ADMIN_EMAIL}",
+      "emailVerified": true,
       "firstName": "${KEYCLOAK_ADMIN_FIRSTNAME}",
       "lastName": "${KEYCLOAK_ADMIN_LASTNAME}",
       "credentials": [
@@ -99,7 +100,8 @@
     {
       "username": "support1",
       "enabled": true,
-      "email": "support@support.com",
+      "email": "support1@mnemosyne-systems.ai",
+      "emailVerified": true,
       "firstName": "Sarah",
       "lastName": "Johnson",
       "credentials": [
@@ -111,15 +113,121 @@
       "realmRoles": ["support"]
     },
     {
+      "username": "support2",
+      "enabled": true,
+      "email": "support2@mnemosyne-systems.ai",
+      "emailVerified": true,
+      "firstName": "Michael",
+      "lastName": "Chen",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "support2"
+        }
+      ],
+      "realmRoles": ["support"]
+    },
+    {
+      "username": "tam1",
+      "enabled": true,
+      "email": "tam1@mnemosyne-systems.ai",
+      "emailVerified": true,
+      "firstName": "Technical Account",
+      "lastName": "Manager 1",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "tam1"
+        }
+      ],
+      "realmRoles": ["tam"]
+    },
+    {
+      "username": "tam2",
+      "enabled": true,
+      "email": "tam2@mnemosyne-systems.ai",
+      "emailVerified": true,
+      "firstName": "Technical Account",
+      "lastName": "Manager 2",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "tam2"
+        }
+      ],
+      "realmRoles": ["tam"]
+    },
+    {
+      "username": "superuser1",
+      "enabled": true,
+      "email": "superuser1@mnemosyne-systems.ai",
+      "emailVerified": true,
+      "firstName": "Superuser",
+      "lastName": "1",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "superuser1"
+        }
+      ],
+      "realmRoles": ["superuser"]
+    },
+    {
+      "username": "superuser2",
+      "enabled": true,
+      "email": "superuser2@mnemosyne-systems.ai",
+      "emailVerified": true,
+      "firstName": "Superuser",
+      "lastName": "2",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "superuser2"
+        }
+      ],
+      "realmRoles": ["superuser"]
+    },
+    {
       "username": "user1",
       "enabled": true,
-      "email": "user@user.com",
+      "email": "user1@mnemosyne-systems.ai",
+      "emailVerified": true,
       "firstName": "John",
       "lastName": "Doe",
       "credentials": [
         {
           "type": "password",
           "value": "user1"
+        }
+      ],
+      "realmRoles": ["user"]
+    },
+    {
+      "username": "user2",
+      "enabled": true,
+      "email": "user2@mnemosyne-systems.ai",
+      "emailVerified": true,
+      "firstName": "Jane",
+      "lastName": "Smith",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "user2"
+        }
+      ],
+      "realmRoles": ["user"]
+    },
+    {
+      "username": "userb",
+      "enabled": true,
+      "email": "userb@mnemosyne-systems.ai",
+      "emailVerified": true,
+      "firstName": "Bob",
+      "lastName": "Brown",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "userb"
         }
       ],
       "realmRoles": ["user"]

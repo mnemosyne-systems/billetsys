@@ -6,7 +6,7 @@
 # OF THE PROGRAM CONSTITUTES RECIPIENT'S ACCEPTANCE OF THIS AGREEMENT.
 #
 
-.PHONY: all format clean run test native docs db-drop db-create full frontend platform-start platform-stop setup
+.PHONY: all format clean run test native docs db-drop db-create full frontend keycloak-realm platform-start platform-stop setup
 
 all: clean format run
 
@@ -40,14 +40,24 @@ docs:
 	@mvn -Pmanual-docs generate-resources
 
 db-drop:
-	@dropdb ticketdb
+	@dropdb --if-exists ticketdb
 
 db-create:
 	@createdb -E UTF8 -O ticketdb ticketdb
 
-all: clean format run
+# Compose creates a directory when the realm file is missing; remove it.
+keycloak-realm:
+	@if [ -d contrib/keycloak/keycloak-realm.json ]; then rmdir contrib/keycloak/keycloak-realm.json; fi
+	@if [ ! -f contrib/keycloak/.env-keycloak ]; then \
+		cp contrib/keycloak/.env-keycloak.example contrib/keycloak/.env-keycloak; \
+	fi
+	@if [ ! -f contrib/keycloak/keycloak-realm.json ] || \
+		[ contrib/keycloak/.env-keycloak -nt contrib/keycloak/keycloak-realm.json ] || \
+		[ contrib/keycloak/keycloak-realm.template.json -nt contrib/keycloak/keycloak-realm.json ]; then \
+		python3 contrib/keycloak/generate_realm.py; \
+	fi
 
-platform-start:
+platform-start: keycloak-realm
 	@if command -v podman-compose >/dev/null 2>&1; then \
 		podman-compose up -d; \
 	elif command -v docker >/dev/null 2>&1; then \

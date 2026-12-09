@@ -82,15 +82,9 @@ Copy the example environment file and fill in the secrets:
 cp .env.example .env
 ```
 
-Set up Keycloak environment and generate the realm file:
-```sh
-cd contrib/keycloak
-cp .env-keycloak.example .env-keycloak
-python generate_realm.py
-cd ../..
-```
-
-Start the support services (CAP + Valkey + keycloak) with compose:
+Start the support services (CAP + Valkey + Keycloak) with compose. This also
+generates the Keycloak realm file from `contrib/keycloak/.env-keycloak`, created
+from the example when missing:
 
 ```sh
 make platform-start
