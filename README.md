@@ -93,7 +93,7 @@ cd ../..
 Start the support services (CAP + Valkey + keycloak) with compose:
 
 ```sh
-make platform
+make platform-start
 ```
 
 This detects whether you have Podman Compose or Docker Compose and starts the

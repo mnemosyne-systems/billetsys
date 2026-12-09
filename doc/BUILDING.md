@@ -67,10 +67,10 @@ The configuration is defined in `src/backend/main/resources/application.properti
 
 ### Basic: run support services with Compose and start billetsys
 
-From the project root, start the local support services with `make platform`. This will automatically detect and use either Podman Compose or Docker Compose:
+From the project root, start the local support services with `make platform-start`. This will automatically detect and use either Podman Compose or Docker Compose:
 
 ```bash
-make platform
+make platform-start
 ```
 
 The root `docker-compose.yml` starts:

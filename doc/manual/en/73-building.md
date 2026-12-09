@@ -68,5 +68,6 @@ The targets are
 * `docs` - Generate documentation
 * `db-drop` - Drop the database
 * `db-create` - Create the database
-* `platform` - Start compose services (CAP + Valkey)
-* `full` - Run everything (db-drop, db-create, platform, clean, format, test, docs, run)
+* `platform-start` - Start compose services (KeyCloak + CAP + Valkey)
+* `platform-stop` - Stop compose services (KeyCloak + CAP + Valkey)
+* `full` - Run everything (db-drop, db-create, platform-start, clean, format, test, docs, run)

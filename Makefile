@@ -6,7 +6,7 @@
 # OF THE PROGRAM CONSTITUTES RECIPIENT'S ACCEPTANCE OF THIS AGREEMENT.
 #
 
-.PHONY: all format clean run test native docs db-drop db-create full frontend platform setup
+.PHONY: all format clean run test native docs db-drop db-create full frontend platform-start platform-stop setup
 
 all: clean format run
 
@@ -45,7 +45,9 @@ db-drop:
 db-create:
 	@createdb -E UTF8 -O ticketdb ticketdb
 
-platform:
+all: clean format run
+
+platform-start:
 	@if command -v podman-compose >/dev/null 2>&1; then \
 		podman-compose up -d; \
 	elif command -v docker >/dev/null 2>&1; then \
@@ -54,4 +56,13 @@ platform:
 		echo "No container runtime found (podman-compose or docker). Skipping compose services."; \
 	fi
 
-full: db-drop db-create platform clean frontend format test docs run
+platform-stop:
+	@if command -v podman-compose >/dev/null 2>&1; then \
+		podman-compose down; \
+	elif command -v docker >/dev/null 2>&1; then \
+		docker compose down; \
+	else \
+		echo "No container runtime found (podman-compose or docker). Skipping compose services."; \
+	fi
+
+full: db-drop db-create platform-start clean frontend format test docs run
