@@ -16,7 +16,6 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
-import jakarta.persistence.SequenceGenerator;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
 
@@ -30,8 +29,7 @@ public class TicketImportRecord extends PanacheEntityBase {
     public static final String RESULT_FAILED = "failed";
 
     @Id
-    @SequenceGenerator(name = "ticket_import_record_seq", sequenceName = "ticket_import_record_seq", allocationSize = 1)
-    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "ticket_import_record_seq")
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     public Long id;
 
     @ManyToOne(optional = false)

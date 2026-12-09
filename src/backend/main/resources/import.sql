@@ -9,246 +9,246 @@
 -- =====================
 -- COUNTRIES
 -- =====================
-INSERT INTO countries (id, name, code) VALUES (nextval('country_seq'), 'United States', 'US');
-INSERT INTO countries (id, name, code) VALUES (nextval('country_seq'), 'United Kingdom', 'GB');
-INSERT INTO countries (id, name, code) VALUES (nextval('country_seq'), 'Canada', 'CA');
-INSERT INTO countries (id, name, code) VALUES (nextval('country_seq'), 'Australia', 'AU');
-INSERT INTO countries (id, name, code) VALUES (nextval('country_seq'), 'Germany', 'DE');
-INSERT INTO countries (id, name, code) VALUES (nextval('country_seq'), 'France', 'FR');
-INSERT INTO countries (id, name, code) VALUES (nextval('country_seq'), 'Japan', 'JP');
-INSERT INTO countries (id, name, code) VALUES (nextval('country_seq'), 'China', 'CN');
-INSERT INTO countries (id, name, code) VALUES (nextval('country_seq'), 'India', 'IN');
-INSERT INTO countries (id, name, code) VALUES (nextval('country_seq'), 'Brazil', 'BR');
-INSERT INTO countries (id, name, code) VALUES (nextval('country_seq'), 'Egypt', 'EG');
-INSERT INTO countries (id, name, code) VALUES (nextval('country_seq'), 'South Africa', 'ZA');
-INSERT INTO countries (id, name, code) VALUES (nextval('country_seq'), 'Mexico', 'MX');
-INSERT INTO countries (id, name, code) VALUES (nextval('country_seq'), 'Spain', 'ES');
-INSERT INTO countries (id, name, code) VALUES (nextval('country_seq'), 'Italy', 'IT');
-INSERT INTO countries (id, name, code) VALUES (nextval('country_seq'), 'Netherlands', 'NL');
-INSERT INTO countries (id, name, code) VALUES (nextval('country_seq'), 'Sweden', 'SE');
-INSERT INTO countries (id, name, code) VALUES (nextval('country_seq'), 'Norway', 'NO');
-INSERT INTO countries (id, name, code) VALUES (nextval('country_seq'), 'Denmark', 'DK');
-INSERT INTO countries (id, name, code) VALUES (nextval('country_seq'), 'Finland', 'FI');
-INSERT INTO countries (id, name, code) VALUES (nextval('country_seq'), 'Poland', 'PL');
-INSERT INTO countries (id, name, code) VALUES (nextval('country_seq'), 'Russia', 'RU');
-INSERT INTO countries (id, name, code) VALUES (nextval('country_seq'), 'South Korea', 'KR');
-INSERT INTO countries (id, name, code) VALUES (nextval('country_seq'), 'Singapore', 'SG');
-INSERT INTO countries (id, name, code) VALUES (nextval('country_seq'), 'United Arab Emirates', 'AE');
-INSERT INTO countries (id, name, code) VALUES (nextval('country_seq'), 'Saudi Arabia', 'SA');
-INSERT INTO countries (id, name, code) VALUES (nextval('country_seq'), 'Turkey', 'TR');
-INSERT INTO countries (id, name, code) VALUES (nextval('country_seq'), 'Argentina', 'AR');
-INSERT INTO countries (id, name, code) VALUES (nextval('country_seq'), 'Chile', 'CL');
-INSERT INTO countries (id, name, code) VALUES (nextval('country_seq'), 'Colombia', 'CO');
-INSERT INTO countries (id, name, code) VALUES (nextval('country_seq'), 'Peru', 'PE');
-INSERT INTO countries (id, name, code) VALUES (nextval('country_seq'), 'New Zealand', 'NZ');
-INSERT INTO countries (id, name, code) VALUES (nextval('country_seq'), 'Ireland', 'IE');
-INSERT INTO countries (id, name, code) VALUES (nextval('country_seq'), 'Switzerland', 'CH');
-INSERT INTO countries (id, name, code) VALUES (nextval('country_seq'), 'Austria', 'AT');
-INSERT INTO countries (id, name, code) VALUES (nextval('country_seq'), 'Belgium', 'BE');
-INSERT INTO countries (id, name, code) VALUES (nextval('country_seq'), 'Portugal', 'PT');
-INSERT INTO countries (id, name, code) VALUES (nextval('country_seq'), 'Greece', 'GR');
-INSERT INTO countries (id, name, code) VALUES (nextval('country_seq'), 'Czech Republic', 'CZ');
-INSERT INTO countries (id, name, code) VALUES (nextval('country_seq'), 'Romania', 'RO');
-INSERT INTO countries (id, name, code) VALUES (nextval('country_seq'), 'Hungary', 'HU');
-INSERT INTO countries (id, name, code) VALUES (nextval('country_seq'), 'Ukraine', 'UA');
-INSERT INTO countries (id, name, code) VALUES (nextval('country_seq'), 'Thailand', 'TH');
-INSERT INTO countries (id, name, code) VALUES (nextval('country_seq'), 'Vietnam', 'VN');
-INSERT INTO countries (id, name, code) VALUES (nextval('country_seq'), 'Indonesia', 'ID');
-INSERT INTO countries (id, name, code) VALUES (nextval('country_seq'), 'Malaysia', 'MY');
-INSERT INTO countries (id, name, code) VALUES (nextval('country_seq'), 'Philippines', 'PH');
-INSERT INTO countries (id, name, code) VALUES (nextval('country_seq'), 'Pakistan', 'PK');
-INSERT INTO countries (id, name, code) VALUES (nextval('country_seq'), 'Bangladesh', 'BD');
+INSERT INTO countries (name, code) VALUES ('United States', 'US');
+INSERT INTO countries (name, code) VALUES ('United Kingdom', 'GB');
+INSERT INTO countries (name, code) VALUES ('Canada', 'CA');
+INSERT INTO countries (name, code) VALUES ('Australia', 'AU');
+INSERT INTO countries (name, code) VALUES ('Germany', 'DE');
+INSERT INTO countries (name, code) VALUES ('France', 'FR');
+INSERT INTO countries (name, code) VALUES ('Japan', 'JP');
+INSERT INTO countries (name, code) VALUES ('China', 'CN');
+INSERT INTO countries (name, code) VALUES ('India', 'IN');
+INSERT INTO countries (name, code) VALUES ('Brazil', 'BR');
+INSERT INTO countries (name, code) VALUES ('Egypt', 'EG');
+INSERT INTO countries (name, code) VALUES ('South Africa', 'ZA');
+INSERT INTO countries (name, code) VALUES ('Mexico', 'MX');
+INSERT INTO countries (name, code) VALUES ('Spain', 'ES');
+INSERT INTO countries (name, code) VALUES ('Italy', 'IT');
+INSERT INTO countries (name, code) VALUES ('Netherlands', 'NL');
+INSERT INTO countries (name, code) VALUES ('Sweden', 'SE');
+INSERT INTO countries (name, code) VALUES ('Norway', 'NO');
+INSERT INTO countries (name, code) VALUES ('Denmark', 'DK');
+INSERT INTO countries (name, code) VALUES ('Finland', 'FI');
+INSERT INTO countries (name, code) VALUES ('Poland', 'PL');
+INSERT INTO countries (name, code) VALUES ('Russia', 'RU');
+INSERT INTO countries (name, code) VALUES ('South Korea', 'KR');
+INSERT INTO countries (name, code) VALUES ('Singapore', 'SG');
+INSERT INTO countries (name, code) VALUES ('United Arab Emirates', 'AE');
+INSERT INTO countries (name, code) VALUES ('Saudi Arabia', 'SA');
+INSERT INTO countries (name, code) VALUES ('Turkey', 'TR');
+INSERT INTO countries (name, code) VALUES ('Argentina', 'AR');
+INSERT INTO countries (name, code) VALUES ('Chile', 'CL');
+INSERT INTO countries (name, code) VALUES ('Colombia', 'CO');
+INSERT INTO countries (name, code) VALUES ('Peru', 'PE');
+INSERT INTO countries (name, code) VALUES ('New Zealand', 'NZ');
+INSERT INTO countries (name, code) VALUES ('Ireland', 'IE');
+INSERT INTO countries (name, code) VALUES ('Switzerland', 'CH');
+INSERT INTO countries (name, code) VALUES ('Austria', 'AT');
+INSERT INTO countries (name, code) VALUES ('Belgium', 'BE');
+INSERT INTO countries (name, code) VALUES ('Portugal', 'PT');
+INSERT INTO countries (name, code) VALUES ('Greece', 'GR');
+INSERT INTO countries (name, code) VALUES ('Czech Republic', 'CZ');
+INSERT INTO countries (name, code) VALUES ('Romania', 'RO');
+INSERT INTO countries (name, code) VALUES ('Hungary', 'HU');
+INSERT INTO countries (name, code) VALUES ('Ukraine', 'UA');
+INSERT INTO countries (name, code) VALUES ('Thailand', 'TH');
+INSERT INTO countries (name, code) VALUES ('Vietnam', 'VN');
+INSERT INTO countries (name, code) VALUES ('Indonesia', 'ID');
+INSERT INTO countries (name, code) VALUES ('Malaysia', 'MY');
+INSERT INTO countries (name, code) VALUES ('Philippines', 'PH');
+INSERT INTO countries (name, code) VALUES ('Pakistan', 'PK');
+INSERT INTO countries (name, code) VALUES ('Bangladesh', 'BD');
 
 -- =====================
 -- TIMEZONES
 -- =====================
 -- United States
-INSERT INTO timezones (id, name, country_id) VALUES (nextval('timezone_seq'), 'America/New_York', (SELECT id FROM countries WHERE code = 'US'));
-INSERT INTO timezones (id, name, country_id) VALUES (nextval('timezone_seq'), 'America/Chicago', (SELECT id FROM countries WHERE code = 'US'));
-INSERT INTO timezones (id, name, country_id) VALUES (nextval('timezone_seq'), 'America/Denver', (SELECT id FROM countries WHERE code = 'US'));
-INSERT INTO timezones (id, name, country_id) VALUES (nextval('timezone_seq'), 'America/Los_Angeles', (SELECT id FROM countries WHERE code = 'US'));
-INSERT INTO timezones (id, name, country_id) VALUES (nextval('timezone_seq'), 'America/Anchorage', (SELECT id FROM countries WHERE code = 'US'));
-INSERT INTO timezones (id, name, country_id) VALUES (nextval('timezone_seq'), 'Pacific/Honolulu', (SELECT id FROM countries WHERE code = 'US'));
+INSERT INTO timezones (name, country_id) VALUES ('America/New_York', (SELECT id FROM countries WHERE code = 'US'));
+INSERT INTO timezones (name, country_id) VALUES ('America/Chicago', (SELECT id FROM countries WHERE code = 'US'));
+INSERT INTO timezones (name, country_id) VALUES ('America/Denver', (SELECT id FROM countries WHERE code = 'US'));
+INSERT INTO timezones (name, country_id) VALUES ('America/Los_Angeles', (SELECT id FROM countries WHERE code = 'US'));
+INSERT INTO timezones (name, country_id) VALUES ('America/Anchorage', (SELECT id FROM countries WHERE code = 'US'));
+INSERT INTO timezones (name, country_id) VALUES ('Pacific/Honolulu', (SELECT id FROM countries WHERE code = 'US'));
 
 -- United Kingdom
-INSERT INTO timezones (id, name, country_id) VALUES (nextval('timezone_seq'), 'Europe/London', (SELECT id FROM countries WHERE code = 'GB'));
+INSERT INTO timezones (name, country_id) VALUES ('Europe/London', (SELECT id FROM countries WHERE code = 'GB'));
 
 -- Canada
-INSERT INTO timezones (id, name, country_id) VALUES (nextval('timezone_seq'), 'America/Toronto', (SELECT id FROM countries WHERE code = 'CA'));
-INSERT INTO timezones (id, name, country_id) VALUES (nextval('timezone_seq'), 'America/Vancouver', (SELECT id FROM countries WHERE code = 'CA'));
-INSERT INTO timezones (id, name, country_id) VALUES (nextval('timezone_seq'), 'America/Edmonton', (SELECT id FROM countries WHERE code = 'CA'));
-INSERT INTO timezones (id, name, country_id) VALUES (nextval('timezone_seq'), 'America/Halifax', (SELECT id FROM countries WHERE code = 'CA'));
+INSERT INTO timezones (name, country_id) VALUES ('America/Toronto', (SELECT id FROM countries WHERE code = 'CA'));
+INSERT INTO timezones (name, country_id) VALUES ('America/Vancouver', (SELECT id FROM countries WHERE code = 'CA'));
+INSERT INTO timezones (name, country_id) VALUES ('America/Edmonton', (SELECT id FROM countries WHERE code = 'CA'));
+INSERT INTO timezones (name, country_id) VALUES ('America/Halifax', (SELECT id FROM countries WHERE code = 'CA'));
 
 -- Australia
-INSERT INTO timezones (id, name, country_id) VALUES (nextval('timezone_seq'), 'Australia/Sydney', (SELECT id FROM countries WHERE code = 'AU'));
-INSERT INTO timezones (id, name, country_id) VALUES (nextval('timezone_seq'), 'Australia/Melbourne', (SELECT id FROM countries WHERE code = 'AU'));
-INSERT INTO timezones (id, name, country_id) VALUES (nextval('timezone_seq'), 'Australia/Brisbane', (SELECT id FROM countries WHERE code = 'AU'));
-INSERT INTO timezones (id, name, country_id) VALUES (nextval('timezone_seq'), 'Australia/Perth', (SELECT id FROM countries WHERE code = 'AU'));
+INSERT INTO timezones (name, country_id) VALUES ('Australia/Sydney', (SELECT id FROM countries WHERE code = 'AU'));
+INSERT INTO timezones (name, country_id) VALUES ('Australia/Melbourne', (SELECT id FROM countries WHERE code = 'AU'));
+INSERT INTO timezones (name, country_id) VALUES ('Australia/Brisbane', (SELECT id FROM countries WHERE code = 'AU'));
+INSERT INTO timezones (name, country_id) VALUES ('Australia/Perth', (SELECT id FROM countries WHERE code = 'AU'));
 
 -- Germany
-INSERT INTO timezones (id, name, country_id) VALUES (nextval('timezone_seq'), 'Europe/Berlin', (SELECT id FROM countries WHERE code = 'DE'));
+INSERT INTO timezones (name, country_id) VALUES ('Europe/Berlin', (SELECT id FROM countries WHERE code = 'DE'));
 
 -- France
-INSERT INTO timezones (id, name, country_id) VALUES (nextval('timezone_seq'), 'Europe/Paris', (SELECT id FROM countries WHERE code = 'FR'));
+INSERT INTO timezones (name, country_id) VALUES ('Europe/Paris', (SELECT id FROM countries WHERE code = 'FR'));
 
 -- Japan
-INSERT INTO timezones (id, name, country_id) VALUES (nextval('timezone_seq'), 'Asia/Tokyo', (SELECT id FROM countries WHERE code = 'JP'));
+INSERT INTO timezones (name, country_id) VALUES ('Asia/Tokyo', (SELECT id FROM countries WHERE code = 'JP'));
 
 -- China
-INSERT INTO timezones (id, name, country_id) VALUES (nextval('timezone_seq'), 'Asia/Shanghai', (SELECT id FROM countries WHERE code = 'CN'));
+INSERT INTO timezones (name, country_id) VALUES ('Asia/Shanghai', (SELECT id FROM countries WHERE code = 'CN'));
 
 -- India
-INSERT INTO timezones (id, name, country_id) VALUES (nextval('timezone_seq'), 'Asia/Kolkata', (SELECT id FROM countries WHERE code = 'IN'));
+INSERT INTO timezones (name, country_id) VALUES ('Asia/Kolkata', (SELECT id FROM countries WHERE code = 'IN'));
 
 -- Brazil
-INSERT INTO timezones (id, name, country_id) VALUES (nextval('timezone_seq'), 'America/Sao_Paulo', (SELECT id FROM countries WHERE code = 'BR'));
+INSERT INTO timezones (name, country_id) VALUES ('America/Sao_Paulo', (SELECT id FROM countries WHERE code = 'BR'));
 
 -- Egypt
-INSERT INTO timezones (id, name, country_id) VALUES (nextval('timezone_seq'), 'Africa/Cairo', (SELECT id FROM countries WHERE code = 'EG'));
+INSERT INTO timezones (name, country_id) VALUES ('Africa/Cairo', (SELECT id FROM countries WHERE code = 'EG'));
 
 -- South Africa
-INSERT INTO timezones (id, name, country_id) VALUES (nextval('timezone_seq'), 'Africa/Johannesburg', (SELECT id FROM countries WHERE code = 'ZA'));
+INSERT INTO timezones (name, country_id) VALUES ('Africa/Johannesburg', (SELECT id FROM countries WHERE code = 'ZA'));
 
 -- Mexico
-INSERT INTO timezones (id, name, country_id) VALUES (nextval('timezone_seq'), 'America/Mexico_City', (SELECT id FROM countries WHERE code = 'MX'));
+INSERT INTO timezones (name, country_id) VALUES ('America/Mexico_City', (SELECT id FROM countries WHERE code = 'MX'));
 
 -- Spain
-INSERT INTO timezones (id, name, country_id) VALUES (nextval('timezone_seq'), 'Europe/Madrid', (SELECT id FROM countries WHERE code = 'ES'));
+INSERT INTO timezones (name, country_id) VALUES ('Europe/Madrid', (SELECT id FROM countries WHERE code = 'ES'));
 
 -- Italy
-INSERT INTO timezones (id, name, country_id) VALUES (nextval('timezone_seq'), 'Europe/Rome', (SELECT id FROM countries WHERE code = 'IT'));
+INSERT INTO timezones (name, country_id) VALUES ('Europe/Rome', (SELECT id FROM countries WHERE code = 'IT'));
 
 -- Netherlands
-INSERT INTO timezones (id, name, country_id) VALUES (nextval('timezone_seq'), 'Europe/Amsterdam', (SELECT id FROM countries WHERE code = 'NL'));
+INSERT INTO timezones (name, country_id) VALUES ('Europe/Amsterdam', (SELECT id FROM countries WHERE code = 'NL'));
 
 -- Sweden
-INSERT INTO timezones (id, name, country_id) VALUES (nextval('timezone_seq'), 'Europe/Stockholm', (SELECT id FROM countries WHERE code = 'SE'));
+INSERT INTO timezones (name, country_id) VALUES ('Europe/Stockholm', (SELECT id FROM countries WHERE code = 'SE'));
 
 -- Norway
-INSERT INTO timezones (id, name, country_id) VALUES (nextval('timezone_seq'), 'Europe/Oslo', (SELECT id FROM countries WHERE code = 'NO'));
+INSERT INTO timezones (name, country_id) VALUES ('Europe/Oslo', (SELECT id FROM countries WHERE code = 'NO'));
 
 -- Denmark
-INSERT INTO timezones (id, name, country_id) VALUES (nextval('timezone_seq'), 'Europe/Copenhagen', (SELECT id FROM countries WHERE code = 'DK'));
+INSERT INTO timezones (name, country_id) VALUES ('Europe/Copenhagen', (SELECT id FROM countries WHERE code = 'DK'));
 
 -- Finland
-INSERT INTO timezones (id, name, country_id) VALUES (nextval('timezone_seq'), 'Europe/Helsinki', (SELECT id FROM countries WHERE code = 'FI'));
+INSERT INTO timezones (name, country_id) VALUES ('Europe/Helsinki', (SELECT id FROM countries WHERE code = 'FI'));
 
 -- Poland
-INSERT INTO timezones (id, name, country_id) VALUES (nextval('timezone_seq'), 'Europe/Warsaw', (SELECT id FROM countries WHERE code = 'PL'));
+INSERT INTO timezones (name, country_id) VALUES ('Europe/Warsaw', (SELECT id FROM countries WHERE code = 'PL'));
 
 -- Russia
-INSERT INTO timezones (id, name, country_id) VALUES (nextval('timezone_seq'), 'Europe/Moscow', (SELECT id FROM countries WHERE code = 'RU'));
+INSERT INTO timezones (name, country_id) VALUES ('Europe/Moscow', (SELECT id FROM countries WHERE code = 'RU'));
 
 -- South Korea
-INSERT INTO timezones (id, name, country_id) VALUES (nextval('timezone_seq'), 'Asia/Seoul', (SELECT id FROM countries WHERE code = 'KR'));
+INSERT INTO timezones (name, country_id) VALUES ('Asia/Seoul', (SELECT id FROM countries WHERE code = 'KR'));
 
 -- Singapore
-INSERT INTO timezones (id, name, country_id) VALUES (nextval('timezone_seq'), 'Asia/Singapore', (SELECT id FROM countries WHERE code = 'SG'));
+INSERT INTO timezones (name, country_id) VALUES ('Asia/Singapore', (SELECT id FROM countries WHERE code = 'SG'));
 
 -- United Arab Emirates
-INSERT INTO timezones (id, name, country_id) VALUES (nextval('timezone_seq'), 'Asia/Dubai', (SELECT id FROM countries WHERE code = 'AE'));
+INSERT INTO timezones (name, country_id) VALUES ('Asia/Dubai', (SELECT id FROM countries WHERE code = 'AE'));
 
 -- Saudi Arabia
-INSERT INTO timezones (id, name, country_id) VALUES (nextval('timezone_seq'), 'Asia/Riyadh', (SELECT id FROM countries WHERE code = 'SA'));
+INSERT INTO timezones (name, country_id) VALUES ('Asia/Riyadh', (SELECT id FROM countries WHERE code = 'SA'));
 
 -- Turkey
-INSERT INTO timezones (id, name, country_id) VALUES (nextval('timezone_seq'), 'Europe/Istanbul', (SELECT id FROM countries WHERE code = 'TR'));
+INSERT INTO timezones (name, country_id) VALUES ('Europe/Istanbul', (SELECT id FROM countries WHERE code = 'TR'));
 
 -- Argentina
-INSERT INTO timezones (id, name, country_id) VALUES (nextval('timezone_seq'), 'America/Buenos_Aires', (SELECT id FROM countries WHERE code = 'AR'));
+INSERT INTO timezones (name, country_id) VALUES ('America/Buenos_Aires', (SELECT id FROM countries WHERE code = 'AR'));
 
 -- Chile
-INSERT INTO timezones (id, name, country_id) VALUES (nextval('timezone_seq'), 'America/Santiago', (SELECT id FROM countries WHERE code = 'CL'));
+INSERT INTO timezones (name, country_id) VALUES ('America/Santiago', (SELECT id FROM countries WHERE code = 'CL'));
 
 -- Colombia
-INSERT INTO timezones (id, name, country_id) VALUES (nextval('timezone_seq'), 'America/Bogota', (SELECT id FROM countries WHERE code = 'CO'));
+INSERT INTO timezones (name, country_id) VALUES ('America/Bogota', (SELECT id FROM countries WHERE code = 'CO'));
 
 -- Peru
-INSERT INTO timezones (id, name, country_id) VALUES (nextval('timezone_seq'), 'America/Lima', (SELECT id FROM countries WHERE code = 'PE'));
+INSERT INTO timezones (name, country_id) VALUES ('America/Lima', (SELECT id FROM countries WHERE code = 'PE'));
 
 -- New Zealand
-INSERT INTO timezones (id, name, country_id) VALUES (nextval('timezone_seq'), 'Pacific/Auckland', (SELECT id FROM countries WHERE code = 'NZ'));
+INSERT INTO timezones (name, country_id) VALUES ('Pacific/Auckland', (SELECT id FROM countries WHERE code = 'NZ'));
 
 -- Ireland
-INSERT INTO timezones (id, name, country_id) VALUES (nextval('timezone_seq'), 'Europe/Dublin', (SELECT id FROM countries WHERE code = 'IE'));
+INSERT INTO timezones (name, country_id) VALUES ('Europe/Dublin', (SELECT id FROM countries WHERE code = 'IE'));
 
 -- Switzerland
-INSERT INTO timezones (id, name, country_id) VALUES (nextval('timezone_seq'), 'Europe/Zurich', (SELECT id FROM countries WHERE code = 'CH'));
+INSERT INTO timezones (name, country_id) VALUES ('Europe/Zurich', (SELECT id FROM countries WHERE code = 'CH'));
 
 -- Austria
-INSERT INTO timezones (id, name, country_id) VALUES (nextval('timezone_seq'), 'Europe/Vienna', (SELECT id FROM countries WHERE code = 'AT'));
+INSERT INTO timezones (name, country_id) VALUES ('Europe/Vienna', (SELECT id FROM countries WHERE code = 'AT'));
 
 -- Belgium
-INSERT INTO timezones (id, name, country_id) VALUES (nextval('timezone_seq'), 'Europe/Brussels', (SELECT id FROM countries WHERE code = 'BE'));
+INSERT INTO timezones (name, country_id) VALUES ('Europe/Brussels', (SELECT id FROM countries WHERE code = 'BE'));
 
 -- Portugal
-INSERT INTO timezones (id, name, country_id) VALUES (nextval('timezone_seq'), 'Europe/Lisbon', (SELECT id FROM countries WHERE code = 'PT'));
+INSERT INTO timezones (name, country_id) VALUES ('Europe/Lisbon', (SELECT id FROM countries WHERE code = 'PT'));
 
 -- Greece
-INSERT INTO timezones (id, name, country_id) VALUES (nextval('timezone_seq'), 'Europe/Athens', (SELECT id FROM countries WHERE code = 'GR'));
+INSERT INTO timezones (name, country_id) VALUES ('Europe/Athens', (SELECT id FROM countries WHERE code = 'GR'));
 
 -- Czech Republic
-INSERT INTO timezones (id, name, country_id) VALUES (nextval('timezone_seq'), 'Europe/Prague', (SELECT id FROM countries WHERE code = 'CZ'));
+INSERT INTO timezones (name, country_id) VALUES ('Europe/Prague', (SELECT id FROM countries WHERE code = 'CZ'));
 
 -- Romania
-INSERT INTO timezones (id, name, country_id) VALUES (nextval('timezone_seq'), 'Europe/Bucharest', (SELECT id FROM countries WHERE code = 'RO'));
+INSERT INTO timezones (name, country_id) VALUES ('Europe/Bucharest', (SELECT id FROM countries WHERE code = 'RO'));
 
 -- Hungary
-INSERT INTO timezones (id, name, country_id) VALUES (nextval('timezone_seq'), 'Europe/Budapest', (SELECT id FROM countries WHERE code = 'HU'));
+INSERT INTO timezones (name, country_id) VALUES ('Europe/Budapest', (SELECT id FROM countries WHERE code = 'HU'));
 
 -- Ukraine
-INSERT INTO timezones (id, name, country_id) VALUES (nextval('timezone_seq'), 'Europe/Kiev', (SELECT id FROM countries WHERE code = 'UA'));
+INSERT INTO timezones (name, country_id) VALUES ('Europe/Kiev', (SELECT id FROM countries WHERE code = 'UA'));
 
 -- Thailand
-INSERT INTO timezones (id, name, country_id) VALUES (nextval('timezone_seq'), 'Asia/Bangkok', (SELECT id FROM countries WHERE code = 'TH'));
+INSERT INTO timezones (name, country_id) VALUES ('Asia/Bangkok', (SELECT id FROM countries WHERE code = 'TH'));
 
 -- Vietnam
-INSERT INTO timezones (id, name, country_id) VALUES (nextval('timezone_seq'), 'Asia/Ho_Chi_Minh', (SELECT id FROM countries WHERE code = 'VN'));
+INSERT INTO timezones (name, country_id) VALUES ('Asia/Ho_Chi_Minh', (SELECT id FROM countries WHERE code = 'VN'));
 
 -- Indonesia
-INSERT INTO timezones (id, name, country_id) VALUES (nextval('timezone_seq'), 'Asia/Jakarta', (SELECT id FROM countries WHERE code = 'ID'));
+INSERT INTO timezones (name, country_id) VALUES ('Asia/Jakarta', (SELECT id FROM countries WHERE code = 'ID'));
 
 -- Malaysia
-INSERT INTO timezones (id, name, country_id) VALUES (nextval('timezone_seq'), 'Asia/Kuala_Lumpur', (SELECT id FROM countries WHERE code = 'MY'));
+INSERT INTO timezones (name, country_id) VALUES ('Asia/Kuala_Lumpur', (SELECT id FROM countries WHERE code = 'MY'));
 
 -- Philippines
-INSERT INTO timezones (id, name, country_id) VALUES (nextval('timezone_seq'), 'Asia/Manila', (SELECT id FROM countries WHERE code = 'PH'));
+INSERT INTO timezones (name, country_id) VALUES ('Asia/Manila', (SELECT id FROM countries WHERE code = 'PH'));
 
 -- Pakistan
-INSERT INTO timezones (id, name, country_id) VALUES (nextval('timezone_seq'), 'Asia/Karachi', (SELECT id FROM countries WHERE code = 'PK'));
+INSERT INTO timezones (name, country_id) VALUES ('Asia/Karachi', (SELECT id FROM countries WHERE code = 'PK'));
 
 -- Bangladesh
-INSERT INTO timezones (id, name, country_id) VALUES (nextval('timezone_seq'), 'Asia/Dhaka', (SELECT id FROM countries WHERE code = 'BD'));
+INSERT INTO timezones (name, country_id) VALUES ('Asia/Dhaka', (SELECT id FROM countries WHERE code = 'BD'));
 
 -- =====================
 -- ENTITLEMENTS
 -- =====================
-INSERT INTO entitlements (id, name, description)
-VALUES (nextval('entitlement_seq'), 'Starter', 'Email support with 2 business day response');
+INSERT INTO entitlements (name, description)
+VALUES ('Starter', 'Email support with 2 business day response');
 
-INSERT INTO entitlements (id, name, description)
-VALUES (nextval('entitlement_seq'), 'Business', 'Priority support with 1 business day response');
+INSERT INTO entitlements (name, description)
+VALUES ('Business', 'Priority support with 1 business day response');
 
-INSERT INTO entitlements (id, name, description)
-VALUES (nextval('entitlement_seq'), 'Enterprise', '24/7 support with SLA and dedicated TAM');
+INSERT INTO entitlements (name, description)
+VALUES ('Enterprise', '24/7 support with SLA and dedicated TAM');
 
 -- =====================
 -- VERSIONS
 -- =====================
-INSERT INTO versions (id, name, date, entitlement_id)
-SELECT nextval('version_seq'), '1.0.0', CURRENT_DATE, e.id
+INSERT INTO versions (name, date, entitlement_id)
+SELECT '1.0.0', CURRENT_DATE, e.id
 FROM entitlements e;
 
-INSERT INTO versions (id, name, date, entitlement_id)
-SELECT nextval('version_seq'), '1.0.1', CURRENT_DATE, e.id
+INSERT INTO versions (name, date, entitlement_id)
+SELECT '1.0.1', CURRENT_DATE, e.id
 FROM entitlements e;
 
-INSERT INTO versions (id, name, date, entitlement_id)
-SELECT nextval('version_seq'), '1.0.2', CURRENT_DATE, e.id
+INSERT INTO versions (name, date, entitlement_id)
+SELECT '1.0.2', CURRENT_DATE, e.id
   FROM entitlements e;
 
-INSERT INTO versions (id, name, date, entitlement_id)
-SELECT nextval('version_seq'), '1.0.3', CURRENT_DATE, e.id
+INSERT INTO versions (name, date, entitlement_id)
+SELECT '1.0.3', CURRENT_DATE, e.id
   FROM entitlements e;
 
 -- =====================
@@ -305,19 +305,18 @@ WHERE t.company_entitlement_id IS NOT NULL;
 -- =====================
 -- CATEGORIES
 -- =====================
-INSERT INTO categories (id, name, description, is_default)
-VALUES (nextval('category_seq'), 'Feature', 'Feature requests', false);
-INSERT INTO categories (id, name, description, is_default)
-VALUES (nextval('category_seq'), 'Bug', 'Bug reports', false);
-INSERT INTO categories (id, name, description, is_default)
-VALUES (nextval('category_seq'), 'Question', 'General questions', true);
+INSERT INTO categories (name, description, is_default)
+VALUES ('Feature', 'Feature requests', false);
+INSERT INTO categories (name, description, is_default)
+VALUES ('Bug', 'Bug reports', false);
+INSERT INTO categories (name, description, is_default)
+VALUES ('Question', 'General questions', true);
 
 -- =====================
 -- ARTICLES
 -- =====================
-INSERT INTO articles (id, title, tags, body)
-VALUES (nextval('article_seq'),
-        'Getting Started Guide',
+INSERT INTO articles (title, tags, body)
+VALUES ('Getting Started Guide',
         'guide, onboarding',
         '## Welcome to billetsys
 

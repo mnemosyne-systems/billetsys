@@ -53,7 +53,7 @@ public class TicketCreationService {
         message.author = request.requester();
         message.isPublic = request.initialMessagePublic();
         message.persist();
-        // Message ids are available after persist for sequence-backed entities.
+        // Identity ids are assigned on persist.
         eventService.recordMessageCreated(message);
         return ticket;
     }
