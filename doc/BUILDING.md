@@ -136,12 +136,10 @@ The frontend source lives in `src/frontend`.
 - Run `npm run fix` from `src/frontend` to apply Prettier formatting and ESLint auto-fixes in one step.
 - Run `npm run check` from `src/frontend` to execute the frontend lint, type-check, and formatting checks used in CI.
 - Run `npm run format` from `src/frontend` to apply the shared frontend formatting rules.
-- Development mode: Quinoa proxies `/app` to the Vite dev server.
+- Development mode: Quinoa starts the Vite dev server on port 5173, which forwards every request
+  that is not a page load or a frontend file to the backend on port 8080.
 - Production packaging: Quinoa builds the frontend into `src/frontend/dist` and stages the
   packaged assets under `target/quinoa/build`.
-
-Browser routes such as `/profile` and `/users/...` continue to work through the backend shell
-handoff while static frontend assets stay under `/app`.
 
 The old generated frontend folder under `src/backend/main/resources/META-INF/resources/app` is
 legacy output from the previous Maven wiring and should not be treated as the active source of

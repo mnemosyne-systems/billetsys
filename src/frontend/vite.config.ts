@@ -9,23 +9,54 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
+import fs from "node:fs";
+import type { IncomingMessage } from "node:http";
 import path from "node:path";
 
 const backend = process.env.BILLETSYS_BACKEND_URL || "http://localhost:8080";
+const port = 5173;
+const publicDir = path.resolve(__dirname, "public");
 
-// Backend paths that are not pages of the frontend.
-const backendPaths = [
-  "^/api/",
-  "^/logout",
-  "^/rss/",
-  "^/tickets/export/",
-  "^/attachments/\\d+/data",
-  "^/reports/(tam/|superuser/)?export",
-  "^/mail/",
-  "^/q/",
-  "^/health",
-  "^/metrics",
+// Set on every request forwarded to the backend. Quinoa there passes GET
+// requests on to this server before the backend's own routes, keeping their
+// headers, so this marker or the backend's Host header shows that a request
+// came from Quinoa. Those are answered here, never forwarded back.
+const forwardedHeader = "x-billetsys-vite";
+
+const vitePaths = [
+  "/src/",
+  "/@vite/",
+  "/@react-refresh",
+  "/@id/",
+  "/@fs/",
+  "/node_modules/",
+  "/__vite",
 ];
+
+function isPublicFile(pathname: string): boolean {
+  try {
+    const file = path.join(publicDir, decodeURIComponent(pathname));
+    return (
+      file.startsWith(publicDir + path.sep) &&
+      fs.statSync(file, { throwIfNoEntry: false })?.isFile() === true
+    );
+  } catch {
+    return false;
+  }
+}
+
+function servedByVite(req: IncomingMessage): boolean {
+  if (req.headers[forwardedHeader] || !req.headers.host?.endsWith(`:${port}`)) {
+    return true;
+  }
+  if (req.method === "GET" && req.headers.accept?.includes("text/html")) {
+    return true;
+  }
+  const pathname = new URL(req.url ?? "/", "http://localhost").pathname;
+  return (
+    vitePaths.some((p) => pathname.startsWith(p)) || isPublicFile(pathname)
+  );
+}
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
@@ -37,12 +68,17 @@ export default defineConfig({
   base: "/",
   server: {
     host: "localhost",
-    port: 5173,
+    port,
     strictPort: true,
-    // Keeps the Host header, so backend redirects stay on this port.
-    proxy: Object.fromEntries(
-      backendPaths.map((p) => [p, { target: backend, changeOrigin: false }]),
-    ),
+    proxy: {
+      "/": {
+        target: backend,
+        // Keeps the Host header, so backend redirects stay on this port.
+        changeOrigin: false,
+        headers: { [forwardedHeader]: "1" },
+        bypass: (req) => (servedByVite(req) ? req.url : undefined),
+      },
+    },
   },
   build: {
     outDir: "dist",

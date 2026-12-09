@@ -19,7 +19,7 @@ make full
 ```
 
 This starts the compose services, including PostgreSQL 19, runs the checks and tests,
-generates the manual and starts the application at <http://localhost:8080>.
+generates the manual and starts the application at <http://localhost:5173>.
 
 Sign in with one of the test accounts, such as `admin` / `admin`. The accounts are listed in
 `README.md`.
@@ -98,14 +98,15 @@ only when you want to remove previous build output before packaging.
 The frontend source lives in `src/frontend`.
 
 In development mode, Quinoa starts the Vite dev server on <http://localhost:5173>, which is the
-address to open. Vite forwards the backend paths, such as `/api`, to <http://localhost:8080>, or to
+address to open. Vite serves page loads, its own files and the files in `src/frontend/public`,
+and forwards every other request to the backend at <http://localhost:8080>, or at
 `BILLETSYS_BACKEND_URL` when set.
+
+The backend on <http://localhost:8080> works too. There, Quinoa gets the frontend's pages and
+files from Vite.
 
 During packaging, Quinoa builds the frontend into `src/frontend/dist` and stages the packaged
 frontend assets under `target/quinoa/build`.
-
-Browser routes such as `/profile` and `/users/...` continue to be handled through the backend
-shell handoff while static frontend assets remain under `/app`.
 
 ## Makefile
 

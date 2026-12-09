@@ -188,13 +188,13 @@ npm run build
 ```
 
 The build output is written to `dist/`. Quarkus packages those files through Quinoa, while
-`mvn quarkus:dev` proxies `/app/*` to the Vite dev server for live frontend updates.
+`mvn quarkus:dev` starts the Vite dev server for live frontend updates.
 
 ## Backend Integration
 
-- Quarkus serves the frontend under `/app`.
-- In development, Quinoa proxies `/app/*` to the Vite dev server on port `5173`.
-- Top-level browser routes such as `/profile` are redirected by the backend to `/app/#...`, and `src/main.tsx` converts those locations back into normal client-side routes during app startup.
+- Quarkus serves the frontend at `/`. The backend serves the app shell for page paths such as `/profile`, and redirects old `/app/...` locations to them.
+- In development, open the Vite dev server on port `5173`. It serves page loads (`GET` requests that accept `text/html`), its own files and the files in `public/`, and forwards every other request to the backend on port `8080`, or to `BILLETSYS_BACKEND_URL` when set.
+- Vite marks the requests it forwards with an `X-Billetsys-Vite` header. Quinoa on port `8080` passes `GET` requests to Vite before the backend's own routes, so Vite answers requests with that header, or with the backend's `Host`, itself instead of forwarding them back.
 - Production packaging uses the `dist/` output generated from this frontend project. The legacy generated folder under `src/backend/main/resources/META-INF/resources/app` should not be used as the active frontend source anymore.
 
 ## Experimental ticket references
