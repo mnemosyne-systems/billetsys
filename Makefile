@@ -6,7 +6,7 @@
 # OF THE PROGRAM CONSTITUTES RECIPIENT'S ACCEPTANCE OF THIS AGREEMENT.
 #
 
-.PHONY: all format clean run test native docs full frontend keycloak-realm platform-start platform-stop reset setup
+.PHONY: all format clean run test native docs full frontend keycloak-realm cap-key platform-start platform-stop reset setup
 
 all: clean format run
 
@@ -51,11 +51,18 @@ keycloak-realm:
 		python3 contrib/keycloak/generate_realm.py; \
 	fi
 
-platform-start: keycloak-realm
+cap-key:
+	@if [ ! -f contrib/cap/.env-cap ]; then \
+		key=$$(python3 -c 'import secrets; print(secrets.token_hex(32))') && [ $${#key} -ge 32 ] || exit 1; \
+		mkdir -p contrib/cap; \
+		(umask 077; printf 'CAP_ADMIN_KEY=%s\n' "$$key" > contrib/cap/.env-cap); \
+	fi
+
+platform-start: keycloak-realm cap-key
 	@if command -v podman-compose >/dev/null 2>&1; then \
-		podman-compose up -d; \
+		podman-compose --env-file contrib/cap/.env-cap up -d; \
 	elif command -v docker >/dev/null 2>&1; then \
-		docker compose up -d; \
+		docker compose --env-file contrib/cap/.env-cap up -d; \
 	else \
 		echo "No container runtime found (podman-compose or docker). Skipping compose services."; \
 	fi

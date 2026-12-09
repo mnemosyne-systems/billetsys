@@ -11,6 +11,7 @@ src/backend/main/resources/META-INF/resources/app/
 tmp/
 .env
 
-# keycloak secrets
+# keycloak and CAP secrets
 .env-keycloak
+.env-cap
 keycloak-realm.json

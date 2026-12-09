@@ -12,6 +12,7 @@ import ai.mnemosyne_systems.model.Attachment;
 import ai.mnemosyne_systems.model.Message;
 import ai.mnemosyne_systems.model.Ticket;
 import ai.mnemosyne_systems.model.User;
+import ai.mnemosyne_systems.util.AttachmentHelper;
 import ai.mnemosyne_systems.util.AuthHelper;
 import ai.mnemosyne_systems.util.CurrentUser;
 import io.smallrye.common.annotation.Blocking;
@@ -53,8 +54,12 @@ public class AttachmentResource {
         }
         String encoded = URLEncoder.encode(attachment.name, java.nio.charset.StandardCharsets.UTF_8).replace("+",
                 "%20");
-        return Response.ok(attachment.data, attachment.mimeType)
-                .header("Content-Disposition", "inline; filename*=UTF-8''" + encoded).build();
+        String inlineType = AttachmentHelper.inlineType(attachment.name, attachment.mimeType, attachment.data);
+        String type = inlineType == null ? MediaType.APPLICATION_OCTET_STREAM : inlineType;
+        String disposition = inlineType == null ? "attachment" : "inline";
+        return Response.ok(attachment.data, type)
+                .header("Content-Disposition", disposition + "; filename*=UTF-8''" + encoded)
+                .header("X-Content-Type-Options", "nosniff").header("Content-Security-Policy", "sandbox").build();
     }
 
     @GET

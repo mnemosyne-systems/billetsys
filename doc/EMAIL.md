@@ -10,12 +10,14 @@ Set these base properties (or environment variables):
 ticket.mailer.from=${MAIL_FROM:no-reply@billetsys.local}
 quarkus.mailer.mock=${MAIL_MOCK:true}
 %test.quarkus.mailer.mock=true
-ticket.mail.incoming.enabled=${MAIL_INCOMING_ENABLED:true}
+ticket.mail.incoming.enabled=${MAIL_INCOMING_ENABLED:false}
+ticket.mail.incoming.token=${MAIL_INCOMING_TOKEN:}
 ```
 
 - `ticket.mailer.from` is the sender address.
 - `quarkus.mailer.mock=true` enables the Quarkus mock tester mailbox (default for local/runtime in this project).
-- `ticket.mail.incoming.enabled=true` keeps `POST /mail/incoming` enabled by default.
+- `ticket.mail.incoming.enabled` turns on `POST /mail/incoming`; it is off by default.
+- `ticket.mail.incoming.token` is the secret callers must send; the endpoint stays off without it.
 
 ### SMTP configuration (real email delivery)
 
@@ -73,13 +75,19 @@ Incoming messages are accepted at:
 
 `POST /mail/incoming` (multipart/form-data)
 
-To disable this endpoint while leaving mailbox polling or outgoing email enabled, set:
+The endpoint is disabled by default. To enable it, set a long random token:
 
-```properties
-ticket.mail.incoming.enabled=false
+```bash
+export MAIL_INCOMING_ENABLED=true
+export MAIL_INCOMING_TOKEN=$(openssl rand -hex 32)
 ```
 
-When disabled, requests to `POST /mail/incoming` return `404 Not Found`.
+Callers must send `Authorization: Bearer <token>`. The token is checked before the request body is
+read:
+- disabled, or enabled without a token: `404 Not Found`
+- missing or wrong token: `401 Unauthorized`, nothing is saved
+- valid token: `202 Accepted` with an empty body, whether the mail was processed or ignored, so the
+  response does not reveal which senders are known
 
 Supported fields:
 - `from` (email address)
@@ -95,6 +103,7 @@ Behavior:
 - If a ticket token is provided, `From` must belong to that ticket/company context; otherwise the mail is ignored.
 - If no ticket token is provided, the sender must belong to a company; ticket creation uses that company.
 - Unknown sender or sender/ticket mismatch is ignored and logged at warning level.
+- `From` is not verified; only give the token to a mail gateway you trust to set it.
 
 The same ingestion logic is reused by mailbox polling:
 - The mailbox reader pulls messages from the configured folder.
@@ -107,7 +116,8 @@ The same ingestion logic is reused by mailbox polling:
 
 ### 1) Start the app in mock mode
 
-Use default config (`quarkus.mailer.mock=true`) and start Quarkus normally.
+Use default config (`quarkus.mailer.mock=true`), set `MAIL_INCOMING_ENABLED=true` and
+`MAIL_INCOMING_TOKEN` as above, and start Quarkus normally.
 
 ### 2) Post an incoming email to an existing ticket
 
@@ -115,14 +125,15 @@ Replace `A-00001` with an actual ticket name:
 
 ```bash
 curl -X POST http://localhost:8080/mail/incoming \
-  -F 'from=user@mnemosyne-systems.ai' \
+  -H "Authorization: Bearer $MAIL_INCOMING_TOKEN" \
+  -F 'from=user1@mnemosyne-systems.ai' \
   -F 'subject=[A-00001] Re: update from email' \
   -F 'body=Message from incoming email' \
   -F 'attachments=@/tmp/example.txt;type=text/plain'
 ```
 
 Expected result:
-- HTTP `200`
+- HTTP `202`
 - message added to that ticket
 - attachment visible on the new message
 
@@ -130,15 +141,19 @@ Expected result:
 
 ```bash
 curl -X POST http://localhost:8080/mail/incoming \
-  -F 'from=user@mnemosyne-systems.ai' \
+  -H "Authorization: Bearer $MAIL_INCOMING_TOKEN" \
+  -F 'from=user1@mnemosyne-systems.ai' \
   -F 'subject=Need help with my account' \
   -F 'body=Please create a ticket from this email'
 ```
 
 Expected result:
-- HTTP `200`
+- HTTP `202`
 - a new ticket is created
 - body becomes the first message on that ticket
+
+Without the `Authorization` header, or with a wrong token, both requests return `401` and nothing
+is saved.
 
 ### 4) Validate outgoing notifications
 

@@ -39,7 +39,7 @@ There are two main incoming paths:
 
 Both paths reuse the same ticket-ingestion logic.
 
-The `POST /mail/incoming` endpoint is enabled by default. Installations that want to turn it off can set `ticket.mail.incoming.enabled=false`. When disabled, the endpoint is no longer available, while outgoing email and mailbox polling can still be used separately.
+The `POST /mail/incoming` endpoint is disabled by default. To enable it, set `MAIL_INCOMING_ENABLED=true` and `MAIL_INCOMING_TOKEN` to a long random secret. Callers send the token as `Authorization: Bearer <token>`; requests without it are refused with `401 Unauthorized`. Without a token the endpoint stays disabled. Outgoing email and mailbox polling can be used separately.
 
 ## How billetsys matches email to tickets
 

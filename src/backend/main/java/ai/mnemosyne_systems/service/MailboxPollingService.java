@@ -9,6 +9,7 @@
 package ai.mnemosyne_systems.service;
 
 import ai.mnemosyne_systems.model.Attachment;
+import ai.mnemosyne_systems.util.AttachmentHelper;
 import io.quarkus.scheduler.Scheduled;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
@@ -230,7 +231,7 @@ public class MailboxPollingService {
         }
         Attachment attachment = new Attachment();
         attachment.name = decodeFileName(part.getFileName());
-        attachment.mimeType = normalizeContentType(part.getContentType());
+        attachment.mimeType = AttachmentHelper.detectMimeType(part.getContentType(), attachment.name, data);
         attachment.data = data;
         return attachment;
     }
@@ -244,14 +245,6 @@ public class MailboxPollingService {
         } catch (Exception e) {
             return value;
         }
-    }
-
-    private String normalizeContentType(String contentType) {
-        if (contentType == null || contentType.isBlank()) {
-            return "application/octet-stream";
-        }
-        int separator = contentType.indexOf(';');
-        return separator >= 0 ? contentType.substring(0, separator).trim() : contentType.trim();
     }
 
     private String extractFrom(Message message) throws MessagingException {
