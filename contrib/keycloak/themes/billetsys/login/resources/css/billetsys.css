@@ -1,0 +1,108 @@
+/*
+ * Eclipse Public License - v 2.0
+ *
+ *   THE ACCOMPANYING PROGRAM IS PROVIDED UNDER THE TERMS OF THIS ECLIPSE
+ *   PUBLIC LICENSE ("AGREEMENT"). ANY USE, REPRODUCTION OR DISTRIBUTION
+ *   OF THE PROGRAM CONSTITUTES RECIPIENT'S ACCEPTANCE OF THIS AGREEMENT.
+ */
+
+/*
+ * The billetsys branding colors. The defaults are the billetsys brand red (see BrandingProvider.java);
+ * js/billetsys.js replaces them with the colors saved under Owner in billetsys.
+ */
+html.login-pf {
+    --billetsys-header: #b00020;
+    --billetsys-header-text: #ffffff;
+    --billetsys-heading: #b00020;
+    --billetsys-button: #b00020;
+    --billetsys-button-text: #ffffff;
+    --billetsys-button-hover: color-mix(in srgb, var(--billetsys-button), black 16%);
+    --billetsys-link: var(--billetsys-button);
+    --billetsys-link-hover: var(--billetsys-button-hover);
+
+    /* PatternFly's primary color drives links, focus underlines and selected states. */
+    --pf-v5-global--primary-color--100: var(--billetsys-button);
+    --pf-v5-global--primary-color--200: var(--billetsys-button-hover);
+    --pf-v5-global--link--Color: var(--billetsys-link);
+    --pf-v5-global--link--Color--hover: var(--billetsys-link-hover);
+
+    /* The stripe along the top of the login box. */
+    --keycloak-card-top-color: var(--billetsys-heading);
+}
+
+/* Lighten the brand colors on the dark card so headings and links stay readable. */
+html.login-pf.pf-v5-theme-dark {
+    --billetsys-link: color-mix(in srgb, var(--billetsys-button), white 55%);
+    --billetsys-link-hover: color-mix(in srgb, var(--billetsys-button), white 70%);
+}
+
+.login-pf body {
+    background: var(--billetsys-header);
+}
+
+/* The title above the login box, with the logo on its left. */
+.login-pf #kc-header-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .75rem;
+    color: var(--billetsys-header-text) !important;
+    /* Show the branding name as written, like the billetsys header does. */
+    text-transform: none;
+    letter-spacing: normal;
+    font-weight: 700;
+}
+
+.login-pf .billetsys-logo {
+    width: 48px;
+    height: 48px;
+    object-fit: contain;
+    flex: none;
+}
+
+.login-pf #kc-page-title {
+    color: var(--billetsys-heading);
+}
+
+.login-pf.pf-v5-theme-dark #kc-page-title {
+    color: color-mix(in srgb, var(--billetsys-heading), white 55%);
+}
+
+/* Primary buttons (f.ex. "Sign In") use the button color instead of PatternFly blue. */
+.login-pf .pf-v5-c-button.pf-m-primary {
+    --pf-v5-c-button--m-primary--BackgroundColor: var(--billetsys-button);
+    --pf-v5-c-button--m-primary--hover--BackgroundColor: var(--billetsys-button-hover);
+    --pf-v5-c-button--m-primary--focus--BackgroundColor: var(--billetsys-button-hover);
+    --pf-v5-c-button--m-primary--active--BackgroundColor: var(--billetsys-button-hover);
+    --pf-v5-c-button--m-primary--Color: var(--billetsys-button-text);
+    --pf-v5-c-button--m-primary--hover--Color: var(--billetsys-button-text);
+    --pf-v5-c-button--m-primary--focus--Color: var(--billetsys-button-text);
+    --pf-v5-c-button--m-primary--active--Color: var(--billetsys-button-text);
+}
+
+/* The underline of the focused input. */
+.login-pf .pf-v5-c-form-control {
+    --pf-v5-c-form-control--focus--after--BorderBottomColor: var(--billetsys-button);
+}
+
+.login-pf input[type="checkbox"],
+.login-pf input[type="radio"] {
+    accent-color: var(--billetsys-button);
+}
+
+/* Keycloak renders the footer inside the login box; show it at the bottom of the page. */
+.billetsys-footer {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    padding: .625rem 1.25rem;
+    color: var(--billetsys-header-text);
+    font-weight: 600;
+    text-align: center;
+}
+
+.billetsys-footer a,
+.billetsys-footer a:hover {
+    color: var(--billetsys-header-text);
+}

@@ -2,6 +2,9 @@
 
 ## Install PostgreSQL
 
+`make platform-start` runs PostgreSQL 19 in a container, so a local installation is only needed
+if you prefer to run PostgreSQL yourself.
+
 For RPM based distributions such as Fedora and RHEL you can add the
 [PostgreSQL YUM repository](https://yum.postgresql.org/) and do the install via
 

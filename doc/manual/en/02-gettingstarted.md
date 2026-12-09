@@ -12,28 +12,8 @@ Before you begin, make sure the following tools are available:
 
 * [Java](https://openjdk.org/) 25
 * [Maven](https://maven.apache.org/)
-* [PostgreSQL](https://www.postgresql.org/)
+* [Podman](https://podman.io/) with `podman-compose`, or [Docker](https://www.docker.com/) with `docker compose`
 * [Git](https://git-scm.com/)
-
-## PostgreSQL setup
-
-The default local configuration expects a PostgreSQL database named `ticketdb` and a database user with username `ticketdb` and password `ticketdb`.
-
-Create the user and database in PostgreSQL:
-
-```sh
-createuser -P ticketdb
-createdb -E UTF8 -O ticketdb ticketdb
-```
-
-If you already have an existing local database and want to recreate it from scratch, you can do:
-
-```sh
-dropdb ticketdb
-createdb -E UTF8 -O ticketdb ticketdb
-```
-
-The application connects to PostgreSQL on `localhost:5432` by default. These defaults can be changed through environment variables such as `DB_HOST` and `DB_PORT` if needed.
 
 ## Get the source code
 
@@ -46,13 +26,17 @@ cd billetsys
 
 ## Start support services
 
-Billetsys uses a local CAP service for CAPTCHA protection on the password reset flow. Start the support services before starting the application:
+Billetsys stores its data in PostgreSQL, signs users in through Keycloak and uses a local CAP service for CAPTCHA protection on the password reset flow. Start the support services before starting the application:
 
 ```sh
 make platform-start
 ```
 
-This detects whether you have Podman Compose or Docker Compose and starts the containers defined in `docker-compose.yml`. If neither is installed, the command is skipped with a warning.
+This detects whether you have Podman Compose or Docker Compose and starts the containers defined in `compose.yaml`. If neither is installed, the command is skipped with a warning.
+
+PostgreSQL 19 listens on `localhost:5432` with a database named `ticketdb` and a user `ticketdb` with password `ticketdb`. These defaults can be changed through environment variables such as `DB_HOST` and `DB_PORT` if needed.
+
+Run `make platform-stop` to stop the containers and keep their data, or `make reset` to stop them and delete the PostgreSQL and Valkey data after asking for confirmation.
 
 ## Start billetsys
 

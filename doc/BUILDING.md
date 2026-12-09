@@ -7,7 +7,7 @@ This document describes how to build the project, run it locally, and generate t
 - Java 25
 - Maven
 - Node.js and npm
-- PostgreSQL
+- Podman with `podman-compose`, or Docker with `docker compose`
 - Pandoc
 - Eisvogel Pandoc template (for PDF manual generation)
 
@@ -50,18 +50,11 @@ This produces the application artifacts in `target/`.
 
 Use `mvn clean package` only when you want to remove previous build output before packaging.
 
-## PostgreSQL setup
+## PostgreSQL
 
-You will need a [PostgreSQL](https://www.postgresql.org/) setup as
-
-```sh
-createuser -P ticketdb
-createdb -E UTF8 -O ticketdb ticketdb
-```
-
-where the password is `ticketdb`. Enable access in `pg_hba.conf` and reload.
-
-The configuration is defined in `src/backend/main/resources/application.properties`.
+`make platform-start` runs PostgreSQL 19 in a container on `127.0.0.1:5432` with database,
+user and password `ticketdb`, matching `src/backend/main/resources/application.properties`.
+Its data is kept in the `billetsys-postgres` volume.
 
 ## Running billetsys
 
@@ -73,8 +66,9 @@ From the project root, start the local support services with `make platform-star
 make platform-start
 ```
 
-The root `docker-compose.yml` starts:
+The root `compose.yaml` starts:
 
+- `postgres` (PostgreSQL 19) on `127.0.0.1:5432`, database, user and password `ticketdb`
 - `cap` on `http://localhost:3000`
 - `valkey` for CAP storage
 - `keycloak` on `http://localhost:8180`
@@ -96,10 +90,11 @@ The application is available at:
 
 If you prefer not to use Compose, run each dependency yourself and point billetsys at those services with the environment variables documented below.
 
-Set up PostgreSQL with a database owned by user `ticketdb`:
+Set up PostgreSQL with a database and user `ticketdb` (password `ticketdb`), see
+[DEVELOPERS.md](DEVELOPERS.md), or point `DB_HOST` and `DB_PORT` at your own server:
 
 ```bash
-dropdb ticketdb
+createuser -P ticketdb
 createdb -E UTF8 -O ticketdb ticketdb
 ```
 
@@ -115,7 +110,7 @@ mvn quarkus:dev
 
 The local CAP container needs these Compose environment values:
 
-- `ADMIN_KEY`: Admin password for the CAP service. Replace the placeholder value in `docker-compose.yml` before using it outside throwaway local testing.
+- `ADMIN_KEY`: Admin password for the CAP service. Replace the placeholder value in `compose.yaml` before using it outside throwaway local testing.
 - `REDIS_URL`: CAP storage connection string. The provided Compose file uses `redis://valkey:6379`.
 
 ### Application environment variables
@@ -194,7 +189,9 @@ The targets are
 * `run` - Run in development mode
 * `test` - Run test cases
 * `docs` - Generate documentation
-* `db-drop` - Drop the database
-* `db-create` - Create the database
-* `platform` - Start compose services (CAP + Valkey + Keycloak)
-* `full` - Run everything (db-drop, db-create, platform, clean, format, test, docs, run)
+* `platform-start` - Start compose services (PostgreSQL + CAP + Valkey + Keycloak)
+* `platform-stop` - Stop and remove the compose containers, keeping their data
+* `reset` - Stop the compose services and delete the PostgreSQL and Valkey data, after confirmation
+* `full` - Run everything (platform-start, clean, format, test, docs, run)
+
+The `platform-start`, `platform-stop` and `reset` targets use Podman when available, otherwise Docker.

@@ -1,7 +1,26 @@
+name: billetsys
+
 services:
+  postgres:
+    image: postgres:19
+    container_name: billetsys-postgres
+    environment:
+      POSTGRES_DB: ticketdb
+      POSTGRES_USER: ticketdb
+      POSTGRES_PASSWORD: ticketdb
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - billetsys-postgres:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ticketdb -d ticketdb"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
   cap:
     image: tiago2/cap:latest
-    container_name: cap
+    container_name: billetsys-cap
     ports:
       - "3000:3000"
     environment:
@@ -14,7 +33,7 @@ services:
 
   valkey:
     image: valkey/valkey:8-alpine
-    container_name: cap-valkey
+    container_name: billetsys-valkey
     volumes:
       - valkey-data:/data
     command: valkey-server --save 60 1 --loglevel warning --maxmemory-policy noeviction
@@ -27,16 +46,18 @@ services:
 
   keycloak:
     image: quay.io/keycloak/keycloak:26.8.2
-    container_name: keycloak
+    container_name: billetsys-keycloak
     command: start-dev --import-realm
     environment:
       KC_BOOTSTRAP_ADMIN_USERNAME: admin
       KC_BOOTSTRAP_ADMIN_PASSWORD: admin
       KC_HTTP_RELATIVE_PATH: /
+      KC_SPI_THEME__DEFAULT: billetsys
     ports:
       - "8180:8080"
     volumes:
-      - ./contrib/keycloak/keycloak-realm.json:/opt/keycloak/data/import/realm.json
+      - ./contrib/keycloak/keycloak-realm.json:/opt/keycloak/data/import/realm.json:ro,z
+      - ./contrib/keycloak/themes/billetsys:/opt/keycloak/themes/billetsys:ro,z
     healthcheck:
       test: ["CMD-SHELL", "exec 3<>/dev/tcp/127.0.0.1/8080 || exit 1"]
       interval: 10s
@@ -45,4 +66,5 @@ services:
       start_period: 60s
 
 volumes:
+  billetsys-postgres:
   valkey-data:

@@ -6,26 +6,19 @@
 
 * Java 25 and Maven
 * Node.js 24 and npm
-* PostgreSQL
 * Podman with `podman-compose`, or Docker with `docker compose`
 * Python 3
 * Pandoc and the Eisvogel template, for `make docs`
 
 ## First run
 
-Create the database user once, with password `ticketdb`
-
-```sh
-createuser -P ticketdb
-```
-
-then, from the repository root
+From the repository root
 
 ```sh
 make full
 ```
 
-This recreates the `ticketdb` database, starts the compose services, runs the checks and tests,
+This starts the compose services, including PostgreSQL 19, runs the checks and tests,
 generates the manual and starts the application at <http://localhost:8080>.
 
 Sign in with one of the test accounts, such as `admin` / `admin`. The accounts are listed in
@@ -49,6 +42,10 @@ make platform-start
 ```
 
 The Keycloak administration console is at <http://localhost:8180/admin> with `admin` / `admin`.
+
+The login pages use the `billetsys` theme from `contrib/keycloak/themes/billetsys`, which takes the
+installation's name, logo and colors from the backend's public `/api/public/branding` endpoint, so
+they match the branding set under **Owner**. See `contrib/keycloak/README.md`.
 
 If the browser shows a Keycloak "Page not found" page, the realm was not imported. Run the two
 commands above.
@@ -121,9 +118,8 @@ The targets are
 * `test` - Run test cases
 * `docs` - Generate documentation
 * `setup` - Install frontend dependencies and the Git hooks
-* `db-drop` - Drop the database, if it exists
-* `db-create` - Create the database
 * `keycloak-realm` - Generate the Keycloak realm file
-* `platform-start` - Generate the Keycloak realm file and start compose services (Keycloak + CAP + Valkey)
-* `platform-stop` - Stop compose services (Keycloak + CAP + Valkey)
-* `full` - Run everything (db-drop, db-create, platform-start, clean, format, test, docs, run)
+* `platform-start` - Generate the Keycloak realm file and start compose services (PostgreSQL + Keycloak + CAP + Valkey)
+* `platform-stop` - Stop and remove the compose containers, keeping their data
+* `reset` - Stop the compose services and delete the PostgreSQL and Valkey data, after confirmation
+* `full` - Run everything (platform-start, clean, format, test, docs, run)

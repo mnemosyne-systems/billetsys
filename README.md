@@ -65,15 +65,6 @@ git clone https://github.com/mnemosyne-systems/billetsys.git
 cd billetsys
 ```
 
-Set up [PostgreSQL](https://www.postgresql.org/):
-
-```sh
-createuser -P ticketdb
-createdb -E UTF8 -O ticketdb ticketdb
-```
-
-where the password is `ticketdb`. Enable access in `pg_hba.conf` and reload.
-
 The configuration is defined in `src/backend/main/resources/application.properties`.
 
 Copy the example environment file and fill in the secrets:
@@ -82,7 +73,7 @@ Copy the example environment file and fill in the secrets:
 cp .env.example .env
 ```
 
-Start the support services (CAP + Valkey + Keycloak) with compose. This also
+Start the support services (PostgreSQL + CAP + Valkey + Keycloak) with compose. This also
 generates the Keycloak realm file from `contrib/keycloak/.env-keycloak`, created
 from the example when missing:
 
@@ -91,8 +82,12 @@ make platform-start
 ```
 
 This detects whether you have Podman Compose or Docker Compose and starts the
-containers defined in `docker-compose.yml`. If neither is installed, the command
-is skipped with a warning.
+containers defined in `compose.yaml`. If neither is installed, the command
+is skipped with a warning. PostgreSQL 19 listens on `127.0.0.1:5432` with
+database, user and password `ticketdb`.
+
+Run `make platform-stop` to stop the containers and keep their data, or `make reset`
+to stop them and delete the PostgreSQL and Valkey data after asking for confirmation.
 
 Start billetsys in development mode:
 
