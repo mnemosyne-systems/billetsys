@@ -90,7 +90,7 @@ live reload, so React changes should appear without rebuilding or restarting the
 
 The application is available at:
 
-- http://localhost:8080
+- http://localhost:5173
 
 ### Advanced: run services manually
 

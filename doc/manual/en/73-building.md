@@ -48,7 +48,9 @@ only when you want to remove previous build output before packaging.
 
 The frontend source lives in `src/frontend`.
 
-In development mode, Quinoa proxies requests under `/app` to the Vite dev server.
+In development mode, Quinoa starts the Vite dev server on <http://localhost:5173>, which is the
+address to open. Vite forwards the backend paths, such as `/api`, to <http://localhost:8080>, or to
+`BILLETSYS_BACKEND_URL` when set.
 
 During packaging, Quinoa builds the frontend into `src/frontend/dist` and stages the packaged
 frontend assets under `target/quinoa/build`.
