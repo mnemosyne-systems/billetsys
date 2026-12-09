@@ -100,7 +100,7 @@ Start billetsys in development mode:
 make
 ```
 
-The application is available at <http://localhost:8080>.
+The application is available at <http://localhost:5173>.
 
 ### Test accounts
 

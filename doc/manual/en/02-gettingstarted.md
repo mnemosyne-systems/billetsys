@@ -64,10 +64,9 @@ mvn clean quarkus:dev
 
 On startup, billetsys will connect to PostgreSQL, update the schema, and load bootstrap data.
 
-The application listens on:
+Open <http://localhost:5173>.
 
-* `Http://localhost:8080`
-* `Https://localhost:8443`
+The backend listens on `http://localhost:8080` and `https://localhost:8443`.
 
 ## First login
 
