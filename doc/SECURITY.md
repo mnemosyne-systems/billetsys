@@ -2,7 +2,10 @@
 
 ## Roles
 
-The default roles installed in the development environment are
+The test accounts below are for development only. billetsys creates them when
+`billetsys.seed.sample-data=true`, and the Keycloak realm template
+(`contrib/keycloak/keycloak-realm.template.json`) imports them with their roles. Do not use that
+realm template in production.
 
 * User: `user1` / `user1`
 * User: `user2` / `user2`

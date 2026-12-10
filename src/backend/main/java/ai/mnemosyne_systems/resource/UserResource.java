@@ -628,6 +628,7 @@ public class UserResource {
     }
 
     private void removeUserReferences(User user) {
+        // Databases from before the local password reset was removed still have this table.
         if (user != null && user.id != null && hasPasswordResetTokenTable()) {
             Panache.getEntityManager().createNativeQuery("delete from password_reset_tokens where user_id = ?1")
                     .setParameter(1, user.id).executeUpdate();

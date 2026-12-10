@@ -100,8 +100,6 @@ createuser -P ticketdb
 createdb -E UTF8 -O ticketdb ticketdb
 ```
 
-If you want real forgot-password emails to be delivered, or need to configure the CAP widget, refer to the **Password Reset** chapter in the manual (`doc/manual/en/25-password-reset.md`).
-
 Then start billetsys in development mode:
 
 ```bash
@@ -121,11 +119,11 @@ To configure the application for local development, copy `.env.example` to `.env
 
 Configure the following environment variables when running locally or in deployed environments:
 
-- `APP_PUBLIC_BASE_URL`: Public base URL used in password reset links, for example `http://localhost:8080` locally or your production HTTPS URL.
-- `MAIL_FROM`: Sender address used for forgot-password emails.
+- `MAIL_FROM`: Sender address used for notification emails.
 - `MAIL_MOCK`: Set to `true` for local development if you do not want to send real email. Set it to `false` when testing real SMTP delivery.
 
-For CAP widget setup and real SMTP configuration details, refer to the **Password Reset** chapter in the manual (`doc/manual/en/25-password-reset.md`).
+For real SMTP configuration, see [EMAIL.md](EMAIL.md). Password resets are handled by Keycloak,
+see the **Password Reset** chapter in the manual (`doc/manual/en/25-password-reset.md`).
 
 
 ## Frontend build integration

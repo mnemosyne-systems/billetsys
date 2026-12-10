@@ -30,6 +30,7 @@ import jakarta.transaction.Transactional;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import ai.mnemosyne_systems.model.Version;
+import org.eclipse.microprofile.config.inject.ConfigProperty;
 
 @ApplicationScoped
 public class AppSeeder {
@@ -37,11 +38,17 @@ public class AppSeeder {
     @Inject
     BrandingProvider brandingProvider;
 
+    @ConfigProperty(name = "billetsys.seed.sample-data", defaultValue = "false")
+    boolean sampleDataEnabled;
+
     void onStart(@Observes StartupEvent event) {
         seedCountriesAndTimezones();
-        seedDefaults();
         seedSupportCatalog();
-        seedSampleData();
+        seedInstallation();
+        if (sampleDataEnabled) {
+            seedDefaults();
+            seedSampleData();
+        }
     }
 
     @Transactional
@@ -131,7 +138,7 @@ public class AppSeeder {
                 "US", User.TYPE_SUPPORT, "support1");
         seedUser("support2", "Michael Chen", "support2@mnemosyne-systems.ai", "+1-555-0102", "102",
                 "America/Los_Angeles", "US", User.TYPE_SUPPORT, "support2");
-        seedUser("tam1", "Technical Account Manager", "tam1@mnemosyne-systems.ai", "+1-555-0300", "300",
+        seedUser("tam1", "Technical Account Manager 1", "tam1@mnemosyne-systems.ai", "+1-555-0300", "300",
                 "America/Chicago", "US", User.TYPE_TAM, "tam1");
         removeUser("user@mnemosyne-systems.ai");
         removeUser("support@mnemosyne-systems.ai");
@@ -411,6 +418,22 @@ public class AppSeeder {
     }
 
     @Transactional
+    void seedInstallation() {
+        if (Installation.count() > 0) {
+            return;
+        }
+        Company ownerCompany = Company.find("lower(name) = lower(?1)", "mnemosyne systems").firstResult();
+        if (ownerCompany == null) {
+            ownerCompany = new Company();
+            ownerCompany.name = "mnemosyne systems";
+            ownerCompany.country = findCountryByCode("US");
+            ownerCompany.timezone = findTimezoneByName("America/New_York");
+            ownerCompany.persist();
+        }
+        ensureInstallation(ownerCompany, "mnemosyne systems");
+    }
+
+    @Transactional
     void seedSupportCatalog() {
         seedEntitlement("Starter", "Email support with 2 business day response");
         seedEntitlement("Business", "Priority support with 1 business day response");
@@ -445,12 +468,13 @@ public class AppSeeder {
     private User seedUser(String username, String fullName, String email, String phoneNumber, String phoneExtension,
             String timezoneName, String countryCode, String type, String password) {
         User user = User.find("email", email).firstResult();
+        if (user != null) {
+            return user;
+        }
         Country country = findCountryByCode(countryCode);
         Timezone timezone = findTimezoneByName(timezoneName);
 
-        if (user == null) {
-            user = new User();
-        }
+        user = new User();
         user.name = username;
         user.fullName = fullName;
         user.email = email;
@@ -462,9 +486,7 @@ public class AppSeeder {
         if (password != null && !password.isBlank()) {
             user.passwordHash = BcryptUtil.bcryptHash(password);
         }
-        if (user.id == null) {
-            user.persist();
-        }
+        user.persist();
         return user;
     }
 
@@ -519,8 +541,12 @@ public class AppSeeder {
                 installations.get(index).delete();
             }
         }
-        singleton.company = company;
-        singleton.name = name;
+        if (singleton.company == null) {
+            singleton.company = company;
+        }
+        if (singleton.name == null || singleton.name.isBlank()) {
+            singleton.name = name;
+        }
         if (singleton.logoBase64 == null || singleton.logoBase64.isBlank()) {
             singleton.logoBase64 = brandingProvider.defaultInstallationLogoBase64();
         }

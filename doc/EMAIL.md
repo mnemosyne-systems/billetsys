@@ -21,7 +21,20 @@ ticket.mail.incoming.token=${MAIL_INCOMING_TOKEN:}
 
 ### SMTP configuration (real email delivery)
 
-To configure real SMTP transport for outbound notifications (including password reset emails), refer to the **Administration and Configuration** section of the **Password Reset** manual chapter (`doc/manual/en/25-password-reset.md`).
+To deliver outbound notifications, configure real SMTP. The mock mailer (`quarkus.mailer.mock=true`) does not send email.
+
+```properties
+quarkus.mailer.mock=false
+ticket.mailer.from=no-reply@example.com
+quarkus.mailer.host=smtp.example.com
+quarkus.mailer.port=587
+quarkus.mailer.username=your-email@example.com
+quarkus.mailer.password=your-secure-password
+quarkus.mailer.start-tls=REQUIRED
+quarkus.mailer.auth-methods=PLAIN LOGIN
+```
+
+Inject credentials through environment variables rather than committing them. Password reset emails are sent by Keycloak, which has its own SMTP settings (`KEYCLOAK_MAIL_*` in `contrib/keycloak/.env-keycloak`).
 
 ### Mailbox polling configuration
 

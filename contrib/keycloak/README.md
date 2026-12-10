@@ -79,9 +79,10 @@ Headers: {
 2. **Context Resolution (`CurrentUser.java`)**: The JAX-RS endpoint invokes `@Inject CurrentUser currentUser`.
 3. **JIT Synchronization (`UserProvisioningService.java`)**:
    * Reads JWT claims: `sub` (`keycloakId`), `email`, `preferred_username`, `name` (`fullName`), and `realm_access.roles`.
-   * Searches the database for an existing user matching `keycloakId` (or `email`).
-   * **If the user exists**: Updates/syncs their profile fields and maps Keycloak realm roles (`admin`, `support`, `tam`, `superuser`, `user`) to internal application types (`User.type`).
-   * **If the user does NOT exist**: Automatically provisions and persists a new `User` record in PostgreSQL.
+   * Searches the database for an existing user matching `keycloakId`, then `email`. An account is only linked by email when the token's `email_verified` is `true`.
+   * **If the user exists**: Updates/syncs their profile fields. A Keycloak realm role (`admin`, `support`, `tam`, `superuser`) sets `User.type`. Without one, a user with one of those types becomes `user`, and `user`, `external` and `participant` set in the application are kept.
+   * **If the user does NOT exist**: Automatically provisions and persists a new `User` record in PostgreSQL, with the type from the realm role or `user`.
+   * Deactivated users get `403` on authenticated requests, and `/api/app/session` reports them as not signed in.
 4. **Request Caching**: The `@RequestScoped` `CurrentUser` bean caches the resolved user for the lifetime of the request, eliminating duplicate database lookups.
 
 ---
@@ -91,7 +92,7 @@ Headers: {
 Authentication behavior can be customized via Keycloak realm settings in `contrib/keycloak/.env-keycloak`:
 
 ### 1. Realm Feature Options
-* **User Registration**: `KEYCLOAK_ENABLE_REGISTRATION=true` (Enables or disables self-registration on Keycloak's login page).
+* **User Registration**: `KEYCLOAK_ENABLE_REGISTRATION=false` (Set to `true` to allow self-registration on Keycloak's login page).
 * **Email Verification**: `KEYCLOAK_ENABLE_VERIFY_EMAIL=true`.
 * **Password Reset**: `KEYCLOAK_ENABLE_RESET_PASSWORD=true`.
 

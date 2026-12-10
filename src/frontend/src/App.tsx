@@ -118,9 +118,7 @@ function App() {
     ? { ...session, ...branding }
     : branding;
   const isLoginRoute =
-    ["/login", "/forgot-password", "/reset-password"].includes(
-      location.pathname,
-    ) && !session?.authenticated;
+    location.pathname === "/login" && !session?.authenticated;
   const isManualRoute = location.pathname.startsWith("/manual");
   const brandName = installationCompanyName(branding.installationCompanyName);
   const brandHref = session?.authenticated
