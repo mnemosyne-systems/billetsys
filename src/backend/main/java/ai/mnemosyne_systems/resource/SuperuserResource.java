@@ -23,8 +23,10 @@ import ai.mnemosyne_systems.service.EventService;
 import ai.mnemosyne_systems.service.TicketEmailService;
 import ai.mnemosyne_systems.service.TicketBootstrapService;
 import ai.mnemosyne_systems.service.TicketCustomFieldService;
+import ai.mnemosyne_systems.service.TicketGroupingService;
 import ai.mnemosyne_systems.util.AttachmentHelper;
 import ai.mnemosyne_systems.util.AuthHelper;
+import ai.mnemosyne_systems.util.StackTraceExtractor.ExtractedStackTrace;
 import ai.mnemosyne_systems.util.TicketTimeSupport;
 import ai.mnemosyne_systems.util.CurrentUser;
 import io.quarkus.elytron.security.common.BcryptUtil;
@@ -85,6 +87,9 @@ public class SuperuserResource {
 
     @Inject
     TicketCustomFieldService ticketCustomFieldService;
+
+    @Inject
+    TicketGroupingService ticketGroupingService;
 
     @GET
     @Path("superuser")
@@ -220,6 +225,15 @@ public class SuperuserResource {
         if (isEntitlementExpired(entitlement)) {
             throw new BadRequestException("Entitlement is expired");
         }
+        boolean isPublic = AttachmentHelper.readFormBoolean(input, "isPublic", true);
+        List<Attachment> attachments = AttachmentHelper.readAttachments(input, "attachments");
+        List<ExtractedStackTrace> traces = ticketGroupingService.extractStackTraces(messageBody, attachments);
+        Ticket matched = ticketGroupingService.findMatchingTicket(entitlement.company, null, traces).orElse(null);
+        if (matched != null) {
+            ticketGroupingService.groupIntoExistingTicket(matched, user, messageBody, attachments, isPublic, null, null,
+                    true, null, traces);
+            return createTicketRedirect(client, "/superuser/tickets/" + matched.id + "?grouped=1");
+        }
         Ticket ticket = new Ticket();
         ticket.name = Ticket.nextName(entitlement.company);
         ticket.title = title;
@@ -231,7 +245,6 @@ public class SuperuserResource {
         ticket.category = categoryId != null ? Category.findById(categoryId) : Category.findDefault();
         ticket.persist();
         ticketCustomFieldService.saveValues(ticket, AttachmentHelper.readFormValue(input, "customFields"), true);
-        boolean isPublic = AttachmentHelper.readFormBoolean(input, "isPublic", true);
         eventService.saveTicketEvent(ticket, ticket.requester);
         Message message = new Message();
         message.body = messageBody.trim();
@@ -239,11 +252,11 @@ public class SuperuserResource {
         message.ticket = ticket;
         message.author = user;
         message.isPublic = isPublic;
-        List<Attachment> attachments = AttachmentHelper.readAttachments(input, "attachments");
         AttachmentHelper.attachToMessage(message, attachments);
         message.persistAndFlush();
         eventService.recordMessageCreated(message);
         crossReferenceService.extractAndSaveReferences(message, null);
+        ticketGroupingService.registerStackTraces(ticket, message, traces);
         AttachmentHelper.resolveInlineAttachmentUrls(message, attachments);
         ticketEmailService.notifyMessageChange(ticket, message, user);
         return createTicketRedirect(client, "/superuser/tickets/" + ticket.id);
@@ -337,6 +350,7 @@ public class SuperuserResource {
         message.persistAndFlush();
         eventService.recordMessageCreated(message);
         crossReferenceService.extractAndSaveReferences(message, null);
+        ticketGroupingService.registerStackTracesFromMessage(ticket, message, attachments);
         AttachmentHelper.resolveInlineAttachmentUrls(message, attachments);
         ticketEmailService.notifyMessageChange(ticket, message, user);
         return Response.seeOther(URI.create("/superuser/tickets/" + id + "?replyAdded=1")).build();

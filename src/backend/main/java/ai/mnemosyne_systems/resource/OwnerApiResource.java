@@ -84,6 +84,7 @@ public class OwnerApiResource {
         installation.buttonsColor = normalizedButtonsColor;
         installation.use24HourClock = Boolean.TRUE.equals(request.use24HourClock());
         installation.ticketAutoCloseDays = OwnerResource.clampAutoCloseDays(request.ticketAutoCloseDays());
+        installation.ticketGroupingEscalate = Boolean.TRUE.equals(request.ticketGroupingEscalate());
         installation.adminRoleIcon = trimToNull(request.adminRoleIcon());
         installation.supportRoleIcon = trimToNull(request.supportRoleIcon());
         installation.superuserRoleIcon = trimToNull(request.superuserRoleIcon());
@@ -143,8 +144,9 @@ public class OwnerApiResource {
                 Boolean.TRUE.equals(installation.use24HourClock), company.timezone == null ? null : company.timezone.id,
                 company.timezone == null ? null : company.timezone.name,
                 installation.ticketAutoCloseDays != null ? installation.ticketAutoCloseDays : 7,
-                installation.adminRoleIcon, installation.supportRoleIcon, installation.superuserRoleIcon,
-                installation.tamRoleIcon, installation.userRoleIcon, installation.externalRoleIcon,
+                Boolean.TRUE.equals(installation.ticketGroupingEscalate), installation.adminRoleIcon,
+                installation.supportRoleIcon, installation.superuserRoleIcon, installation.tamRoleIcon,
+                installation.userRoleIcon, installation.externalRoleIcon,
                 BrandingProvider.normalizeRoleColor(installation.adminRoleColor),
                 BrandingProvider.normalizeRoleColor(installation.supportRoleColor),
                 BrandingProvider.normalizeRoleColor(installation.superuserRoleColor),
@@ -168,12 +170,13 @@ public class OwnerApiResource {
     public record OwnerResponse(Long id, String name, String address1, String address2, String city, String state,
             String zip, String phoneNumber, Long countryId, String countryName, String logoBase64,
             String backgroundBase64, String headerFooterColor, String headersColor, String buttonsColor,
-            boolean use24HourClock, Long timezoneId, String timezoneName, int ticketAutoCloseDays, String adminRoleIcon,
-            String supportRoleIcon, String superuserRoleIcon, String tamRoleIcon, String userRoleIcon,
-            String externalRoleIcon, String adminRoleColor, String supportRoleColor, String superuserRoleColor,
-            String tamRoleColor, String userRoleColor, String externalRoleColor, List<UserSummary> supportUsers,
-            List<UserSummary> tamUsers, List<UserSummary> supportOptions, List<UserSummary> tamOptions,
-            List<CountryOption> countries, List<TimezoneOption> timezones) {
+            boolean use24HourClock, Long timezoneId, String timezoneName, int ticketAutoCloseDays,
+            boolean ticketGroupingEscalate, String adminRoleIcon, String supportRoleIcon, String superuserRoleIcon,
+            String tamRoleIcon, String userRoleIcon, String externalRoleIcon, String adminRoleColor,
+            String supportRoleColor, String superuserRoleColor, String tamRoleColor, String userRoleColor,
+            String externalRoleColor, List<UserSummary> supportUsers, List<UserSummary> tamUsers,
+            List<UserSummary> supportOptions, List<UserSummary> tamOptions, List<CountryOption> countries,
+            List<TimezoneOption> timezones) {
     }
 
     public record UserSummary(Long id, String username, String displayName, String email, String profilePath) {
@@ -188,9 +191,9 @@ public class OwnerApiResource {
     public record OwnerUpdateRequest(String name, String address1, String address2, String city, String state,
             String zip, String phoneNumber, Long countryId, Long timezoneId, List<Long> supportIds, List<Long> tamIds,
             String headerFooterColor, String headersColor, String buttonsColor, Boolean use24HourClock,
-            Integer ticketAutoCloseDays, String adminRoleIcon, String supportRoleIcon, String superuserRoleIcon,
-            String tamRoleIcon, String userRoleIcon, String externalRoleIcon, String adminRoleColor,
-            String supportRoleColor, String superuserRoleColor, String tamRoleColor, String userRoleColor,
-            String externalRoleColor, String logoBase64, String backgroundBase64) {
+            Integer ticketAutoCloseDays, Boolean ticketGroupingEscalate, String adminRoleIcon, String supportRoleIcon,
+            String superuserRoleIcon, String tamRoleIcon, String userRoleIcon, String externalRoleIcon,
+            String adminRoleColor, String supportRoleColor, String superuserRoleColor, String tamRoleColor,
+            String userRoleColor, String externalRoleColor, String logoBase64, String backgroundBase64) {
     }
 }

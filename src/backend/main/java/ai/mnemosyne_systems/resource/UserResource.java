@@ -24,8 +24,10 @@ import ai.mnemosyne_systems.service.EventService;
 import ai.mnemosyne_systems.service.TicketEmailService;
 import ai.mnemosyne_systems.service.TicketBootstrapService;
 import ai.mnemosyne_systems.service.TicketCustomFieldService;
+import ai.mnemosyne_systems.service.TicketGroupingService;
 import ai.mnemosyne_systems.util.AttachmentHelper;
 import ai.mnemosyne_systems.util.AuthHelper;
+import ai.mnemosyne_systems.util.StackTraceExtractor.ExtractedStackTrace;
 import ai.mnemosyne_systems.util.TicketTimeSupport;
 import ai.mnemosyne_systems.util.CurrentUser;
 import io.quarkus.hibernate.orm.panache.Panache;
@@ -79,6 +81,9 @@ public class UserResource {
 
     @Inject
     TicketCustomFieldService ticketCustomFieldService;
+
+    @Inject
+    TicketGroupingService ticketGroupingService;
 
     @GET
     @Path("user")
@@ -257,6 +262,21 @@ public class UserResource {
         if (isEntitlementExpired(entitlement)) {
             throw new BadRequestException("Entitlement is expired");
         }
+        boolean isPublic = AttachmentHelper.readFormBoolean(input, "isPublic", true);
+        List<Attachment> attachments = AttachmentHelper.readAttachments(input, "attachments");
+        List<ExtractedStackTrace> traces = ticketGroupingService.extractStackTraces(messageBody, attachments);
+        User requesterRestriction = User.TYPE_TAM.equalsIgnoreCase(user.type) ? null : user;
+        Ticket matched = ticketGroupingService.findMatchingTicket(entitlement.company, requesterRestriction, traces)
+                .orElse(null);
+        if (matched != null) {
+            SupportTicketData data = buildTicketDataForUser(user);
+            java.util.Set<Long> accessibleIds = TicketSearchSupport
+                    .combineTickets(data.assignedTickets, data.openTickets, data.closedTickets).stream().map(t -> t.id)
+                    .collect(java.util.stream.Collectors.toSet());
+            ticketGroupingService.groupIntoExistingTicket(matched, user, messageBody, attachments, isPublic, null, null,
+                    true, accessibleIds, traces);
+            return createTicketRedirect(client, "/user/tickets/" + matched.id + "?grouped=1");
+        }
         Ticket ticket = new Ticket();
         ticket.name = Ticket.nextName(entitlement.company);
         ticket.title = title;
@@ -268,7 +288,6 @@ public class UserResource {
         ticket.category = categoryId != null ? Category.findById(categoryId) : Category.findDefault();
         ticket.persist();
         ticketCustomFieldService.saveValues(ticket, AttachmentHelper.readFormValue(input, "customFields"), true);
-        boolean isPublic = AttachmentHelper.readFormBoolean(input, "isPublic", true);
         eventService.saveTicketEvent(ticket, user);
         Message message = new Message();
         message.body = messageBody.trim();
@@ -276,10 +295,10 @@ public class UserResource {
         message.ticket = ticket;
         message.author = user;
         message.isPublic = isPublic;
-        List<Attachment> attachments = AttachmentHelper.readAttachments(input, "attachments");
         AttachmentHelper.attachToMessage(message, attachments);
         message.persistAndFlush();
         eventService.recordMessageCreated(message);
+        ticketGroupingService.registerStackTraces(ticket, message, traces);
         AttachmentHelper.resolveInlineAttachmentUrls(message, attachments);
         ticketEmailService.notifyMessageChange(ticket, message, user);
         return createTicketRedirect(client, "/user/tickets/" + ticket.id);
@@ -399,6 +418,7 @@ public class UserResource {
         AttachmentHelper.attachToMessage(message, attachments);
         message.persistAndFlush();
         eventService.recordMessageCreated(message);
+        ticketGroupingService.registerStackTracesFromMessage(ticket, message, attachments);
         SupportTicketData data = buildTicketDataForUser(user);
         java.util.Set<Long> accessibleIds = TicketSearchSupport
                 .combineTickets(data.assignedTickets, data.openTickets, data.closedTickets).stream().map(t -> t.id)

@@ -24,9 +24,11 @@ import ai.mnemosyne_systems.service.EventService;
 import ai.mnemosyne_systems.service.TicketEmailService;
 import ai.mnemosyne_systems.service.TicketBootstrapService;
 import ai.mnemosyne_systems.service.TicketCustomFieldService;
+import ai.mnemosyne_systems.service.TicketGroupingService;
 import ai.mnemosyne_systems.util.AttachmentHelper;
 import ai.mnemosyne_systems.util.AuthHelper;
 import ai.mnemosyne_systems.util.CurrentUser;
+import ai.mnemosyne_systems.util.StackTraceExtractor.ExtractedStackTrace;
 import io.quarkus.elytron.security.common.BcryptUtil;
 import io.smallrye.common.annotation.Blocking;
 import jakarta.annotation.security.RolesAllowed;
@@ -80,6 +82,9 @@ public class SupportResource {
 
     @Inject
     TicketCustomFieldService ticketCustomFieldService;
+
+    @Inject
+    TicketGroupingService ticketGroupingService;
 
     @GET
     public Response listTickets() {
@@ -327,6 +332,7 @@ public class SupportResource {
         message.persistAndFlush();
         eventService.recordMessageCreated(message);
         crossReferenceService.extractAndSaveReferences(message, null);
+        ticketGroupingService.registerStackTracesFromMessage(ticket, message, attachments);
         AttachmentHelper.resolveInlineAttachmentUrls(message, attachments);
         if (ticket.supportUsers.stream().noneMatch(existing -> existing.id != null && existing.id.equals(user.id))) {
             ticket.supportUsers.add(user);
@@ -383,6 +389,15 @@ public class SupportResource {
         if (entitlement == null) {
             throw new BadRequestException("Entitlement is required");
         }
+        boolean isPublic = AttachmentHelper.readFormBoolean(input, "isPublic", true);
+        List<Attachment> attachments = AttachmentHelper.readAttachments(input, "attachments");
+        List<ExtractedStackTrace> traces = ticketGroupingService.extractStackTraces(messageBody, attachments);
+        Ticket matched = ticketGroupingService.findMatchingTicket(company, null, traces).orElse(null);
+        if (matched != null) {
+            ticketGroupingService.groupIntoExistingTicket(matched, user, messageBody, attachments, isPublic, null, null,
+                    true, null, traces);
+            return createTicketRedirect(client, "/support/tickets/" + matched.id + "?grouped=1");
+        }
         Ticket ticket = new Ticket();
         ticket.name = Ticket.nextName(company);
         ticket.title = title;
@@ -396,17 +411,16 @@ public class SupportResource {
         ticketCustomFieldService.saveValues(ticket, AttachmentHelper.readFormValue(input, "customFields"), true);
         eventService.saveTicketEvent(ticket, user);
         assignCompanyTams(ticket);
-        boolean isPublic = AttachmentHelper.readFormBoolean(input, "isPublic", true);
         Message message = new Message();
         message.body = messageBody;
         message.date = LocalDateTime.now();
         message.ticket = ticket;
         message.author = user;
         message.isPublic = isPublic;
-        List<Attachment> attachments = AttachmentHelper.readAttachments(input, "attachments");
         AttachmentHelper.attachToMessage(message, attachments);
         message.persistAndFlush();
         eventService.recordMessageCreated(message);
+        ticketGroupingService.registerStackTraces(ticket, message, traces);
         AttachmentHelper.resolveInlineAttachmentUrls(message, attachments);
         ticketEmailService.notifyMessageChange(ticket, message, user);
         return createTicketRedirect(client, "/support/tickets/" + ticket.id);

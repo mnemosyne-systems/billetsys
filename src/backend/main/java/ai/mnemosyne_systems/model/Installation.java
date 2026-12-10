@@ -51,6 +51,9 @@ public class Installation extends PanacheEntityBase {
     @Column(name = "ticket_auto_close_days")
     public Integer ticketAutoCloseDays;
 
+    @Column(name = "ticket_grouping_escalate")
+    public Boolean ticketGroupingEscalate;
+
     @Column(name = "singleton_key", nullable = false, unique = true, updatable = false)
     public String singletonKey = "installation";
 

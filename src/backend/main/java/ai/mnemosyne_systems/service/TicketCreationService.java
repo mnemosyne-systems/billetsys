@@ -15,6 +15,7 @@ import ai.mnemosyne_systems.model.Message;
 import ai.mnemosyne_systems.model.Ticket;
 import ai.mnemosyne_systems.model.User;
 import ai.mnemosyne_systems.model.Version;
+import ai.mnemosyne_systems.util.StackTraceExtractor.ExtractedStackTrace;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.time.LocalDateTime;
@@ -31,7 +32,18 @@ public class TicketCreationService {
     @Inject
     TicketBootstrapService ticketBootstrapService;
 
+    @Inject
+    TicketGroupingService ticketGroupingService;
+
     public Ticket createTicketWithInitialMessage(TicketCreationRequest request) {
+        List<ExtractedStackTrace> traces = ticketGroupingService.extractStackTraces(request.initialMessage(),
+                List.of());
+        Ticket matched = ticketGroupingService.findMatchingTicket(request.company(), null, traces).orElse(null);
+        if (matched != null) {
+            ticketGroupingService.groupIntoExistingTicket(matched, request.requester(), request.initialMessage(),
+                    List.of(), request.initialMessagePublic(), request.messageDate(), null, false, null, traces);
+            return matched;
+        }
         Ticket ticket = new Ticket();
         ticket.name = Ticket.nextName(request.company());
         ticket.title = Ticket.normalizeTitle(request.title());
@@ -55,6 +67,7 @@ public class TicketCreationService {
         message.persist();
         // Identity ids are assigned on persist.
         eventService.recordMessageCreated(message);
+        ticketGroupingService.registerStackTraces(ticket, message, traces);
         return ticket;
     }
 

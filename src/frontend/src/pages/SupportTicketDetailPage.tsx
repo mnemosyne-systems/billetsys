@@ -535,9 +535,9 @@ export default function SupportTicketDetailPage({
     if (!ticket) {
       return;
     }
-    const shouldScrollFromQuery = new URLSearchParams(location.search).has(
-      "replyAdded",
-    );
+    const params = new URLSearchParams(location.search);
+    const shouldScrollFromQuery =
+      params.has("replyAdded") || params.has("grouped");
     if (!scrollToMessages && !shouldScrollFromQuery) {
       return;
     }

@@ -202,8 +202,13 @@ export default function SupportTicketCreatePage({
           headers: { "X-Billetsys-Client": "react" },
         },
       );
-      toast.success("Support ticket created successfully.");
-      navigate(await resolvePostRedirectPath(response, navigateTo));
+      const redirectPath = await resolvePostRedirectPath(response, navigateTo);
+      toast.success(
+        redirectPath.includes("grouped=1")
+          ? "Matching stack trace found — updated existing ticket."
+          : "Support ticket created successfully.",
+      );
+      navigate(redirectPath);
     } catch (error: unknown) {
       setSaveState({
         saving: false,

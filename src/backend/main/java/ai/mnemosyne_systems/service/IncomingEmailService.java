@@ -16,6 +16,7 @@ import ai.mnemosyne_systems.model.Message;
 import ai.mnemosyne_systems.model.Ticket;
 import ai.mnemosyne_systems.model.User;
 import ai.mnemosyne_systems.util.AttachmentHelper;
+import ai.mnemosyne_systems.util.StackTraceExtractor.ExtractedStackTrace;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
@@ -39,6 +40,9 @@ public class IncomingEmailService {
 
     @Inject
     EventService eventService;
+
+    @Inject
+    TicketGroupingService ticketGroupingService;
 
     @Transactional
     public IncomingEmailResult processIncomingEmail(String from, String subject, String body,
@@ -68,11 +72,20 @@ public class IncomingEmailService {
                 return IncomingEmailResult.ignored();
             }
         }
+        List<ExtractedStackTrace> traces = ticketGroupingService.extractStackTraces(body, attachments);
         if (ticket == null) {
-            ticket = createTicketForIncoming(sender, subject, body);
-            if (ticket == null) {
+            Company company = companyForSender(sender);
+            if (company == null) {
+                LOGGER.warnf("Ignoring incoming email: no company found for From '%s'", sender.email);
                 return IncomingEmailResult.ignored();
             }
+            Ticket matched = ticketGroupingService.findMatchingTicket(company, null, traces).orElse(null);
+            if (matched != null) {
+                ticketGroupingService.groupIntoExistingTicket(matched, sender, body, attachments, true, null, null,
+                        false, null, traces);
+                return IncomingEmailResult.processed(matched.name);
+            }
+            ticket = createTicketForIncoming(company, sender, subject, body);
         }
         Message message = new Message();
         message.body = body.trim();
@@ -82,6 +95,7 @@ public class IncomingEmailService {
         AttachmentHelper.attachToMessage(message, attachments);
         message.persistAndFlush();
         eventService.recordMessageCreated(message);
+        ticketGroupingService.registerStackTraces(ticket, message, traces);
         AttachmentHelper.resolveInlineAttachmentUrls(message, attachments);
         ticketEmailService.notifyMessageChange(ticket, message, sender);
         return IncomingEmailResult.processed(ticket.name);
@@ -106,13 +120,7 @@ public class IncomingEmailService {
         return candidate == null ? null : candidate.trim();
     }
 
-    private Ticket createTicketForIncoming(User sender, String subject, String body) {
-        Company company = companyForSender(sender);
-        if (company == null) {
-            LOGGER.warnf("Ignoring incoming email: no company found for From '%s'",
-                    sender == null ? null : sender.email);
-            return null;
-        }
+    private Ticket createTicketForIncoming(Company company, User sender, String subject, String body) {
         CompanyEntitlement entitlement = CompanyEntitlement.find(
                 "select ce from CompanyEntitlement ce join fetch ce.entitlement join fetch ce.supportLevel where ce.company = ?1 order by ce.entitlement.name, ce.supportLevel.level, ce.supportLevel.id",
                 company).firstResult();

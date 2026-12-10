@@ -54,6 +54,7 @@ export interface OwnerCompany extends NamedEntity {
   buttonsColor?: string;
   use24HourClock?: boolean;
   ticketAutoCloseDays?: number;
+  ticketGroupingEscalate?: boolean;
   adminRoleIcon?: string;
   supportRoleIcon?: string;
   superuserRoleIcon?: string;

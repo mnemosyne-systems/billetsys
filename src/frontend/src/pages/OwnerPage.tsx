@@ -65,6 +65,7 @@ interface OwnerFormState {
   buttonsColor: string;
   use24HourClock: boolean;
   ticketAutoCloseDays: number;
+  ticketGroupingEscalate: boolean;
   adminRoleIcon: string;
   supportRoleIcon: string;
   superuserRoleIcon: string;
@@ -161,6 +162,37 @@ function AutoCloseDaysField({
           {value === 0 ? "Off" : `${value} days`}
         </span>
       )}
+    </div>
+  );
+}
+
+function TicketGroupingEscalateField({
+  checked,
+  onCheckedChange,
+  disabled = false,
+}: {
+  checked: boolean;
+  onCheckedChange?: (checked: boolean) => void;
+  disabled?: boolean;
+}) {
+  return (
+    <div className="flex items-center justify-between gap-4 rounded-xl border border-border px-4 py-3">
+      <div className="space-y-1">
+        <div className="text-sm font-semibold text-[var(--color-section-header)]">
+          Escalate grouped stack traces
+        </div>
+        <p className="text-sm text-muted-foreground">
+          Off keeps the existing ticket&apos;s support level when a matching
+          stack trace is grouped. On escalates it to the next higher level when
+          available.
+        </p>
+      </div>
+      <Switch
+        checked={checked}
+        onCheckedChange={onCheckedChange}
+        disabled={disabled}
+        aria-label="Escalate grouped stack traces"
+      />
     </div>
   );
 }
@@ -524,6 +556,15 @@ export function OwnerPage(props: SessionPageProps) {
                 />
               </Field>
               <Field className="md:col-span-2">
+                <FieldLabel className="text-[var(--color-header-bg)]">
+                  Ticket grouping
+                </FieldLabel>
+                <TicketGroupingEscalateField
+                  checked={Boolean(owner.ticketGroupingEscalate)}
+                  disabled
+                />
+              </Field>
+              <Field className="md:col-span-2">
                 <FieldLabel>Colors</FieldLabel>
                 <BrandingColorTable
                   colors={{
@@ -599,6 +640,7 @@ export function OwnerEditPage(props: SessionPageProps) {
         buttonsColor: owner.buttonsColor || DEFAULT_INSTALLATION_COLOR,
         use24HourClock: Boolean(owner.use24HourClock),
         ticketAutoCloseDays: owner.ticketAutoCloseDays ?? 7,
+        ticketGroupingEscalate: Boolean(owner.ticketGroupingEscalate),
         adminRoleIcon: owner.adminRoleIcon || "shield-check",
         supportRoleIcon: owner.supportRoleIcon || "headset",
         superuserRoleIcon: owner.superuserRoleIcon || "crown",
@@ -630,7 +672,10 @@ export function OwnerEditPage(props: SessionPageProps) {
     );
   };
 
-  const updateToggleField = (field: "use24HourClock", value: boolean) => {
+  const updateToggleField = (
+    field: "use24HourClock" | "ticketGroupingEscalate",
+    value: boolean,
+  ) => {
     setFormState((current) =>
       current ? { ...current, [field]: value } : current,
     );
@@ -726,6 +771,7 @@ export function OwnerEditPage(props: SessionPageProps) {
           ...formState,
           use24HourClock: formState.use24HourClock,
           ticketAutoCloseDays: formState.ticketAutoCloseDays,
+          ticketGroupingEscalate: formState.ticketGroupingEscalate,
           adminRoleIcon: formState.adminRoleIcon,
           supportRoleIcon: formState.supportRoleIcon,
           superuserRoleIcon: formState.superuserRoleIcon,
@@ -1031,6 +1077,17 @@ export function OwnerEditPage(props: SessionPageProps) {
                   value={formState.ticketAutoCloseDays}
                   onChange={(value) =>
                     updateNumericField("ticketAutoCloseDays", value)
+                  }
+                />
+              </Field>
+              <Field className="md:col-span-2">
+                <FieldLabel className="text-[var(--color-header-bg)]">
+                  Ticket grouping
+                </FieldLabel>
+                <TicketGroupingEscalateField
+                  checked={formState.ticketGroupingEscalate}
+                  onCheckedChange={(checked) =>
+                    updateToggleField("ticketGroupingEscalate", checked)
                   }
                 />
               </Field>

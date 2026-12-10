@@ -72,7 +72,8 @@ public class OwnerResource {
             @FormParam("supportIds") List<Long> supportIds, @FormParam("tamIds") List<Long> tamIds,
             @FormParam("headerFooterColor") String headerFooterColor, @FormParam("headersColor") String headersColor,
             @FormParam("buttonsColor") String buttonsColor, @FormParam("use24HourClock") Boolean use24HourClock,
-            @FormParam("ticketAutoCloseDays") Integer ticketAutoCloseDays) {
+            @FormParam("ticketAutoCloseDays") Integer ticketAutoCloseDays,
+            @FormParam("ticketGroupingEscalate") Boolean ticketGroupingEscalate) {
         Company company = findOwnerCompany();
         if (name == null || name.isBlank()) {
             throw new jakarta.ws.rs.BadRequestException("Name is required");
@@ -99,6 +100,7 @@ public class OwnerResource {
         installation.buttonsColor = normalizedButtonsColor;
         installation.use24HourClock = Boolean.TRUE.equals(use24HourClock);
         installation.ticketAutoCloseDays = clampAutoCloseDays(ticketAutoCloseDays);
+        installation.ticketGroupingEscalate = Boolean.TRUE.equals(ticketGroupingEscalate);
         brandingService.invalidate();
         // Owner membership edits record no event, so invalidate directory caches explicitly.
         directoryService.invalidateUsers(company.id);
@@ -173,6 +175,9 @@ public class OwnerResource {
         }
         if (installation.ticketAutoCloseDays == null) {
             installation.ticketAutoCloseDays = 7;
+        }
+        if (installation.ticketGroupingEscalate == null) {
+            installation.ticketGroupingEscalate = false;
         }
         installation.persist();
         return installation;
