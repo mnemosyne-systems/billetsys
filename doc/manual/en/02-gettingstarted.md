@@ -26,7 +26,7 @@ cd billetsys
 
 ## Start support services
 
-Billetsys stores its data in PostgreSQL, signs users in through Keycloak and uses a local CAP service for CAPTCHA protection on the password reset flow. Start the support services before starting the application:
+Billetsys stores its data in PostgreSQL and signs users in through Keycloak. Start the support services before starting the application:
 
 ```sh
 make platform-start
@@ -54,7 +54,9 @@ The backend listens on `http://localhost:8080` and `https://localhost:8443`.
 
 ## First login
 
-The seeded development users include the following accounts:
+In development mode the following test accounts are created. The Keycloak realm that
+`make platform-start` imports has the same accounts with their roles, so this setup is for
+development only:
 
 * User: `user1` / `user1`
 * User: `user2` / `user2`

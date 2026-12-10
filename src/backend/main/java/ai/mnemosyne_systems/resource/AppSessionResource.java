@@ -56,8 +56,9 @@ public class AppSessionResource {
 
         // resolve user from Keycloak
         User user = currentUser.getOrNull();
+        boolean accountInactive = user != null && !user.active;
 
-        if (user == null) {
+        if (user == null || accountInactive) {
             return new SessionResponse(false, null, null, null, null, null, installationCompanyName,
                     installationLogoBase64, installationBackgroundBase64, installationHeaderFooterColor,
                     installationHeadersColor, installationButtonsColor, installationUse24HourClock,
@@ -67,7 +68,8 @@ public class AppSessionResource {
                     installationTamRoleColor, installationUserRoleColor, installationExternalRoleColor,
                     AuthHelper.INACTIVITY_TIMEOUT_SECONDS, AuthHelper.WARNING_LEAD_SECONDS, null, null, "/login",
                     List.of(), List.of("The React shell now uses clean URLs for login, tickets, and admin pages.",
-                            "Sign in to see role-aware navigation."));
+                            "Sign in to see role-aware navigation."),
+                    accountInactive);
         }
         return new SessionResponse(true, user.name, user.getDisplayName(), user.email, user.type, user.logoBase64,
                 installationCompanyName, installationLogoBase64, installationBackgroundBase64,
@@ -79,7 +81,8 @@ public class AppSessionResource {
                 installationExternalRoleColor, AuthHelper.INACTIVITY_TIMEOUT_SECONDS, AuthHelper.WARNING_LEAD_SECONDS,
                 user.pageSize, user.messageSortDirection, homePath(user), navigation(user),
                 List.of("The React shell now covers tickets, admin management, profile, and reports.",
-                        "Legacy page routes now redirect into the React screens for the same workflows."));
+                        "Legacy page routes now redirect into the React screens for the same workflows."),
+                false);
     }
 
     private String homePath(User user) {
@@ -136,7 +139,7 @@ public class AppSessionResource {
             String installationSupportRoleColor, String installationSuperuserRoleColor, String installationTamRoleColor,
             String installationUserRoleColor, String installationExternalRoleColor, int inactivityTimeoutSeconds,
             int inactivityWarningSeconds, Integer defaultPageSize, String defaultMessageSortDirection, String homePath,
-            List<NavLink> navigation, List<String> notices) {
+            List<NavLink> navigation, List<String> notices, boolean accountInactive) {
     }
 
     public record NavLink(String label, String href) {

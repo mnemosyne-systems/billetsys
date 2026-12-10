@@ -7,7 +7,7 @@
  */
 
 import { useState, useEffect } from "react";
-import { Link, Navigate, useLocation } from "react-router-dom";
+import { Navigate, useLocation } from "react-router-dom";
 import type { SessionPageProps } from "../types/app";
 import {
   installationCompanyName,
@@ -20,6 +20,7 @@ import { Field, FieldLabel } from "../components/ui/field";
 import { Input } from "../components/ui/input";
 import { EyeIcon, EyeOffIcon } from "lucide-react";
 import { useAuth } from "../auth/useAuth";
+import { resetPasswordUrl } from "../auth/keycloak";
 
 export default function LoginPage({ sessionState }: SessionPageProps) {
   const { keycloak, authenticated } = useAuth();
@@ -64,6 +65,27 @@ export default function LoginPage({ sessionState }: SessionPageProps) {
           Loading user session...
         </p>
       </div>
+    );
+  }
+
+  if (session?.accountInactive) {
+    return (
+      <Card className="w-full max-w-sm bg-background/95 backdrop-blur shadow-2xl rounded-2xl mx-auto border-0">
+        <CardContent className="p-8 text-center space-y-4">
+          <p className="text-destructive font-medium">
+            This account is deactivated. Contact your administrator.
+          </p>
+          <Button
+            type="button"
+            className="w-full h-10 font-medium rounded-md shadow-sm"
+            onClick={() =>
+              keycloak.logout({ redirectUri: window.location.origin })
+            }
+          >
+            Sign out
+          </Button>
+        </CardContent>
+      </Card>
     );
   }
 
@@ -116,12 +138,12 @@ export default function LoginPage({ sessionState }: SessionPageProps) {
                   <FieldLabel className="text-sm font-medium leading-none text-foreground">
                     Password
                   </FieldLabel>
-                  <Link
-                    to="/forgot-password"
+                  <a
+                    href={resetPasswordUrl()}
                     className="text-sm font-medium text-primary hover:underline"
                   >
                     Forgot your password?
-                  </Link>
+                  </a>
                 </div>
                 <div className="relative">
                   <Input

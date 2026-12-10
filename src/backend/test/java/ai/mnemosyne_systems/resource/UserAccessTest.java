@@ -343,4 +343,21 @@ class UserAccessTest extends AccessTestSupport {
                 .body("redirectTo", Matchers.equalTo("/user/tickets/" + createdTicketId));
     }
 
+    @Test
+    @TestSecurity(user = "inactive-user@mnemosyne-systems.ai", roles = "user")
+    void inactiveUserIsForbidden() {
+        ensureUser("inactive-user", "inactive-user@mnemosyne-systems.ai", User.TYPE_USER);
+        setUserActive("inactive-user@mnemosyne-systems.ai", true);
+        RestAssured.given().get("/api/app/session").then().statusCode(200).body("authenticated", Matchers.is(true));
+
+        setUserActive("inactive-user@mnemosyne-systems.ai", false);
+        try {
+            RestAssured.given().get("/api/user/tickets").then().statusCode(403);
+            RestAssured.given().redirects().follow(false).get("/user/tickets").then().statusCode(403);
+            RestAssured.given().get("/api/app/session").then().statusCode(200).body("authenticated", Matchers.is(false))
+                    .body("accountInactive", Matchers.is(true));
+        } finally {
+            setUserActive("inactive-user@mnemosyne-systems.ai", true);
+        }
+    }
 }

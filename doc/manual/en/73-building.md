@@ -21,8 +21,8 @@ make full
 This starts the compose services, including PostgreSQL 19, runs the checks and tests,
 generates the manual and starts the application at <http://localhost:5173>.
 
-Sign in with one of the test accounts, such as `admin` / `admin`. The accounts are listed in
-`README.md`.
+Sign in with one of the development only test accounts, such as `admin` / `admin`. The accounts
+are listed in `README.md`.
 
 ## Keycloak
 

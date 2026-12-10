@@ -14,4 +14,9 @@ const keycloak = new Keycloak({
   clientId: import.meta.env.VITE_KEYCLOAK_CLIENT_ID || "billetsys-frontend",
 });
 
+export function resetPasswordUrl(): string {
+  const params = new URLSearchParams({ client_id: keycloak.clientId ?? "" });
+  return `${keycloak.authServerUrl}/realms/${keycloak.realm}/login-actions/reset-credentials?${params}`;
+}
+
 export default keycloak;

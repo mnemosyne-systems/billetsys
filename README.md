@@ -28,7 +28,7 @@ roles to navigate and get their work done quicker.
 - CSV ticket import
 - Markdown editor with rich content support
 - Light and dark mode
-- Captcha support, including for forgot-password flows
+- Captcha support
 - Session inactivity handling
 - Transport Layer Security v1.3 (TLS) support
 
@@ -99,7 +99,10 @@ The application is available at <http://localhost:5173>.
 
 ### Test accounts
 
-The users defined for testing are
+In development mode (`billetsys.seed.sample-data=true`, the default for `%dev` and `%test`) the
+following accounts are created. The Keycloak realm template
+(`contrib/keycloak/keycloak-realm.template.json`) imports the same accounts with their roles, so it
+is for development only; a production realm must not import these users.
 
 - User: `user1` / `user1`
 - User: `user2` / `user2`
