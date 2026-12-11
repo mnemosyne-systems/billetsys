@@ -324,7 +324,7 @@ export default function ReportsPage({ sessionState }: SessionPageProps) {
   const [exporting, setExporting] = useState(false);
   const [exportError, setExportError] = useState("");
   const chartScriptState = useExternalScript(
-    "/webjars/chart.js/4.5.1/dist/chart.umd.js",
+    "/webjars/chart.js/4.6.3/dist/chart.umd.js",
   );
   const chartInstancesRef = useRef<Record<string, ChartInstance>>({});
   const reportUrl = supportsReports
