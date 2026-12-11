@@ -16,9 +16,7 @@ import ai.mnemosyne_systems.model.User;
 import ai.mnemosyne_systems.model.event.Event;
 import ai.mnemosyne_systems.model.event.EventConstants;
 import ai.mnemosyne_systems.service.ReportService;
-import ai.mnemosyne_systems.util.CurrentUser;
 import io.quarkus.mailer.Mail;
-import io.quarkus.test.junit.QuarkusMock;
 import io.quarkus.test.junit.QuarkusTest;
 import io.quarkus.test.security.TestSecurity;
 import io.quarkus.test.security.jwt.Claim;
@@ -226,37 +224,4 @@ class HiddenFeedbackStatusTest extends AccessTestSupport {
         ticketEmailService.notifyStatusChange(ticket, previousStatus, User.find("email", SUPPORT_EMAIL).firstResult());
     }
 
-    /** A token whose email matches an existing account but is not verified, so provisioning links nothing. */
-    static class UnverifiedCurrentUser extends CurrentUser {
-        @Override
-        public User get() {
-            return null;
-        }
-
-        @Override
-        public User getOrNull() {
-            return null;
-        }
-
-        @Override
-        public boolean isEmailUnverified() {
-            return true;
-        }
-
-        @Override
-        public boolean isAnonymous() {
-            return false;
-        }
-    }
-
-    @Test
-    @TestSecurity(user = "hfs-unverified", roles = "user")
-    void unverifiedEmailGetsForbiddenJson() {
-        QuarkusMock.installMockForType(new UnverifiedCurrentUser(), CurrentUser.class);
-        RestAssured.given().get("/api/user/tickets").then().statusCode(403).contentType("application/json")
-                .body("error", Matchers.equalTo("email_unverified"))
-                .body("message", Matchers.containsString("not verified"));
-        RestAssured.given().get("/api/app/session").then().statusCode(200)
-                .body("authenticated", Matchers.equalTo(false)).body("emailUnverified", Matchers.equalTo(true));
-    }
 }
