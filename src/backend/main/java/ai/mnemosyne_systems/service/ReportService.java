@@ -14,6 +14,7 @@ import ai.mnemosyne_systems.model.PickupTimeStat;
 import ai.mnemosyne_systems.model.ReportData;
 import ai.mnemosyne_systems.model.TimeStat;
 import ai.mnemosyne_systems.model.User;
+import ai.mnemosyne_systems.util.TicketStatusSupport;
 import ai.mnemosyne_systems.util.TicketTimeSupport;
 import io.quarkus.cache.CacheInvalidateAll;
 import io.quarkus.cache.CacheKey;
@@ -111,6 +112,36 @@ public class ReportService {
         data.pickupTimeStats = new LinkedHashMap<>();
         data.resolutionHistogram = new LinkedHashMap<>();
         return data;
+    }
+
+    /** The report with statuses as the viewer may see them, as a copy so the cached report is left alone. */
+    public static ReportData forViewer(ReportData data, User viewer) {
+        if (data == null || TicketStatusSupport.seesInternalStatus(viewer)) {
+            return data;
+        }
+        ReportData copy = new ReportData();
+        copy.totalTickets = data.totalTickets;
+        copy.ticketsByCategory = data.ticketsByCategory;
+        copy.ticketsByCompany = data.ticketsByCompany;
+        copy.ticketsOverTime = data.ticketsOverTime;
+        copy.firstResponseTimeStats = data.firstResponseTimeStats;
+        copy.resolutionTimeStats = data.resolutionTimeStats;
+        copy.pickupTimeStats = data.pickupTimeStats;
+        if (data.ticketsByStatus != null) {
+            copy.ticketsByStatus = new LinkedHashMap<>();
+            data.ticketsByStatus.forEach((status, count) -> copy.ticketsByStatus
+                    .merge(TicketStatusSupport.forCustomer(status), count, Long::sum));
+        }
+        if (data.resolutionHistogram != null) {
+            copy.resolutionHistogram = new LinkedHashMap<>();
+            data.resolutionHistogram.forEach((bucket, tickets) -> copy.resolutionHistogram.put(bucket,
+                    tickets.stream()
+                            .map(ticket -> new HistogramTicket(ticket.id(), ticket.name(),
+                                    TicketStatusSupport.forCustomer(ticket.status()), ticket.companyName(),
+                                    ticket.categoryName()))
+                            .toList()));
+        }
+        return copy;
     }
 
     public ReportData buildReportData(List<Company> filterCompanies, String period) {

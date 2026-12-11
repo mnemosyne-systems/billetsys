@@ -114,7 +114,7 @@ public class ReportResource {
         String safePeriod = period == null || period.isBlank() ? "all" : period.toLowerCase();
         String scope = selectedCompany != null ? ReportService.companyScope(selectedCompany.id)
                 : ReportService.userScope(user.id);
-        ReportData data = reportService.computeReport(scope, safePeriod);
+        ReportData data = ReportService.forViewer(reportService.computeReport(scope, safePeriod), user);
         String companyName = selectedCompany != null ? selectedCompany.name : "All";
         Map<String, String> chartImages = buildChartImages(statusChart, categoryChart, null, timeChart,
                 responseTimeChart, resolutionTimeChart, pickupTimeChart, histogramChart);
@@ -142,7 +142,7 @@ public class ReportResource {
         String safePeriod = period == null || period.isBlank() ? "all" : period.toLowerCase();
         String scope = selectedCompany != null ? ReportService.companyScope(selectedCompany.id)
                 : ReportService.userScope(user.id);
-        ReportData data = reportService.computeReport(scope, safePeriod);
+        ReportData data = ReportService.forViewer(reportService.computeReport(scope, safePeriod), user);
         String companyName = selectedCompany != null ? selectedCompany.name : "All";
         Map<String, String> chartImages = buildChartImages(statusChart, categoryChart, null, timeChart,
                 responseTimeChart, resolutionTimeChart, pickupTimeChart, histogramChart);

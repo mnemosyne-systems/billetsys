@@ -28,6 +28,7 @@ export interface SessionNavigationLink {
 export interface Session {
   authenticated?: boolean;
   accountInactive?: boolean;
+  emailUnverified?: boolean;
   role?: Role;
   homePath?: string;
   installationCompanyName?: string;

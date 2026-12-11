@@ -12,10 +12,12 @@ import ai.mnemosyne_systems.model.User;
 import ai.mnemosyne_systems.model.Message;
 import ai.mnemosyne_systems.model.event.Event;
 import ai.mnemosyne_systems.model.event.EventConstants;
+import ai.mnemosyne_systems.util.TicketStatusSupport;
 import io.quarkus.panache.common.Sort;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -54,6 +56,35 @@ public class EventService {
 
     public List<Event> getAllChangesToKey(Long key) {
         return Event.find("key = :key", Sort.by("createdAt").ascending(), Map.of("key", key)).list();
+    }
+
+    /** Ticket events the viewer may see; a status change that looks like no change to them is left out. */
+    public List<Event> getTicketTimeline(Long ticketId, User viewer) {
+        List<Event> events = getAllChangesToKey(ticketId);
+        if (TicketStatusSupport.seesInternalStatus(viewer)) {
+            return events;
+        }
+        List<Event> visible = new ArrayList<>();
+        String lastStatus = null;
+        for (Event event : events) {
+            if (isStatusChange(event)) {
+                String status = TicketStatusSupport.forCustomer(event.eventValue);
+                if (status != null && status.equalsIgnoreCase(lastStatus)) {
+                    continue;
+                }
+                lastStatus = status;
+            }
+            visible.add(event);
+        }
+        return visible;
+    }
+
+    public static String visibleValue(Event event, User viewer) {
+        return isStatusChange(event) ? TicketStatusSupport.forViewer(event.eventValue, viewer) : event.eventValue;
+    }
+
+    private static boolean isStatusChange(Event event) {
+        return event.eventType != null && event.eventType == EventConstants.TICKET_STATUS_CHANGED;
     }
 
     public void recordMessageCreated(Message message) {

@@ -15,11 +15,22 @@ import { Card, CardContent } from "../components/ui/card";
 import { Button } from "../components/ui/button";
 import PageHeader from "../components/layout/PageHeader";
 import AsciinemaPlayer from "../components/common/AsciinemaPlayer";
+import useAttachmentFile, {
+  attachmentDataPath,
+  downloadOnClick,
+} from "../hooks/useAttachmentFile";
 
 function isAsciinema(mimeType?: string, name?: string): boolean {
   const mt = (mimeType || "").toLowerCase();
   const n = (name || "").toLowerCase();
   return mt === "application/x-asciinema" || n.endsWith(".cast");
+}
+
+function isPdf(mimeType?: string, name?: string): boolean {
+  return (
+    (mimeType || "").toLowerCase() === "application/pdf" ||
+    (name || "").toLowerCase().endsWith(".pdf")
+  );
 }
 
 export default function AttachmentPage(props: SessionPageProps) {
@@ -29,6 +40,16 @@ export default function AttachmentPage(props: SessionPageProps) {
     id ? `/api/attachments/${id}` : null,
   );
   const attachment = attachmentState.data;
+  const dataPath = attachment ? attachmentDataPath(attachment) : undefined;
+  const pdf = isPdf(attachment?.mimeType, attachment?.name);
+  const previewed =
+    attachment?.image ||
+    pdf ||
+    isAsciinema(attachment?.mimeType, attachment?.name);
+  const file = useAttachmentFile(
+    previewed ? dataPath : null,
+    pdf ? "application/pdf" : undefined,
+  );
   const attachmentTitle = attachment?.ticketName
     ? `${attachment.ticketName}: ${attachment.name || "Attachment"}`
     : attachment?.name || "Attachment";
@@ -39,21 +60,35 @@ export default function AttachmentPage(props: SessionPageProps) {
       <DataState state={attachmentState} emptyMessage="Attachment not found.">
         {attachment && (
           <div className="space-y-6">
-            {attachment.image ? (
+            {previewed && !file.url ? (
+              <p className="text-sm text-muted-foreground">
+                {file.error ? "Preview unavailable." : "Loading preview..."}
+              </p>
+            ) : attachment.image && file.url ? (
               <Card>
                 <CardContent className="p-0 overflow-hidden rounded-lg flex items-center justify-center bg-muted/10 border-none shadow-none">
                   <img
-                    src={attachment.downloadPath}
+                    src={file.url}
                     alt={attachment.name}
                     className="max-w-full h-auto object-contain max-h-[80vh] rounded-lg"
                   />
                 </CardContent>
               </Card>
-            ) : isAsciinema(attachment.mimeType, attachment.name) &&
-              attachment.downloadPath ? (
+            ) : pdf && file.url ? (
               <Card>
                 <CardContent className="p-0 overflow-hidden rounded-lg">
-                  <AsciinemaPlayer src={attachment.downloadPath} />
+                  <embed
+                    type="application/pdf"
+                    src={file.url}
+                    title={attachment.name}
+                    className="h-[80vh] w-full"
+                  />
+                </CardContent>
+              </Card>
+            ) : file.url ? (
+              <Card>
+                <CardContent className="p-0 overflow-hidden rounded-lg">
+                  <AsciinemaPlayer src={file.url} />
                 </CardContent>
               </Card>
             ) : (
@@ -77,19 +112,16 @@ export default function AttachmentPage(props: SessionPageProps) {
               {attachment.sizeLabel && <span>{attachment.sizeLabel}</span>}
             </div>
 
-            {attachment.downloadPath && (
+            {dataPath && (
               <div className="flex items-center justify-end pt-4">
-                {attachment.downloadPath && (
-                  <Button asChild>
-                    <a
-                      href={attachment.downloadPath}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      Download
-                    </a>
-                  </Button>
-                )}
+                <Button asChild>
+                  <a
+                    href={dataPath}
+                    onClick={downloadOnClick(dataPath, attachment.name)}
+                  >
+                    Download
+                  </a>
+                </Button>
               </div>
             )}
           </div>

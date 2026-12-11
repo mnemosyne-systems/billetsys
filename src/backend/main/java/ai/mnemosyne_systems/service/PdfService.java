@@ -9,6 +9,7 @@
 package ai.mnemosyne_systems.service;
 
 import ai.mnemosyne_systems.model.*;
+import ai.mnemosyne_systems.util.TicketStatusSupport;
 import org.openpdf.text.*;
 import org.openpdf.text.Font;
 import org.openpdf.text.Image;
@@ -43,10 +44,10 @@ public class PdfService {
     private final DateTimeFormatter formatter = DateTimeFormatter.ofPattern("MMMM dd yyyy, h.mma");
 
     public byte[] generateTicketPdf(Ticket ticket, List<Message> messages) {
-        return generateTicketPdf(ticket, messages, "desc");
+        return generateTicketPdf(ticket, messages, "desc", null);
     }
 
-    public byte[] generateTicketPdf(Ticket ticket, List<Message> messages, String messageSortDirection) {
+    public byte[] generateTicketPdf(Ticket ticket, List<Message> messages, String messageSortDirection, User viewer) {
         try (ByteArrayOutputStream outputStream = new ByteArrayOutputStream()) {
             Document document = new Document();
             PdfWriter writer = PdfWriter.getInstance(document, outputStream);
@@ -82,7 +83,7 @@ public class PdfService {
             document.add(Chunk.NEWLINE);
 
             // Ticket details
-            PdfPTable ticketTable = getPdfPTable(ticket);
+            PdfPTable ticketTable = getPdfPTable(ticket, viewer);
             document.add(ticketTable);
             document.add(Chunk.NEWLINE);
             // Related tickets
@@ -378,7 +379,7 @@ public class PdfService {
         return color;
     }
 
-    private PdfPTable getPdfPTable(Ticket ticket) {
+    private PdfPTable getPdfPTable(Ticket ticket, User viewer) {
         PdfPTable ticketTable = new PdfPTable(2);
         ticketTable.setWidthPercentage(100);
         ticketTable.addCell(createCell("Company", red, Color.WHITE));
@@ -394,7 +395,7 @@ public class PdfService {
                 ? ticket.companyEntitlement.supportLevel.name
                 : "-");
         ticketTable.addCell(createCell("Status", red, Color.WHITE));
-        ticketTable.addCell(ticket.status == null ? "-" : ticket.status);
+        ticketTable.addCell(ticket.status == null ? "-" : TicketStatusSupport.forViewer(ticket.status, viewer));
         ticketTable.addCell(createCell("External Issue", red, Color.WHITE));
         ticketTable.addCell(ticket.externalIssueLink == null ? "-" : ticket.externalIssueLink);
         ticketTable.addCell(createCell("Affects", red, Color.WHITE));

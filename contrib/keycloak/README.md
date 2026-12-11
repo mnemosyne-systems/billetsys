@@ -165,10 +165,12 @@ logo and footer. They then load the installation's name, logo and colors (set
 under **Owner** in billetsys) from the public `/api/public/branding` endpoint of
 the backend, so the login pages match the application.
 
-The theme reaches the backend at `http://localhost:8080`. Set the
+The theme reaches the backend through the application at
+`http://localhost:5173`, the address the browser already uses. Set the
 `BILLETSYS_API_URL` environment variable on the Keycloak container to use
-another URL. When the backend cannot be reached, the theme keeps the branding it
-last saw, or the billetsys defaults.
+another URL, such as the production address of billetsys. When the backend
+cannot be reached, the theme keeps the branding it last saw, or the billetsys
+defaults.
 
 Keycloak in development mode does not cache themes, so changes to the theme
 files show on the next page load.

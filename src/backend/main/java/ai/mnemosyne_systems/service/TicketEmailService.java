@@ -13,6 +13,7 @@ import ai.mnemosyne_systems.model.Message;
 import ai.mnemosyne_systems.model.Ticket;
 import ai.mnemosyne_systems.model.User;
 import ai.mnemosyne_systems.util.MessageAudienceSupport;
+import ai.mnemosyne_systems.util.TicketStatusSupport;
 import io.quarkus.mailer.Mail;
 import io.quarkus.qute.RawString;
 import io.quarkus.mailer.Mailer;
@@ -65,11 +66,21 @@ public class TicketEmailService {
         }
         String actorName = actor == null ? "System" : actor.name;
         String currentStatus = computeEffectiveStatus(ticket, ticket.status);
+        String customerPrevious = TicketStatusSupport.forCustomer(previousStatus);
+        String customerCurrent = TicketStatusSupport.forCustomer(currentStatus);
+        boolean customerSeesChange = !"Status".equals(eventType) || !customerCurrent.equalsIgnoreCase(customerPrevious);
         String subject = subjectTemplate.data("ticket", ticket).data("eventType", eventType).render().strip();
-        String text = renderText(ticket, message, eventType, previousStatus, currentStatus, actorName);
-        String html = renderHtml(ticket, message, eventType, previousStatus, currentStatus, actorName);
+        String staffText = renderText(ticket, message, eventType, previousStatus, currentStatus, actorName);
+        String staffHtml = renderHtml(ticket, message, eventType, previousStatus, currentStatus, actorName);
+        String customerText = renderText(ticket, message, eventType, customerPrevious, customerCurrent, actorName);
+        String customerHtml = renderHtml(ticket, message, eventType, customerPrevious, customerCurrent, actorName);
         for (User recipient : recipientUsers) {
-            Mail mail = createMail(recipient, subject, text, html);
+            boolean staff = TicketStatusSupport.seesInternalStatus(recipient);
+            if (!staff && !customerSeesChange) {
+                continue;
+            }
+            Mail mail = createMail(recipient, subject, staff ? staffText : customerText,
+                    staff ? staffHtml : customerHtml);
             addAttachments(mail, message);
             mailer.send(mail);
         }

@@ -339,7 +339,7 @@ public class TicketResource {
         }
         String messageSortDirection = "asc".equals(dir) ? "asc" : "desc";
         byte[] ticketPdf = pdfService.generateTicketPdf(ticket,
-                MessageVisibilitySupport.loadMessagesForViewer(ticket, user), messageSortDirection);
+                MessageVisibilitySupport.loadMessagesForViewer(ticket, user), messageSortDirection, user);
         return Response.ok(ticketPdf).header("Content-Disposition", "attachment; filename=\"" + ticket.name + ".pdf\"")
                 .build();
     }

@@ -12,8 +12,12 @@ Before you begin, make sure the following tools are available:
 
 * [Java](https://openjdk.org/) 25
 * [Maven](https://maven.apache.org/)
-* [Podman](https://podman.io/) with `podman-compose`, or [Docker](https://www.docker.com/) with `docker compose`
+* [Node.js](https://nodejs.org/) 24 and npm
+* [Python](https://www.python.org/) 3
+* make
 * [Git](https://git-scm.com/)
+* [Podman](https://podman.io/) or [Docker](https://www.docker.com/), with compose (`podman-compose`, `podman compose` or `docker compose`)
+* [pandoc](https://pandoc.org/) with the [Eisvogel](https://github.com/Wandmalfarbe/pandoc-latex-template) template and xelatex, to build the manual
 
 ## Get the source code
 
@@ -24,33 +28,33 @@ git clone https://github.com/mnemosyne-systems/billetsys.git
 cd billetsys
 ```
 
-## Start support services
+## Configure
 
-Billetsys stores its data in PostgreSQL and signs users in through Keycloak. Start the support services before starting the application:
+Copy the example environment file:
 
 ```sh
-make platform-start
+cp .env.example .env
 ```
 
-This detects whether you have Podman Compose or Docker Compose and starts the containers defined in `compose.yaml`. If neither is installed, the command is skipped with a warning.
-
-PostgreSQL 19 listens on `localhost:5432` with a database named `ticketdb` and a user `ticketdb` with password `ticketdb`. These defaults can be changed through environment variables such as `DB_HOST` and `DB_PORT` if needed.
-
-Run `make platform-stop` to stop the containers and keep their data, or `make reset` to stop them and delete the PostgreSQL and Valkey data after asking for confirmation.
+In development `.env` is optional: without it outgoing email is mocked and CAPTCHA is off. Fill it in to test CAPTCHA or real SMTP delivery.
 
 ## Start billetsys
 
-Start the application in Quarkus development mode:
+Billetsys stores its data in PostgreSQL and signs users in through Keycloak. Start everything:
 
 ```sh
-mvn clean quarkus:dev
+make full
 ```
 
-On startup, billetsys will connect to PostgreSQL, update the schema, and load bootstrap data.
+This starts PostgreSQL 19, Keycloak, CAP and Valkey with `podman-compose`, `podman compose` or `docker compose`, runs the checks and tests, builds the manual when pandoc is installed, and starts billetsys at <http://localhost:5173>.
 
-Open <http://localhost:5173>.
+Keycloak runs at <http://localhost:8180> with the `billetsys` realm, which is generated from `contrib/keycloak/keycloak-realm.template.json` and `contrib/keycloak/.env-keycloak`.
 
-The backend listens on `http://localhost:8080` and `https://localhost:8443`.
+PostgreSQL listens on `127.0.0.1:5432` with database, user and password `ticketdb`. Only `DB_HOST` and `DB_PORT` can be changed, through environment variables.
+
+On startup, billetsys connects to PostgreSQL, updates the schema, and loads bootstrap data. The backend listens on `http://localhost:8080` and `https://localhost:8443`.
+
+Run `make platform-stop` to stop the containers and keep their data, or `make reset` to stop them and delete the PostgreSQL and Valkey data after asking for confirmation.
 
 ## First login
 

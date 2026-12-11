@@ -31,6 +31,10 @@ import type {
 } from "@/types/domain/tickets";
 import { TicketHoverPreview } from "@/components/tickets/TicketHoverPreview";
 import { ArticleHoverPreview } from "@/components/articles/ArticleHoverPreview";
+import useAttachmentFile, {
+  downloadOnClick,
+  isAttachmentDataPath,
+} from "@/hooks/useAttachmentFile";
 
 interface MarkdownContentProps {
   children?: ReactNode;
@@ -59,6 +63,9 @@ function ZoomableImage({
   className,
   ...props
 }: ComponentPropsWithoutRef<"img">) {
+  const attachment = isAttachmentDataPath(src);
+  const file = useAttachmentFile(attachment ? src : null);
+  const shownSrc = attachment ? (file.url ?? undefined) : src;
   const [isOpen, setIsOpen] = useState(false);
   const [isVisible, setIsVisible] = useState(false);
   const [isClosing, setIsClosing] = useState(false);
@@ -123,7 +130,7 @@ function ZoomableImage({
             )}
           >
             <img
-              src={src}
+              src={shownSrc}
               alt={alt}
               className="max-h-[70vh] max-w-[70vw] cursor-zoom-out object-contain rounded-md shadow-2xl ring-1 ring-border pointer-events-auto"
             />
@@ -133,10 +140,18 @@ function ZoomableImage({
       )
     : null;
 
+  if (!shownSrc) {
+    return file.error ? (
+      <span className="text-sm text-muted-foreground">
+        {alt || "Image unavailable."}
+      </span>
+    ) : null;
+  }
+
   return (
     <>
       <img
-        src={src}
+        src={shownSrc}
         alt={alt}
         className={cn(
           "my-4 max-w-full cursor-zoom-in rounded-md border border-border shadow-sm transition-transform hover:opacity-90",
@@ -246,6 +261,18 @@ function buildLinkComponent(
           );
         }
       }
+    }
+    if (isAttachmentDataPath(href)) {
+      return (
+        <a
+          className={cn(markdownLinkClassName, className)}
+          href={href}
+          onClick={downloadOnClick(href)}
+          {...props}
+        >
+          {children}
+        </a>
+      );
     }
     return (
       <a

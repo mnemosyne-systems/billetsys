@@ -308,8 +308,9 @@ public class UserTicketApiResource {
 
         java.util.Map<Long, Ticket> ticketCache = crossReferenceService
                 .preloadReferencedTickets(messages.stream().map(m -> m.body).toList());
-        List<Event> rawEvents = eventService.getAllChangesToEntity(ticket.id);
-        List<SupportTicketApiResource.EventEntry> eventEntries = rawEvents.stream().map(this::toEventEntry).toList();
+        List<Event> rawEvents = eventService.getTicketTimeline(ticket.id, user);
+        List<SupportTicketApiResource.EventEntry> eventEntries = rawEvents.stream()
+                .map(event -> toEventEntry(event, user)).toList();
         List<String> availabilityWarnings = userAvailabilityService.getWarningsForTicket(ticket);
         return new RoleTicketDetailResponse(ticket.id, ticket.name, ticket.displayTitle(),
                 TicketSearchSupport.displayStatus(ticket.status, user),
@@ -353,7 +354,7 @@ public class UserTicketApiResource {
         Set<Long> accessibleIds = TicketSearchSupport
                 .combineTickets(data.assignedTickets, data.openTickets, data.closedTickets).stream().map(t -> t.id)
                 .collect(java.util.stream.Collectors.toSet());
-        return crossReferenceService.getReferences(ticket, accessibleIds, "/user/tickets/");
+        return crossReferenceService.getReferences(ticket, accessibleIds, "/user/tickets/", user);
     }
 
     private SupportTicketApiResource.SupportTicketSummary toSummary(Ticket ticket, UserResource.SupportTicketData data,
@@ -403,9 +404,10 @@ public class UserTicketApiResource {
                         : message.attachments.stream().map(this::toAttachmentEntry).toList());
     }
 
-    private SupportTicketApiResource.EventEntry toEventEntry(Event event) {
+    private SupportTicketApiResource.EventEntry toEventEntry(Event event, User viewer) {
         User user = event.userId == null ? null : User.findById(event.userId);
-        return new SupportTicketApiResource.EventEntry(event.id, event.eventType == null ? null : event.eventValue,
+        return new SupportTicketApiResource.EventEntry(event.id,
+                event.eventType == null ? null : EventService.visibleValue(event, viewer),
                 event.createdAt == null ? null : SupportTicketViewSupport.formatDate(event.createdAt),
                 user == null ? null : toUserReference(user));
     }

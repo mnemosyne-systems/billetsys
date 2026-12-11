@@ -18,6 +18,7 @@ import jakarta.ws.rs.container.ContainerRequestFilter;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.ext.Provider;
+import java.util.Map;
 
 @Provider
 @Priority(Priorities.AUTHORIZATION)
@@ -32,6 +33,12 @@ public class InactiveUserFilter implements ContainerRequestFilter {
             return;
         }
         User user = currentUser.getOrNull();
+        if (user == null && currentUser.isEmailUnverified()) {
+            requestContext.abortWith(Response.status(Response.Status.FORBIDDEN).type(MediaType.APPLICATION_JSON)
+                    .entity(Map.of("error", "email_unverified", "message", CurrentUser.EMAIL_UNVERIFIED_MESSAGE))
+                    .build());
+            return;
+        }
         if (user != null && !user.active) {
             requestContext.abortWith(Response.status(Response.Status.FORBIDDEN).type(MediaType.TEXT_PLAIN)
                     .entity("Account is deactivated").build());

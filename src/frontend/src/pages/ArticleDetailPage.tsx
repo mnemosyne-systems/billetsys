@@ -21,6 +21,10 @@ import type { SessionPageProps } from "../types/app";
 import type { ArticleRecord } from "../types/domain";
 import { Button } from "../components/ui/button";
 import {
+  attachmentDataPath,
+  downloadOnClick,
+} from "../hooks/useAttachmentFile";
+import {
   AlertDialog,
   AlertDialogAction,
   AlertDialogCancel,
@@ -159,9 +163,11 @@ export default function ArticleDetailPage(props: SessionPageProps) {
                       {article.attachments.map((attachment) => (
                         <a
                           key={attachment.id}
-                          href={attachment.downloadPath}
-                          target="_blank"
-                          rel="noreferrer"
+                          href={attachmentDataPath(attachment)}
+                          onClick={downloadOnClick(
+                            attachmentDataPath(attachment),
+                            attachment.name,
+                          )}
                           className="group relative flex flex-col justify-center gap-1.5 p-4 pr-10 rounded-xl border border-border/60 bg-card hover:bg-muted/50 transition-all w-72 shadow-sm hover:shadow-md"
                         >
                           <div className="font-semibold text-sm text-foreground truncate group-hover:text-primary transition-colors">

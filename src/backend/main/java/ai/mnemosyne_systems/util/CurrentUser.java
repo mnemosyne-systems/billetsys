@@ -14,7 +14,6 @@ import io.quarkus.security.identity.SecurityIdentity;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.enterprise.inject.Instance;
 import jakarta.inject.Inject;
-import jakarta.ws.rs.NotFoundException;
 import org.eclipse.microprofile.jwt.JsonWebToken;
 
 @RequestScoped
@@ -29,15 +28,15 @@ public class CurrentUser {
     @Inject
     UserProvisioningService provisioningService;
 
+    public static final String EMAIL_UNVERIFIED_MESSAGE = "Your email address is not verified. Verify it in Keycloak, then sign in again.";
+
     private User resolved;
     private boolean loaded;
+    private boolean emailUnverified;
 
     /**
-     * Returns the User matching the current Keycloak principal. Result is cached per-request so the DB is hit at most
-     * once.
-     *
-     * @throws NotFoundException
-     *             if the token is valid but no matching User exists in the database.
+     * Returns the User matching the current Keycloak principal, or null. Result is cached per-request so the DB is hit
+     * at most once.
      */
     public User get() {
         if (!loaded) {
@@ -59,6 +58,12 @@ public class CurrentUser {
         return resolved;
     }
 
+    /** True when the token's email matches an existing account but is not verified, so the two are not linked. */
+    public boolean isEmailUnverified() {
+        getOrNull();
+        return emailUnverified;
+    }
+
     public boolean isAnonymous() {
         return identity == null || identity.isAnonymous();
     }
@@ -69,15 +74,12 @@ public class CurrentUser {
         }
 
         // Production path — real Keycloak JWT
-        if (!jwt.isUnsatisfied()) {
-            try {
-                JsonWebToken token = jwt.get();
-                if (token.getSubject() != null && !token.getSubject().isBlank()) {
-                    return provisioningService.getOrCreateUser(token);
-                }
-            } catch (Exception ignored) {
-                // fall through to principal-name lookup
-            }
+        JsonWebToken token = keycloakToken();
+        if (token != null) {
+            // Never fall back to the principal name: it could link an unverified token to someone else's account.
+            User user = provisioningService.getOrCreateUser(token);
+            emailUnverified = user == null;
+            return user;
         }
 
         // Test path — @TestSecurity sets principal name to the user() value
@@ -88,5 +90,17 @@ public class CurrentUser {
             user = User.find("name", principal).firstResult();
         }
         return user;
+    }
+
+    private JsonWebToken keycloakToken() {
+        if (jwt.isUnsatisfied()) {
+            return null;
+        }
+        try {
+            JsonWebToken token = jwt.get();
+            return token.getSubject() != null && !token.getSubject().isBlank() ? token : null;
+        } catch (Exception ignored) {
+            return null;
+        }
     }
 }

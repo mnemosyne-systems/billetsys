@@ -136,19 +136,6 @@ export function showRoleTicketAlarm(role?: Role): boolean {
   );
 }
 
-export function rssPath(role?: Role): string {
-  if (role === "support") {
-    return "/rss/support";
-  }
-  if (role === "superuser") {
-    return "/rss/superuser";
-  }
-  if (role === "tam") {
-    return "/rss/tam";
-  }
-  return "";
-}
-
 export function advancedSearchPath(role?: Role): string | null {
   if (role === "support") {
     return "/support/tickets/search";

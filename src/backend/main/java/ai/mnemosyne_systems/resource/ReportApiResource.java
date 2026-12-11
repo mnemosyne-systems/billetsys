@@ -52,7 +52,7 @@ public class ReportApiResource {
             Company selectedCompany = companyId == null ? null : Company.findById(companyId);
             String scope = selectedCompany != null ? ReportService.companyScope(selectedCompany.id)
                     : ReportService.allScope();
-            ReportData data = reportService.computeReport(scope, safePeriod);
+            ReportData data = ReportService.forViewer(reportService.computeReport(scope, safePeriod), user);
             return toResponse("admin", companies, selectedCompany, true, selectedCompany == null, "/reports/export",
                     safePeriod, data);
         }
@@ -64,7 +64,7 @@ public class ReportApiResource {
                     : companies.stream().filter(company -> company.id.equals(companyId)).findFirst().orElse(null);
             String scope = selectedCompany != null ? ReportService.companyScope(selectedCompany.id)
                     : ReportService.userScope(user.id);
-            ReportData data = reportService.computeReport(scope, safePeriod);
+            ReportData data = ReportService.forViewer(reportService.computeReport(scope, safePeriod), user);
             return toResponse("tam", companies, selectedCompany, true, false, "/reports/tam/export", safePeriod, data);
         }
         if (User.TYPE_SUPERUSER.equalsIgnoreCase(user.type)) {
@@ -74,7 +74,7 @@ public class ReportApiResource {
             Company selectedCompany = companies.isEmpty() ? null : companies.get(0);
             String scope = selectedCompany != null ? ReportService.companyScope(selectedCompany.id)
                     : ReportService.userScope(user.id);
-            ReportData data = reportService.computeReport(scope, safePeriod);
+            ReportData data = ReportService.forViewer(reportService.computeReport(scope, safePeriod), user);
             return toResponse("superuser", companies, selectedCompany, false, false, "/reports/superuser/export",
                     safePeriod, data);
         }

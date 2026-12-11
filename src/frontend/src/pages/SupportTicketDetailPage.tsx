@@ -25,6 +25,11 @@ import {
 } from "../components/users/UserComponents";
 import { ExternalUserPicker } from "../components/users/ExternalUserPicker";
 import useJson from "../hooks/useJson";
+import useAttachmentFile, {
+  attachmentDataPath,
+  downloadFile,
+  downloadOnClick,
+} from "../hooks/useAttachmentFile";
 import useSubmissionGuard from "../hooks/useSubmissionGuard";
 import useNumberShortcuts from "../hooks/useNumberShortcuts";
 import { postForm, postMultipart } from "../utils/api";
@@ -145,14 +150,14 @@ function AttachmentSummary({
 }: {
   attachment: AttachmentReference;
 }) {
+  const dataPath = attachmentDataPath(attachment);
   return (
     <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
       <span className="min-w-0 text-sm font-semibold text-[var(--color-header-bg)]">
         <a
           className="break-all hover:underline"
-          href={attachment.downloadPath}
-          target="_blank"
-          rel="noreferrer"
+          href={dataPath}
+          onClick={downloadOnClick(dataPath, attachment.name)}
         >
           {attachment.name}
         </a>
@@ -178,6 +183,15 @@ function AttachmentPreview({
       : null,
   );
   const preview = previewState.data;
+  const file = useAttachmentFile(
+    preview &&
+      (previewKind === "image" ||
+        previewKind === "pdf" ||
+        previewKind === "asciinema")
+      ? attachmentDataPath(attachment)
+      : null,
+    previewKind === "pdf" ? "application/pdf" : undefined,
+  );
 
   if (!previewKind) {
     return <AttachmentSummary attachment={attachment} />;
@@ -192,38 +206,40 @@ function AttachmentPreview({
       <AttachmentSummary attachment={attachment} />
 
       <div className="pointer-events-auto absolute left-10 top-full z-30 hidden w-80 max-w-[calc(100vw-4rem)] pt-2 group-hover:block group-focus-within:block md:w-96">
-        {previewState.loading ? (
+        {previewState.loading || file.loading ? (
           <div className="rounded-md border bg-background p-4 text-sm text-muted-foreground shadow-lg">
             Loading preview...
           </div>
         ) : previewState.error ||
           previewState.unauthorized ||
           previewState.forbidden ||
+          file.error ||
           !preview ? (
           <div className="rounded-md border bg-background p-4 text-sm text-muted-foreground shadow-lg">
             Preview unavailable.
           </div>
-        ) : previewKind === "image" && preview.downloadPath ? (
+        ) : previewKind === "image" && file.url ? (
           <div className="overflow-hidden rounded-md border bg-background shadow-lg">
             <img
-              src={preview.downloadPath}
+              src={file.url}
               alt={attachment.name}
               className="max-h-80 w-full object-contain"
             />
           </div>
-        ) : previewKind === "pdf" && preview.downloadPath ? (
-          <iframe
+        ) : previewKind === "pdf" && file.url ? (
+          <embed
+            type="application/pdf"
             className="h-96 w-full rounded-md border bg-background shadow-lg"
-            src={preview.downloadPath}
+            src={file.url}
             title={`Preview of ${attachment.name || "attachment"}`}
           />
         ) : previewKind === "markdown" ? (
           <div className="max-h-96 overflow-auto rounded-md border bg-background p-4 shadow-lg">
             <MarkdownContent>{attachmentPreviewText(preview)}</MarkdownContent>
           </div>
-        ) : previewKind === "asciinema" && preview.downloadPath ? (
+        ) : previewKind === "asciinema" && file.url ? (
           <div className="overflow-hidden rounded-md border bg-background shadow-lg">
-            <AsciinemaPlayer src={preview.downloadPath} />
+            <AsciinemaPlayer src={file.url} />
           </div>
         ) : (
           <pre className="max-h-96 overflow-auto rounded-md border bg-background p-4 text-xs shadow-lg">
@@ -444,14 +460,6 @@ export default function SupportTicketDetailPage({
 
   useNumberShortcuts({ enableFieldJumps: true });
 
-  function filenameFromDisposition(header: string | null): string | null {
-    const match = header?.match(/filename="([^"]+)"/);
-    return match ? match[1] : null;
-  }
-
-  // Download the ticket PDF via fetch (not a plain <a href>): only fetch
-  // requests go through AuthProvider's patched fetch, which attaches the
-  // Bearer token the /tickets/export/* endpoints require.
   const downloadExport = async () => {
     if (!ticket?.exportPath || exporting) {
       return;
@@ -460,22 +468,7 @@ export default function SupportTicketDetailPage({
     setExportError("");
     try {
       const url = `${ticket.exportPath}${ticket.exportPath.includes("?") ? "&" : "?"}dir=${messageSortDir}`;
-      const response = await fetch(url, { credentials: "same-origin" });
-      if (!response.ok) {
-        throw new Error(`Export failed with status ${response.status}`);
-      }
-      const blob = await response.blob();
-      const filename =
-        filenameFromDisposition(response.headers.get("Content-Disposition")) ||
-        `${ticket.name || "ticket"}.pdf`;
-      const objectUrl = URL.createObjectURL(blob);
-      const anchor = document.createElement("a");
-      anchor.href = objectUrl;
-      anchor.download = filename;
-      document.body.appendChild(anchor);
-      anchor.click();
-      anchor.remove();
-      window.setTimeout(() => URL.revokeObjectURL(objectUrl), 5000);
+      await downloadFile(url, `${ticket.name || "ticket"}.pdf`);
     } catch {
       setExportError("Export failed. Please try again.");
       toast.error("Export failed. Please try again.");

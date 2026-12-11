@@ -68,12 +68,14 @@ export default function LoginPage({ sessionState }: SessionPageProps) {
     );
   }
 
-  if (session?.accountInactive) {
+  if (session?.accountInactive || session?.emailUnverified) {
     return (
       <Card className="w-full max-w-sm bg-background/95 backdrop-blur shadow-2xl rounded-2xl mx-auto border-0">
         <CardContent className="p-8 text-center space-y-4">
           <p className="text-destructive font-medium">
-            This account is deactivated. Contact your administrator.
+            {session.accountInactive
+              ? "This account is deactivated. Contact your administrator."
+              : "Your email address is not verified. Verify it in Keycloak, then sign in again."}
           </p>
           <Button
             type="button"

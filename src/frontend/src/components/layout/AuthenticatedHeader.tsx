@@ -23,7 +23,6 @@ import {
   isRoleTicketRoute,
   showRoleTicketAlarm,
   headerNavigation,
-  rssPath,
   ticketShortcutPaths,
   advancedSearchPath,
 } from "../../utils/navigation";
@@ -117,7 +116,6 @@ export default function AuthenticatedHeader({
       .trim()
       .toLowerCase() === "true";
   const isTicketRoute = isRoleTicketRoute(role, location.pathname);
-  const rssHref = rssPath(role);
   const advancedSearchHref = advancedSearchPath(role);
 
   // --- Universal search ---
@@ -515,27 +513,6 @@ export default function AuthenticatedHeader({
             >
               <BookOpenIcon className="w-5 h-5" />
             </Button>
-            {rssHref && (
-              <Button variant="ghost" size="icon" asChild className="">
-                <a href={rssHref} title="RSS feed" aria-label="RSS feed">
-                  <svg
-                    viewBox="0 0 24 24"
-                    aria-hidden="true"
-                    className="w-5 h-5 fill-none stroke-current stroke-2"
-                  >
-                    <circle
-                      cx="6"
-                      cy="18"
-                      r="1.8"
-                      fill="currentColor"
-                      stroke="none"
-                    />
-                    <path d="M4 11a9 9 0 0 1 9 9" />
-                    <path d="M4 5a15 15 0 0 1 15 15" />
-                  </svg>
-                </a>
-              </Button>
-            )}
             <button
               ref={darkModeToggleRef}
               type="button"

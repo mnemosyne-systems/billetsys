@@ -321,7 +321,7 @@ public class SupportTicketApiResource {
         if (ticket == null) {
             throw new NotFoundException();
         }
-        return crossReferenceService.getReferences(ticket, null, "/support/tickets/");
+        return crossReferenceService.getReferences(ticket, null, "/support/tickets/", currentUser.get());
     }
 
     private String normalizeView(String view) {

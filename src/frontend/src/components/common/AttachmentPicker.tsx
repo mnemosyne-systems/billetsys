@@ -10,6 +10,10 @@ import type { ChangeEvent } from "react";
 import type { AttachmentReference } from "../../types/domain";
 import { Input } from "../ui/input";
 import { Field, FieldLabel } from "../ui/field";
+import {
+  attachmentDataPath,
+  downloadOnClick,
+} from "../../hooks/useAttachmentFile";
 
 function fileMimeType(file: File): string {
   const ext = file.name.toLowerCase();
@@ -67,9 +71,11 @@ export default function AttachmentPicker({
               {existingAttachments.map((attachment) => (
                 <a
                   key={attachment.id}
-                  href={attachment.downloadPath}
-                  target="_blank"
-                  rel="noreferrer"
+                  href={attachmentDataPath(attachment)}
+                  onClick={downloadOnClick(
+                    attachmentDataPath(attachment),
+                    attachment.name,
+                  )}
                   className="group relative flex flex-col justify-center gap-1.5 p-3.5 pr-8 rounded-xl border border-border/60 bg-muted/20 hover:bg-muted/50 transition-all w-72 shadow-[0_1px_2px_rgba(0,0,0,0.02)] hover:shadow-sm"
                 >
                   <div className="font-medium text-sm text-foreground truncate group-hover:text-primary transition-colors">

@@ -12,6 +12,8 @@ import ai.mnemosyne_systems.model.Article;
 import ai.mnemosyne_systems.model.CrossReference;
 import ai.mnemosyne_systems.model.Message;
 import ai.mnemosyne_systems.model.Ticket;
+import ai.mnemosyne_systems.model.User;
+import ai.mnemosyne_systems.util.TicketStatusSupport;
 import jakarta.enterprise.context.ApplicationScoped;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -143,7 +145,8 @@ public class CrossReferenceService {
         return result;
     }
 
-    public CrossReferencesResponse getReferences(Ticket ticket, Set<Long> accessibleTicketIds, String pathPrefix) {
+    public CrossReferencesResponse getReferences(Ticket ticket, Set<Long> accessibleTicketIds, String pathPrefix,
+            User viewer) {
         List<CrossReference> forward = CrossReference.list("sourceTicket = ?1 and targetType = ?2", ticket,
                 TARGET_TYPE_TICKET);
         Set<Long> forwardIds = new LinkedHashSet<>();
@@ -164,13 +167,13 @@ public class CrossReferenceService {
         for (CrossReference ref : forward) {
             Ticket target = forwardTickets.get(ref.targetId);
             if (target != null) {
-                references.add(
-                        new CrossReferenceEntry(target.id, target.name, target.displayTitle(), pathPrefix + target.id,
-                                ref.createdAt, target.status, target.category != null ? target.category.name : null,
-                                target.company != null ? target.company.name : null,
-                                target.companyEntitlement != null && target.companyEntitlement.supportLevel != null
-                                        ? target.companyEntitlement.supportLevel.name
-                                        : null));
+                references.add(new CrossReferenceEntry(target.id, target.name, target.displayTitle(),
+                        pathPrefix + target.id, ref.createdAt, TicketStatusSupport.forViewer(target.status, viewer),
+                        target.category != null ? target.category.name : null,
+                        target.company != null ? target.company.name : null,
+                        target.companyEntitlement != null && target.companyEntitlement.supportLevel != null
+                                ? target.companyEntitlement.supportLevel.name
+                                : null));
             }
         }
 
@@ -184,7 +187,8 @@ public class CrossReferenceService {
             }
             referencedBy.add(new CrossReferenceEntry(ref.sourceTicket.id, ref.sourceTicket.name,
                     ref.sourceTicket.displayTitle(), pathPrefix + ref.sourceTicket.id, ref.createdAt,
-                    ref.sourceTicket.status, ref.sourceTicket.category != null ? ref.sourceTicket.category.name : null,
+                    TicketStatusSupport.forViewer(ref.sourceTicket.status, viewer),
+                    ref.sourceTicket.category != null ? ref.sourceTicket.category.name : null,
                     ref.sourceTicket.company != null ? ref.sourceTicket.company.name : null,
                     ref.sourceTicket.companyEntitlement != null
                             && ref.sourceTicket.companyEntitlement.supportLevel != null

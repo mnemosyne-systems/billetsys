@@ -58,6 +58,21 @@ for downloads and release notes.
 
 ## Getting started
 
+### Requirements
+
+- [Java](https://openjdk.org/) 25
+- [Maven](https://maven.apache.org/)
+- [Node.js](https://nodejs.org/) 24 and npm
+- [Python](https://www.python.org/) 3
+- make
+- [Git](https://git-scm.com/)
+- [Podman](https://podman.io/) or [Docker](https://www.docker.com/), with compose
+  (`podman-compose`, `podman compose` or `docker compose`)
+- [pandoc](https://pandoc.org/) with the [Eisvogel](https://github.com/Wandmalfarbe/pandoc-latex-template)
+  template and xelatex, to build the manual
+
+### Start
+
 Clone the repository:
 
 ```sh
@@ -65,38 +80,33 @@ git clone https://github.com/mnemosyne-systems/billetsys.git
 cd billetsys
 ```
 
-The configuration is defined in `src/backend/main/resources/application.properties`.
-
-Copy the example environment file and fill in the secrets:
+Copy the example environment file:
 
 ```sh
 cp .env.example .env
 ```
 
-Start the support services (PostgreSQL + CAP + Valkey + Keycloak) with compose. This also
-generates the Keycloak realm file from `contrib/keycloak/.env-keycloak`, created
-from the example when missing, and a random CAP admin key in `contrib/cap/.env-cap`:
+In development `.env` is optional: without it outgoing email is mocked and CAPTCHA is off. Fill it
+in to test CAPTCHA or real SMTP delivery.
+
+Start everything:
 
 ```sh
-make platform-start
+make full
 ```
 
-This detects whether you have Podman Compose or Docker Compose and starts the
-containers defined in `compose.yaml`. If neither is installed, the command
-is skipped with a warning. PostgreSQL 19 listens on `127.0.0.1:5432` with
-database, user and password `ticketdb`. CAP (3000) and Keycloak (8180) also
-listen on `127.0.0.1` only.
+This starts PostgreSQL 19, Keycloak, CAP and Valkey with `podman-compose`, `podman compose` or
+`docker compose`, runs the checks and tests, builds the manual when pandoc is installed, and starts
+billetsys at <http://localhost:5173>.
 
-Run `make platform-stop` to stop the containers and keep their data, or `make reset`
-to stop them and delete the PostgreSQL and Valkey data after asking for confirmation.
+Keycloak runs at <http://localhost:8180> with the `billetsys` realm, which is generated from
+`contrib/keycloak/keycloak-realm.template.json` and `contrib/keycloak/.env-keycloak`.
 
-Start billetsys in development mode:
+PostgreSQL listens on `127.0.0.1:5432` with database, user and password `ticketdb`. Only `DB_HOST`
+and `DB_PORT` can be changed, through environment variables.
 
-```sh
-make
-```
-
-The application is available at <http://localhost:5173>.
+Run `make platform-stop` to stop the containers and keep their data, or `make reset` to stop them
+and delete the PostgreSQL and Valkey data after asking for confirmation.
 
 ### Test accounts
 

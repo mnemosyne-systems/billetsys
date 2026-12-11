@@ -13,6 +13,7 @@ import ai.mnemosyne_systems.model.Ticket;
 import ai.mnemosyne_systems.model.User;
 import ai.mnemosyne_systems.util.AuthHelper;
 import ai.mnemosyne_systems.util.CurrentUser;
+import ai.mnemosyne_systems.util.TicketStatusSupport;
 import io.smallrye.common.annotation.Blocking;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
@@ -59,7 +60,7 @@ public class RssResource {
         addTickets(merged, assigned);
         addTickets(merged, open);
         String xml = buildFeed("Support tickets feed", "Assigned + Open tickets", merged.values(), uriInfo,
-                "/support/tickets/");
+                "/support/tickets/", user);
         return Response.ok(xml).type("application/rss+xml; charset=UTF-8").build();
     }
 
@@ -84,7 +85,7 @@ public class RssResource {
             merged.put(ticket.id, ticket);
         }
         String xml = buildFeed("TAM tickets feed", "Active + Open company tickets", merged.values(), uriInfo,
-                "/user/tickets/");
+                "/user/tickets/", user);
         return Response.ok(xml).type("application/rss+xml; charset=UTF-8").build();
     }
 
@@ -103,14 +104,14 @@ public class RssResource {
             merged.put(ticket.id, ticket);
         }
         String xml = buildFeed("Superuser tickets feed", "Active + Open company tickets", merged.values(), uriInfo,
-                "/superuser/tickets/");
+                "/superuser/tickets/", user);
         return Response.ok(xml).type("application/rss+xml; charset=UTF-8").build();
     }
 
     private String buildFeed(String title, String description, Collection<Ticket> tickets, UriInfo uriInfo,
-            String ticketPath) {
+            String ticketPath, User viewer) {
         List<Ticket> ticketList = tickets == null ? List.of() : new ArrayList<>(tickets);
-        Map<Long, Message> latestMessages = loadLatestMessages(ticketList);
+        Map<Long, Message> latestMessages = loadLatestMessages(ticketList, viewer);
         ticketList.sort((a, b) -> latestMessageDate(latestMessages, b).compareTo(latestMessageDate(latestMessages, a)));
         String channelLink = uriInfo.getBaseUri().toString();
         StringBuilder xml = new StringBuilder();
@@ -127,7 +128,8 @@ public class RssResource {
             Message latest = latestMessages.get(ticket.id);
             String link = uriInfo.getBaseUriBuilder().path(ticketPath + ticket.id).build().toString();
             String companyName = ticket.company == null ? "" : ticket.company.name;
-            String summary = "Status: " + (ticket.status == null ? "" : ticket.status)
+            String status = TicketStatusSupport.forViewer(ticket.status, viewer);
+            String summary = "Status: " + (status == null ? "" : status)
                     + (companyName.isBlank() ? "" : " | Company: " + companyName)
                     + (latest == null || latest.body == null || latest.body.isBlank() ? ""
                             : " | Last message: " + latest.body.replace('\n', ' '));
@@ -146,7 +148,7 @@ public class RssResource {
         return xml.toString();
     }
 
-    private Map<Long, Message> loadLatestMessages(List<Ticket> tickets) {
+    private Map<Long, Message> loadLatestMessages(List<Ticket> tickets, User viewer) {
         Set<Long> ticketIds = new LinkedHashSet<>();
         for (Ticket ticket : tickets) {
             if (ticket != null && ticket.id != null) {
@@ -156,7 +158,8 @@ public class RssResource {
         if (ticketIds.isEmpty()) {
             return Map.of();
         }
-        List<Message> messages = Message.find("ticket.id in ?1 order by date desc", ticketIds).list();
+        List<Message> messages = MessageVisibilitySupport
+                .filterVisibleMessages(Message.find("ticket.id in ?1 order by date desc", ticketIds).list(), viewer);
         Map<Long, Message> latest = new LinkedHashMap<>();
         for (Message message : messages) {
             if (message == null || message.ticket == null || message.ticket.id == null) {

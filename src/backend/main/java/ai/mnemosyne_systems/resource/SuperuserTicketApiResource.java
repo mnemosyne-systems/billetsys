@@ -303,9 +303,10 @@ public class SuperuserTicketApiResource {
 
         java.util.Map<Long, Ticket> ticketCache = crossReferenceService
                 .preloadReferencedTickets(messages.stream().map(m -> m.body).toList());
-        List<Event> rawEvents = eventService.getAllChangesToEntity(ticket.id);
+        List<Event> rawEvents = eventService.getTicketTimeline(ticket.id, user);
         List<String> availabilityWarnings = userAvailabilityService.getWarningsForTicket(ticket);
-        List<SupportTicketApiResource.EventEntry> eventEntries = rawEvents.stream().map(this::toEventEntry).toList();
+        List<SupportTicketApiResource.EventEntry> eventEntries = rawEvents.stream()
+                .map(event -> toEventEntry(event, user)).toList();
 
         return new UserTicketApiResource.RoleTicketDetailResponse(ticket.id, ticket.name, ticket.displayTitle(),
                 TicketSearchSupport.displayStatus(ticket.status, user),
@@ -344,7 +345,7 @@ public class SuperuserTicketApiResource {
         if (ticket == null) {
             throw new NotFoundException();
         }
-        return crossReferenceService.getReferences(ticket, null, "/superuser/tickets/");
+        return crossReferenceService.getReferences(ticket, null, "/superuser/tickets/", currentUser.get());
     }
 
     private SupportTicketApiResource.SupportTicketSummary toSummary(Ticket ticket,
@@ -432,9 +433,10 @@ public class SuperuserTicketApiResource {
         };
     }
 
-    private SupportTicketApiResource.EventEntry toEventEntry(Event event) {
+    private SupportTicketApiResource.EventEntry toEventEntry(Event event, User viewer) {
         User user = event.userId == null ? null : User.findById(event.userId);
-        return new SupportTicketApiResource.EventEntry(event.id, event.eventType == null ? null : event.eventValue,
+        return new SupportTicketApiResource.EventEntry(event.id,
+                event.eventType == null ? null : EventService.visibleValue(event, viewer),
                 event.createdAt == null ? null : SupportTicketViewSupport.formatDate(event.createdAt),
                 user == null ? null : toUserReference(user));
     }

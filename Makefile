@@ -6,7 +6,7 @@
 # OF THE PROGRAM CONSTITUTES RECIPIENT'S ACCEPTANCE OF THIS AGREEMENT.
 #
 
-.PHONY: all format clean run test native docs full frontend keycloak-realm cap-key platform-start platform-stop reset setup
+.PHONY: all format clean run test native docs docs-optional full frontend keycloak-realm cap-key platform-start platform-stop reset setup
 
 all: clean format run
 
@@ -39,6 +39,11 @@ native:
 docs:
 	@mvn -Pmanual-docs generate-resources
 
+# make full goes on to start the app when the manual cannot be built.
+docs-optional:
+	@$(MAKE) --no-print-directory docs || \
+		echo "Skipped the manual: it needs pandoc with the Eisvogel template and xelatex (see doc/manual/en/73-building.md)."
+
 # Compose creates a directory when the realm file is missing; remove it.
 keycloak-realm:
 	@if [ -d contrib/keycloak/keycloak-realm.json ]; then rmdir contrib/keycloak/keycloak-realm.json; fi
@@ -58,21 +63,26 @@ cap-key:
 		(umask 077; printf 'CAP_ADMIN_KEY=%s\n' "$$key" > contrib/cap/.env-cap); \
 	fi
 
+# The one rule for platform-start, platform-stop and reset: podman-compose, else
+# "podman compose" when it can reach Podman, else "docker compose" when it can
+# reach Docker. Sets "compose" and "runtime", or exits successfully when none is
+# reachable. "podman compose ls" can exit 0 when it failed, so the output is checked.
+define select_runtime
+if command -v podman-compose >/dev/null 2>&1; then compose=podman-compose; runtime=podman; \
+elif command -v podman >/dev/null 2>&1 && podman compose ls --format json 2>/dev/null | grep -q '^\['; then compose="podman compose"; runtime=podman; \
+elif command -v docker >/dev/null 2>&1 && docker compose ls --format json 2>/dev/null | grep -q '^\['; then compose="docker compose"; runtime=docker; \
+else echo "No container runtime reachable (podman-compose, podman compose or docker compose). Skipping compose services."; exit 0; fi
+endef
+
 platform-start: keycloak-realm cap-key
-	@if command -v podman-compose >/dev/null 2>&1; then \
-		podman-compose --env-file contrib/cap/.env-cap up -d; \
-	elif command -v docker >/dev/null 2>&1; then \
-		docker compose --env-file contrib/cap/.env-cap up -d; \
-	else \
-		echo "No container runtime found (podman-compose or docker). Skipping compose services."; \
-	fi
+	@$(select_runtime); \
+	echo "Starting the platform with $$compose."; \
+	$$compose --env-file contrib/cap/.env-cap up -d
 
 # Removes the compose containers, pod and network that exist, quietly; with
 # argument "volumes" the data volumes too. Sets "removed" when anything was removed.
 define remove_platform
-if command -v podman >/dev/null 2>&1; then runtime=podman; \
-elif command -v docker >/dev/null 2>&1; then runtime=docker; \
-else echo "No container runtime found (podman or docker)."; exit 0; fi; \
+$(select_runtime); \
 filter=label=com.docker.compose.project=billetsys; removed=; \
 ids=$$($$runtime ps -aq --filter $$filter); \
 rmopts=-f; if [ $$runtime = podman ]; then rmopts="-f --depend"; fi; \
@@ -88,7 +98,7 @@ endef
 
 platform-stop:
 	@$(call remove_platform); \
-	if [ -n "$$removed" ]; then echo "Platform stopped."; else echo "Platform is not running."; fi
+	if [ -n "$$removed" ]; then echo "Platform stopped ($$runtime)."; else echo "Platform is not running ($$runtime)."; fi
 
 # Deletes the local PostgreSQL and Valkey data volumes, after confirmation.
 reset:
@@ -99,6 +109,6 @@ reset:
 		*) echo "Aborted. Nothing was deleted."; exit 0 ;; \
 	esac; \
 	$(call remove_platform,volumes); \
-	if [ -n "$$removed" ]; then echo "Local PostgreSQL and Valkey data deleted."; else echo "Nothing to reset."; fi
+	if [ -n "$$removed" ]; then echo "Local PostgreSQL and Valkey data deleted ($$runtime)."; else echo "Nothing to reset ($$runtime)."; fi
 
-full: platform-start clean frontend format test docs run
+full: platform-start clean frontend format test docs-optional run
