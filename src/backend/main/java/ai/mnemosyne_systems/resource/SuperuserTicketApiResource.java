@@ -341,11 +341,13 @@ public class SuperuserTicketApiResource {
     @Path("/{id}/references")
     @Transactional
     public CrossReferenceService.CrossReferencesResponse references(@PathParam("id") Long id) {
-        Ticket ticket = Ticket.findById(id);
+        User user = currentUser.get();
+        Ticket ticket = superuserResource.findTicketForSuperuser(user, id);
         if (ticket == null) {
             throw new NotFoundException();
         }
-        return crossReferenceService.getReferences(ticket, null, "/superuser/tickets/", currentUser.get());
+        return crossReferenceService.getReferences(ticket, superuserResource.accessibleTicketIds(user),
+                "/superuser/tickets/", user);
     }
 
     private SupportTicketApiResource.SupportTicketSummary toSummary(Ticket ticket,
