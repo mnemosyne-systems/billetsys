@@ -58,7 +58,7 @@ public class CurrentUser {
         return resolved;
     }
 
-    /** True when the token's email matches an existing account but is not verified, so the two are not linked. */
+    /** True when the token has no account and its email is not verified. */
     public boolean isEmailUnverified() {
         getOrNull();
         return emailUnverified;
@@ -76,7 +76,7 @@ public class CurrentUser {
         // Production path — real Keycloak JWT
         JsonWebToken token = keycloakToken();
         if (token != null) {
-            // Never fall back to the principal name: it could link an unverified token to someone else's account.
+            // Keycloak tokens resolve only through provisioning.
             User user = provisioningService.getOrCreateUser(token);
             emailUnverified = user == null;
             return user;
