@@ -161,6 +161,37 @@ class SuperuserAccessTest extends AccessTestSupport {
     @TestSecurity(user = "superuser1", roles = "superuser")
     @JwtSecurity(claims = { @Claim(key = "email", value = "superuser1@mnemosyne-systems.ai"),
             @Claim(key = "sub", value = "superuser1") })
+    void superuserReferencesAreLimitedToOwnCompanies() {
+        ensureUser("support1", "support1@mnemosyne-systems.ai", User.TYPE_SUPPORT);
+        ensureUser("superuser1", "superuser1@mnemosyne-systems.ai", User.TYPE_SUPERUSER);
+        Long companyId = ensureCompany("Superuser Refs Co");
+        Long otherCompanyId = ensureCompany("Other Superuser Refs Co");
+        ensureCompanyUsers(companyId, "superuser1@mnemosyne-systems.ai");
+        Ticket ownTicket = ensureTicket(companyId);
+        Ticket otherTicket = ensureTicket(otherCompanyId);
+        Message otherMessage = ensureMessageWithBody(otherTicket, "See #[" + ownTicket.id + "]");
+        addTicketReference(otherMessage, ownTicket.id);
+
+        RestAssured.given().get("/api/superuser/tickets/" + otherTicket.id + "/references").then().statusCode(404);
+        RestAssured.given().get("/api/superuser/tickets/" + ownTicket.id + "/references").then().statusCode(200)
+                .body("referencedBy.ticketId", Matchers.not(Matchers.hasItem(otherTicket.id.intValue())));
+    }
+
+    @Transactional
+    void addTicketReference(Message message, Long targetId) {
+        ai.mnemosyne_systems.model.CrossReference ref = new ai.mnemosyne_systems.model.CrossReference();
+        ref.sourceMessage = Message.findById(message.id);
+        ref.sourceTicket = ref.sourceMessage.ticket;
+        ref.targetType = "ticket";
+        ref.targetId = targetId;
+        ref.createdAt = java.time.LocalDateTime.now();
+        ref.persist();
+    }
+
+    @Test
+    @TestSecurity(user = "superuser1", roles = "superuser")
+    @JwtSecurity(claims = { @Claim(key = "email", value = "superuser1@mnemosyne-systems.ai"),
+            @Claim(key = "sub", value = "superuser1") })
     void superuserReplyUsesLatestPendingMessageForTicketSlaColor() {
         ensureUser("support1", "support1@mnemosyne-systems.ai", User.TYPE_SUPPORT);
         ensureUser("tam1", "tam1@mnemosyne-systems.ai", User.TYPE_TAM);
