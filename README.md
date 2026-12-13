@@ -36,6 +36,7 @@ roles to navigate and get their work done quicker.
 
 - [Developer guide](https://github.com/mnemosyne-systems/billetsys/blob/main/doc/DEVELOPERS.md)
 - [Build and run guide](https://github.com/mnemosyne-systems/billetsys/blob/main/doc/BUILDING.md)
+- [Orangu assistance](doc/ORANGU.md)
 - [Frontend guide](https://github.com/mnemosyne-systems/billetsys/blob/main/src/frontend/README.md)
 - [Keycloak integration guide](https://github.com/mnemosyne-systems/billetsys/blob/main/contrib/keycloak/README.md)
 

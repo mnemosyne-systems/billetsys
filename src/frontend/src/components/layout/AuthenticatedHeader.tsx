@@ -6,6 +6,7 @@
  *   OF THE PROGRAM CONSTITUTES RECIPIENT'S ACCEPTANCE OF THIS AGREEMENT.
  */
 
+import OranguAssistant from "../common/OranguAssistant";
 import { TicketReferenceLookup } from "../tickets/OptionalTicketReferences";
 import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -513,6 +514,7 @@ export default function AuthenticatedHeader({
             >
               <BookOpenIcon className="w-5 h-5" />
             </Button>
+            <OranguAssistant />
             <button
               ref={darkModeToggleRef}
               type="button"
