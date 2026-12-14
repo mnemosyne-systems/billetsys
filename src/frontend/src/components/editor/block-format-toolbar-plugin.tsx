@@ -6,6 +6,7 @@
  *   OF THE PROGRAM CONSTITUTES RECIPIENT'S ACCEPTANCE OF THIS AGREEMENT.
  */
 
+import { useTranslation } from "react-i18next";
 import { $isListNode, ListNode } from "@lexical/list";
 import { $isHeadingNode } from "@lexical/rich-text";
 import { $findMatchingParent, $getNearestNodeOfType } from "@lexical/utils";
@@ -32,6 +33,7 @@ export function BlockFormatDropDown({
 }: {
   children: React.ReactNode;
 }) {
+  const { t } = useTranslation();
   const { activeEditor, blockType, setBlockType } = useToolbarContext();
 
   function $updateToolbar(selection: BaseSelection) {
@@ -84,7 +86,7 @@ export function BlockFormatDropDown({
       <DropdownMenuTrigger asChild>
         <Button variant="outline" className="gap-1 px-2" size="sm">
           {icon}
-          <span className="text-sm">{label}</span>
+          <span className="text-sm">{t(label)}</span>
           <ChevronDownIcon className="size-3" />
         </Button>
       </DropdownMenuTrigger>

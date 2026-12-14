@@ -6,6 +6,8 @@
  *   OF THE PROGRAM CONSTITUTES RECIPIENT'S ACCEPTANCE OF THIS AGREEMENT.
  */
 
+import { TranslatedText } from "../../i18n/TranslatedText";
+import { useTranslation } from "react-i18next";
 import type { ReactNode } from "react";
 import { formatPhone, profileInitial } from "../../utils/formatting";
 import { SmartLink } from "../../utils/routing";
@@ -47,6 +49,7 @@ export function UserLogoPreview({
   username,
   email,
 }: UserLogoPreviewProps) {
+  const { t } = useTranslation();
   const initial = profileInitial(fullName, username, email);
 
   return (
@@ -55,12 +58,12 @@ export function UserLogoPreview({
         <img
           className="aspect-square h-full w-full object-cover"
           src={logoBase64}
-          alt="Profile logo"
+          alt={t("Profile logo")}
         />
       ) : (
         <span
           className="text-xl font-medium text-muted-foreground"
-          aria-label="Profile initial"
+          aria-label={t("Profile initial")}
         >
           {initial}
         </span>
@@ -75,6 +78,7 @@ export function UserDetailCard({
   companyLabel = "Company",
   actions,
 }: UserDetailCardProps) {
+  const { t } = useTranslation();
   const hasCompany = user.companyName || companyHref;
 
   return (
@@ -82,37 +86,37 @@ export function UserDetailCard({
       <div className="grid gap-6 md:grid-cols-2">
         <Field>
           <FieldLabel className="text-[var(--color-header-bg)]">
-            Username
+            <TranslatedText text="Username" />{" "}
           </FieldLabel>
           <Input value={user.username || "—"} readOnly />
         </Field>
         <Field>
           <FieldLabel className="text-[var(--color-header-bg)]">
-            Full name
+            <TranslatedText text="Full name" />{" "}
           </FieldLabel>
           <Input value={user.fullName || "—"} readOnly />
         </Field>
         <Field>
           <FieldLabel className="text-[var(--color-header-bg)]">
-            Type
+            <TranslatedText text="Type" />{" "}
           </FieldLabel>
           <Input value={user.typeLabel || user.type || "User"} readOnly />
         </Field>
         <Field>
           <FieldLabel className="text-[var(--color-header-bg)]">
-            Email
+            <TranslatedText text="Email" />{" "}
           </FieldLabel>
           <Input value={user.email || "—"} readOnly />
         </Field>
         <Field>
           <FieldLabel className="text-[var(--color-header-bg)]">
-            Social
+            <TranslatedText text="Social" />{" "}
           </FieldLabel>
           <Input value={user.social || "—"} readOnly />
         </Field>
         <Field>
           <FieldLabel className="text-[var(--color-header-bg)]">
-            Phone
+            <TranslatedText text="Phone" />{" "}
           </FieldLabel>
           <Input
             value={formatPhone(user.phoneNumber, user.phoneExtension)}
@@ -121,13 +125,13 @@ export function UserDetailCard({
         </Field>
         <Field>
           <FieldLabel className="text-[var(--color-header-bg)]">
-            Country
+            <TranslatedText text="Country" />{" "}
           </FieldLabel>
           <Input value={user.countryName || "—"} readOnly />
         </Field>
         <Field>
           <FieldLabel className="text-[var(--color-header-bg)]">
-            Time zone
+            <TranslatedText text="Time zone" />{" "}
           </FieldLabel>
           <Input value={user.timezoneName || "—"} readOnly />
         </Field>
@@ -142,7 +146,7 @@ export function UserDetailCard({
                 className="flex h-10 items-center font-medium text-[var(--color-header-bg)] hover:underline hover:opacity-80"
                 href={companyHref}
               >
-                {user.companyName || "Open company"}
+                {user.companyName || t("Open company")}
               </SmartLink>
             ) : (
               <div className="flex h-10 items-center">
@@ -155,7 +159,7 @@ export function UserDetailCard({
 
           <div>
             <FieldLabel className="mb-2 block text-[var(--color-header-bg)]">
-              Logo
+              <TranslatedText text="Logo" />{" "}
             </FieldLabel>
             <UserLogoPreview
               logoBase64={user.logoBase64}

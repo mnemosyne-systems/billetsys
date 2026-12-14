@@ -6,6 +6,7 @@
  *   OF THE PROGRAM CONSTITUTES RECIPIENT'S ACCEPTANCE OF THIS AGREEMENT.
  */
 
+import { useTranslation } from "react-i18next";
 import {
   type Dispatch,
   type JSX,
@@ -74,6 +75,7 @@ function TextFormatFloatingToolbar({
   isUnderline: boolean;
   setIsLinkEditMode: Dispatch<boolean>;
 }): JSX.Element {
+  const { t } = useTranslation();
   const popupCharStylesEditorRef = useRef<HTMLDivElement | null>(null);
 
   const insertLink = useCallback(() => {
@@ -242,7 +244,7 @@ function TextFormatFloatingToolbar({
           >
             <ToggleGroupItem
               value="bold"
-              aria-label="Toggle bold"
+              aria-label={t("Toggle bold")}
               onClick={() => {
                 editor.dispatchCommand(FORMAT_TEXT_COMMAND, "bold");
               }}
@@ -252,7 +254,7 @@ function TextFormatFloatingToolbar({
             </ToggleGroupItem>
             <ToggleGroupItem
               value="italic"
-              aria-label="Toggle italic"
+              aria-label={t("Toggle italic")}
               onClick={() => {
                 editor.dispatchCommand(FORMAT_TEXT_COMMAND, "italic");
               }}
@@ -262,7 +264,7 @@ function TextFormatFloatingToolbar({
             </ToggleGroupItem>
             <ToggleGroupItem
               value="underline"
-              aria-label="Toggle underline"
+              aria-label={t("Toggle underline")}
               onClick={() => {
                 editor.dispatchCommand(FORMAT_TEXT_COMMAND, "underline");
               }}
@@ -272,7 +274,7 @@ function TextFormatFloatingToolbar({
             </ToggleGroupItem>
             <ToggleGroupItem
               value="strikethrough"
-              aria-label="Toggle strikethrough"
+              aria-label={t("Toggle strikethrough")}
               onClick={() => {
                 editor.dispatchCommand(FORMAT_TEXT_COMMAND, "strikethrough");
               }}
@@ -283,7 +285,7 @@ function TextFormatFloatingToolbar({
             <Separator orientation="vertical" />
             <ToggleGroupItem
               value="code"
-              aria-label="Toggle code"
+              aria-label={t("Toggle code")}
               onClick={formatCode}
               size="sm"
             >
@@ -291,7 +293,7 @@ function TextFormatFloatingToolbar({
             </ToggleGroupItem>
             <ToggleGroupItem
               value="link"
-              aria-label="Toggle link"
+              aria-label={t("Toggle link")}
               onClick={insertLink}
               size="sm"
             >
@@ -307,7 +309,7 @@ function TextFormatFloatingToolbar({
           >
             <ToggleGroupItem
               value="subscript"
-              aria-label="Toggle subscript"
+              aria-label={t("Toggle subscript")}
               onClick={() => {
                 editor.dispatchCommand(FORMAT_TEXT_COMMAND, "subscript");
               }}
@@ -317,7 +319,7 @@ function TextFormatFloatingToolbar({
             </ToggleGroupItem>
             <ToggleGroupItem
               value="superscript"
-              aria-label="Toggle superscript"
+              aria-label={t("Toggle superscript")}
               onClick={() => {
                 editor.dispatchCommand(FORMAT_TEXT_COMMAND, "superscript");
               }}

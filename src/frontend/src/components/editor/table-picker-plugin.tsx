@@ -47,6 +47,7 @@ export function DynamicTablePickerPlugin({
       ...colOptions.map(
         (columns) =>
           new ComponentPickerOption(`${rows}x${columns} Table`, {
+            localize: (t) => t("{{rows}}x{{columns}} Table", { rows, columns }),
             icon: <i className="icon table" />,
             keywords: ["table"],
             onSelect: (_, editor) =>

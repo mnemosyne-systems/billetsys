@@ -6,6 +6,8 @@
  *   OF THE PROGRAM CONSTITUTES RECIPIENT'S ACCEPTANCE OF THIS AGREEMENT.
  */
 
+import { useTranslation } from "react-i18next";
+import { TranslatedText } from "../i18n/TranslatedText";
 import DataState from "../components/common/DataState";
 import PaginationControls from "../components/common/PaginationControls";
 import SortDropdown from "../components/common/SortDropdown";
@@ -63,6 +65,7 @@ const SORT_CONFIGS = [
 export default function TicketWorkbenchPage({
   sessionState,
 }: SessionPageProps) {
+  const { t } = useTranslation();
   const ticketState = useJson<CollectionResponse<TicketWorkbenchListItem>>(
     "/api/ticket-workbench",
   );
@@ -92,19 +95,24 @@ export default function TicketWorkbenchPage({
   return (
     <section className="w-full mt-4">
       <PageHeader
-        title={tickets?.title || "Tickets"}
+        title={t(tickets?.title || "Tickets")}
         actions={
           <div className="flex flex-wrap gap-2">
             {tickets?.createPath ? (
               <Button asChild>
-                <SmartLink href={tickets.createPath}>Create</SmartLink>
+                <SmartLink href={tickets.createPath}>
+                  <TranslatedText text="Create" />
+                </SmartLink>
               </Button>
             ) : null}
           </div>
         }
       />
 
-      <DataState state={ticketState} emptyMessage="No tickets are available.">
+      <DataState
+        state={ticketState}
+        emptyMessage={t("No tickets are available.")}
+      >
         <div className="flex items-center justify-between mb-4">
           <SortDropdown
             options={SORT_OPTIONS}
@@ -127,18 +135,19 @@ export default function TicketWorkbenchPage({
                       variant="secondary"
                       className="font-normal whitespace-nowrap"
                     >
-                      {ticket.status || "No status"}
+                      {ticket.status || t("No status")}
                     </Badge>
                   </div>
                   <p className="text-sm font-medium mb-1">
-                    {ticket.companyName || "No company"}
+                    {ticket.companyName || t("No company")}
                   </p>
                   <p className="text-sm text-muted-foreground">
-                    {ticket.requesterName || "No requester"} •{" "}
-                    {ticket.categoryName || "No category"}
+                    {ticket.requesterName || t("No requester")} •{" "}
+                    {ticket.categoryName || t("No category")}
                   </p>
                   <p className="text-sm text-muted-foreground mt-1">
-                    Latest message: {ticket.lastMessageLabel || "-"}
+                    <TranslatedText text="Latest message:" />{" "}
+                    {ticket.lastMessageLabel || "-"}
                   </p>
                   {ticket.externalIssueLink && (
                     <p className="text-sm text-muted-foreground mt-1">
@@ -148,7 +157,7 @@ export default function TicketWorkbenchPage({
                         rel="noreferrer"
                         className="text-primary hover:underline hover:text-primary/80"
                       >
-                        External issue
+                        <TranslatedText text="External issue" />
                       </a>
                     </p>
                   )}
@@ -158,13 +167,13 @@ export default function TicketWorkbenchPage({
                     className="text-sm font-medium text-primary hover:underline hover:text-primary/80"
                     href={ticket.detailPath}
                   >
-                    Open
+                    <TranslatedText text="Open" />
                   </SmartLink>
                   <SmartLink
                     className="text-sm font-medium text-primary hover:underline hover:text-primary/80"
                     href={ticket.editPath}
                   >
-                    Edit
+                    <TranslatedText text="Edit" />
                   </SmartLink>
                 </div>
               </CardContent>

@@ -6,6 +6,7 @@
  *   OF THE PROGRAM CONSTITUTES RECIPIENT'S ACCEPTANCE OF THIS AGREEMENT.
  */
 
+import { TranslatedText } from "../../i18n/TranslatedText";
 import * as React from "react";
 import { format } from "date-fns";
 import { ChevronDownIcon } from "lucide-react";
@@ -26,7 +27,14 @@ export function DatePickerDemo() {
           data-empty={!date}
           className="w-[212px] justify-between text-left font-normal data-[empty=true]:text-muted-foreground"
         >
-          {date ? format(date, "PPP") : <span>Pick a date</span>}
+          {date ? (
+            format(date, "PPP")
+          ) : (
+            <span>
+              {" "}
+              <TranslatedText text="Pick a date" />{" "}
+            </span>
+          )}
           <ChevronDownIcon />
         </Button>
       </PopoverTrigger>

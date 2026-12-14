@@ -6,6 +6,7 @@
  *   OF THE PROGRAM CONSTITUTES RECIPIENT'S ACCEPTANCE OF THIS AGREEMENT.
  */
 
+import { useTranslation } from "react-i18next";
 import { $setBlocksType } from "@lexical/selection";
 import {
   $createParagraphNode,
@@ -20,6 +21,7 @@ import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 const BLOCK_FORMAT_VALUE = "paragraph";
 
 export function FormatParagraph() {
+  const { t } = useTranslation();
   const { activeEditor } = useToolbarContext();
 
   const formatParagraph = () => {
@@ -35,7 +37,7 @@ export function FormatParagraph() {
     <DropdownMenuItem onClick={formatParagraph}>
       <div className="flex items-center gap-1 font-normal">
         {blockTypeToBlockName[BLOCK_FORMAT_VALUE].icon}
-        {blockTypeToBlockName[BLOCK_FORMAT_VALUE].label}
+        {t(blockTypeToBlockName[BLOCK_FORMAT_VALUE].label)}
       </div>
     </DropdownMenuItem>
   );

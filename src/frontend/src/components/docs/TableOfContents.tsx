@@ -6,6 +6,7 @@
  *   OF THE PROGRAM CONSTITUTES RECIPIENT'S ACCEPTANCE OF THIS AGREEMENT.
  */
 
+import { TranslatedText } from "../../i18n/TranslatedText";
 import { useEffect, useState, useMemo } from "react";
 import { Menu } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -90,7 +91,10 @@ export default function TableOfContents({
     <div className={cn("text-sm", className)}>
       <div className="mb-6 flex items-center gap-2">
         <Menu className="h-4 w-4 text-muted-foreground" />
-        <span className="font-medium text-foreground">On this page</span>
+        <span className="font-medium text-foreground">
+          {" "}
+          <TranslatedText text="On this page" />{" "}
+        </span>
       </div>
       <ul className="flex flex-col gap-3">
         {toc.map((entry, index) => (

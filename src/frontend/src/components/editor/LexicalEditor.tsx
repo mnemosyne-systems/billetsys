@@ -6,6 +6,7 @@
  *   OF THE PROGRAM CONSTITUTES RECIPIENT'S ACCEPTANCE OF THIS AGREEMENT.
  */
 
+import { useTranslation } from "react-i18next";
 import { CodeHighlightNode, CodeNode } from "@lexical/code";
 import {
   ClearEditorExtension,
@@ -339,6 +340,7 @@ export default function LexicalEditor({
   excludeTicketId,
   "data-shortcut-index": dataShortcutIndex,
 }: LexicalEditorProps) {
+  const { t } = useTranslation();
   const [floatingAnchorElem, setFloatingAnchorElem] =
     useState<HTMLDivElement | null>(null);
   const [isLinkEditMode, setIsLinkEditMode] = useState<boolean>(false);
@@ -463,7 +465,7 @@ export default function LexicalEditor({
               <div className="">
                 <div className="" ref={onRef}>
                   <ContentEditable
-                    placeholder={placeholder}
+                    placeholder={t(placeholder)}
                     className="min-h-[250px] !pl-[52px] outline-none focus:ring-0 w-full"
                     placeholderClassName="!pl-[52px] text-muted-foreground opacity-50 leading-7"
                   />

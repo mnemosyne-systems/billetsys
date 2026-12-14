@@ -6,6 +6,7 @@
  *   OF THE PROGRAM CONSTITUTES RECIPIENT'S ACCEPTANCE OF THIS AGREEMENT.
  */
 
+import { useTranslation } from "react-i18next";
 import * as React from "react";
 
 import { type VariantProps, cva } from "class-variance-authority";
@@ -1263,6 +1264,7 @@ interface ColorPickerSwatchProps extends React.ComponentProps<"div"> {
 }
 
 function ColorPickerSwatch(props: ColorPickerSwatchProps) {
+  const { t } = useTranslation();
   const { asChild, className, ...swatchProps } = props;
   const context = useColorPickerContext("ColorPickerSwatch");
 
@@ -1291,8 +1293,8 @@ function ColorPickerSwatch(props: ColorPickerSwatchProps) {
   }, [color]);
 
   const ariaLabel = !color
-    ? "No color selected"
-    : `Current color: ${colorToString(color, format)}`;
+    ? t("No color selected")
+    : t("Current color: {{color}}", { color: colorToString(color, format) });
 
   const SwatchPrimitive = asChild ? SlotPrimitive.Root : "div";
 
@@ -1520,6 +1522,7 @@ interface FormatInputProps extends ColorPickerInputProps {
 }
 
 function HexInput(props: FormatInputProps) {
+  const { t } = useTranslation();
   const {
     color,
     onColorChange,
@@ -1556,7 +1559,7 @@ function HexInput(props: FormatInputProps) {
   if (withoutAlpha) {
     return (
       <InputGroupItem
-        aria-label="Hex color value"
+        aria-label={t("Hex color value")}
         position="isolated"
         {...inputProps}
         placeholder="#000000"
@@ -1574,7 +1577,7 @@ function HexInput(props: FormatInputProps) {
       className={cn("flex items-center", className)}
     >
       <InputGroupItem
-        aria-label="Hex color value"
+        aria-label={t("Hex color value")}
         position="first"
         {...inputProps}
         placeholder="#000000"
@@ -1584,7 +1587,7 @@ function HexInput(props: FormatInputProps) {
         disabled={context.disabled}
       />
       <InputGroupItem
-        aria-label="Alpha transparency percentage"
+        aria-label={t("Alpha transparency percentage")}
         position="last"
         {...inputProps}
         placeholder="100"
@@ -1602,6 +1605,7 @@ function HexInput(props: FormatInputProps) {
 }
 
 function RgbInput(props: FormatInputProps) {
+  const { t } = useTranslation();
   const {
     color,
     onColorChange,
@@ -1634,7 +1638,7 @@ function RgbInput(props: FormatInputProps) {
       className={cn("flex items-center", className)}
     >
       <InputGroupItem
-        aria-label="Red color component (0-255)"
+        aria-label={t("Red color component (0-255)")}
         position="first"
         {...inputProps}
         placeholder="0"
@@ -1648,7 +1652,7 @@ function RgbInput(props: FormatInputProps) {
         disabled={context.disabled}
       />
       <InputGroupItem
-        aria-label="Green color component (0-255)"
+        aria-label={t("Green color component (0-255)")}
         position="middle"
         {...inputProps}
         placeholder="0"
@@ -1662,7 +1666,7 @@ function RgbInput(props: FormatInputProps) {
         disabled={context.disabled}
       />
       <InputGroupItem
-        aria-label="Blue color component (0-255)"
+        aria-label={t("Blue color component (0-255)")}
         position={withoutAlpha ? "last" : "middle"}
         {...inputProps}
         placeholder="0"
@@ -1677,7 +1681,7 @@ function RgbInput(props: FormatInputProps) {
       />
       {!withoutAlpha && (
         <InputGroupItem
-          aria-label="Alpha transparency percentage"
+          aria-label={t("Alpha transparency percentage")}
           position="last"
           {...inputProps}
           placeholder="100"
@@ -1696,6 +1700,7 @@ function RgbInput(props: FormatInputProps) {
 }
 
 function HslInput(props: FormatInputProps) {
+  const { t } = useTranslation();
   const {
     color,
     onColorChange,
@@ -1737,7 +1742,7 @@ function HslInput(props: FormatInputProps) {
       className={cn("flex items-center", className)}
     >
       <InputGroupItem
-        aria-label="Hue degree (0-360)"
+        aria-label={t("Hue degree (0-360)")}
         position="first"
         {...inputProps}
         placeholder="0"
@@ -1751,7 +1756,7 @@ function HslInput(props: FormatInputProps) {
         disabled={context.disabled}
       />
       <InputGroupItem
-        aria-label="Saturation percentage (0-100)"
+        aria-label={t("Saturation percentage (0-100)")}
         position="middle"
         {...inputProps}
         placeholder="0"
@@ -1765,7 +1770,7 @@ function HslInput(props: FormatInputProps) {
         disabled={context.disabled}
       />
       <InputGroupItem
-        aria-label="Lightness percentage (0-100)"
+        aria-label={t("Lightness percentage (0-100)")}
         position={withoutAlpha ? "last" : "middle"}
         {...inputProps}
         placeholder="0"
@@ -1780,7 +1785,7 @@ function HslInput(props: FormatInputProps) {
       />
       {!withoutAlpha && (
         <InputGroupItem
-          aria-label="Alpha transparency percentage"
+          aria-label={t("Alpha transparency percentage")}
           position="last"
           {...inputProps}
           placeholder="100"
@@ -1803,6 +1808,7 @@ interface HsbInputProps extends Omit<FormatInputProps, "color"> {
 }
 
 function HsbInput(props: HsbInputProps) {
+  const { t } = useTranslation();
   const {
     hsv,
     onColorChange,
@@ -1844,7 +1850,7 @@ function HsbInput(props: HsbInputProps) {
       className={cn("flex items-center", className)}
     >
       <InputGroupItem
-        aria-label="Hue degree (0-360)"
+        aria-label={t("Hue degree (0-360)")}
         position="first"
         {...inputProps}
         placeholder="0"
@@ -1858,7 +1864,7 @@ function HsbInput(props: HsbInputProps) {
         disabled={context.disabled}
       />
       <InputGroupItem
-        aria-label="Saturation percentage (0-100)"
+        aria-label={t("Saturation percentage (0-100)")}
         position="middle"
         {...inputProps}
         placeholder="0"
@@ -1872,7 +1878,7 @@ function HsbInput(props: HsbInputProps) {
         disabled={context.disabled}
       />
       <InputGroupItem
-        aria-label="Brightness percentage (0-100)"
+        aria-label={t("Brightness percentage (0-100)")}
         position={withoutAlpha ? "last" : "middle"}
         {...inputProps}
         placeholder="0"
@@ -1887,7 +1893,7 @@ function HsbInput(props: HsbInputProps) {
       />
       {!withoutAlpha && (
         <InputGroupItem
-          aria-label="Alpha transparency percentage"
+          aria-label={t("Alpha transparency percentage")}
           position="last"
           {...inputProps}
           placeholder="100"

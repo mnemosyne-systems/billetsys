@@ -604,9 +604,14 @@ class SupportAccessTest extends AccessTestSupport {
         Ticket ticket = ensureUnassignedOpenTicket(companyId);
 
         String body = "Per recipient email format " + System.nanoTime();
-        RestAssured.given().redirects().follow(false).multiPart("body", body)
-                .post("/support/tickets/" + ticket.id + "/messages").then().statusCode(303);
+        setUserLanguage("user@mnemosyne-systems.ai", "de");
+        try {
+            RestAssured.given().redirects().follow(false).multiPart("body", body)
+                    .post("/support/tickets/" + ticket.id + "/messages").then().statusCode(303);
 
+        } finally {
+            setUserLanguage("user@mnemosyne-systems.ai", null);
+        }
         Mail htmlOnlyMail = latestMailTo("support1@mnemosyne-systems.ai");
         Assertions.assertNull(htmlOnlyMail.getText());
         Assertions.assertNotNull(htmlOnlyMail.getHtml());
@@ -618,6 +623,10 @@ class SupportAccessTest extends AccessTestSupport {
         Assertions.assertTrue(textOnlyMail.getText().contains(body));
 
         Mail multipartMail = latestMailTo("user@mnemosyne-systems.ai");
+        Assertions.assertTrue(multipartMail.getSubject().contains("Neue Nachricht"));
+        Assertions.assertTrue(multipartMail.getText().contains("Typ: Nachricht"));
+        Assertions.assertTrue(multipartMail.getHtml().contains("Typ:</strong> Nachricht"));
+        Assertions.assertTrue(textOnlyMail.getText().contains("Type: Message"));
         Assertions.assertNotNull(multipartMail.getText());
         Assertions.assertNotNull(multipartMail.getHtml());
         Assertions.assertTrue(multipartMail.getText().contains(body));

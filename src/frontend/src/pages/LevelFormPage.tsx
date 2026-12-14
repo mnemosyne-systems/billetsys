@@ -6,6 +6,8 @@
  *   OF THE PROGRAM CONSTITUTES RECIPIENT'S ACCEPTANCE OF THIS AGREEMENT.
  */
 
+import { useTranslation } from "react-i18next";
+import { TranslatedText } from "../i18n/TranslatedText";
 import type { FormEvent } from "react";
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
@@ -92,6 +94,7 @@ interface LevelFormPageProps extends SessionPageProps {
 }
 
 export default function LevelFormPage({ mode }: LevelFormPageProps) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
 
   const { id } = useParams();
@@ -177,10 +180,11 @@ export default function LevelFormPage({ mode }: LevelFormPageProps) {
     } catch (error: unknown) {
       setSaveState({
         saving: false,
-        error: error instanceof Error ? error.message : "Unable to save level.",
+        error:
+          error instanceof Error ? error.message : t("Unable to save level."),
       });
       toast.error(
-        error instanceof Error ? error.message : "Unable to save level.",
+        error instanceof Error ? error.message : t("Unable to save level."),
       );
       return;
     } finally {
@@ -196,16 +200,16 @@ export default function LevelFormPage({ mode }: LevelFormPageProps) {
     try {
       setSaveState({ saving: true, error: "" });
       const response = await postForm(`${PATHS.levels}/${id}/delete`, []);
-      toast.success("Level deleted.");
+      toast.success(t("Level deleted."));
       navigate(await resolvePostRedirectPath(response, PATHS.levels));
     } catch (error: unknown) {
       setSaveState({
         saving: false,
         error:
-          error instanceof Error ? error.message : "Unable to delete level.",
+          error instanceof Error ? error.message : t("Unable to delete level."),
       });
       toast.error(
-        error instanceof Error ? error.message : "Unable to delete level.",
+        error instanceof Error ? error.message : t("Unable to delete level."),
       );
       return;
     } finally {
@@ -216,18 +220,18 @@ export default function LevelFormPage({ mode }: LevelFormPageProps) {
 
   return (
     <section className="w-full mt-4">
-      <DataState state={levelState} emptyMessage="Level not found.">
+      <DataState state={levelState} emptyMessage={t("Level not found.")}>
         {formState && level && (
           <>
             <PageHeader
-              title={isEdit && level ? level.name || "Edit" : "New level"}
+              title={isEdit && level ? level.name || t("Edit") : t("New level")}
             />
             <div className="space-y-4">
               <form onSubmit={submit}>
                 <div className="grid gap-6 md:grid-cols-2">
                   <Field>
                     <FieldLabel className="text-[var(--color-header-bg)]">
-                      Name
+                      <TranslatedText text="Name" />
                     </FieldLabel>
                     <Input
                       value={formState.name}
@@ -240,7 +244,7 @@ export default function LevelFormPage({ mode }: LevelFormPageProps) {
                   </Field>
                   <Field>
                     <FieldLabel className="text-[var(--color-header-bg)]">
-                      Level
+                      <TranslatedText text="Level" />
                     </FieldLabel>
                     <Input
                       type="number"
@@ -255,14 +259,14 @@ export default function LevelFormPage({ mode }: LevelFormPageProps) {
                   </Field>
                   <Field>
                     <FieldLabel className="text-[var(--color-header-bg)]">
-                      Color
+                      <TranslatedText text="Color" />
                     </FieldLabel>
                     <Select
                       value={formState.color || undefined}
                       onValueChange={(value) => updateFormState("color", value)}
                     >
                       <SelectTrigger className="w-full" data-shortcut-index="3">
-                        <SelectValue placeholder="Select color" />
+                        <SelectValue placeholder={t("Select color")} />
                       </SelectTrigger>
                       <SelectContent>
                         {(level.colorOptions || []).map(
@@ -280,7 +284,7 @@ export default function LevelFormPage({ mode }: LevelFormPageProps) {
                   </Field>
                   <Field>
                     <FieldLabel className="text-[var(--color-header-bg)]">
-                      Country
+                      <TranslatedText text="Country" />
                     </FieldLabel>
                     <CountryDropdown
                       defaultValue={
@@ -319,7 +323,7 @@ export default function LevelFormPage({ mode }: LevelFormPageProps) {
                   </Field>
                   <Field>
                     <FieldLabel className="text-[var(--color-header-bg)]">
-                      From day
+                      <TranslatedText text="From day" />
                     </FieldLabel>
                     <Select
                       value={formState.fromDay || undefined}
@@ -328,7 +332,7 @@ export default function LevelFormPage({ mode }: LevelFormPageProps) {
                       }
                     >
                       <SelectTrigger className="w-full" data-shortcut-index="5">
-                        <SelectValue placeholder="Select day" />
+                        <SelectValue placeholder={t("Select day")} />
                       </SelectTrigger>
                       <SelectContent>
                         {(level.dayOptions || []).map((option: LevelOption) => (
@@ -336,7 +340,7 @@ export default function LevelFormPage({ mode }: LevelFormPageProps) {
                             key={option.value}
                             value={String(option.value)}
                           >
-                            {option.label}
+                            {t(option.label || "")}
                           </SelectItem>
                         ))}
                       </SelectContent>
@@ -344,14 +348,14 @@ export default function LevelFormPage({ mode }: LevelFormPageProps) {
                   </Field>
                   <Field>
                     <FieldLabel className="text-[var(--color-header-bg)]">
-                      To day
+                      <TranslatedText text="To day" />
                     </FieldLabel>
                     <Select
                       value={formState.toDay || undefined}
                       onValueChange={(value) => updateFormState("toDay", value)}
                     >
                       <SelectTrigger className="w-full" data-shortcut-index="6">
-                        <SelectValue placeholder="Select day" />
+                        <SelectValue placeholder={t("Select day")} />
                       </SelectTrigger>
                       <SelectContent>
                         {(level.dayOptions || []).map((option: LevelOption) => (
@@ -359,7 +363,7 @@ export default function LevelFormPage({ mode }: LevelFormPageProps) {
                             key={option.value}
                             value={String(option.value)}
                           >
-                            {option.label}
+                            {t(option.label || "")}
                           </SelectItem>
                         ))}
                       </SelectContent>
@@ -367,7 +371,7 @@ export default function LevelFormPage({ mode }: LevelFormPageProps) {
                   </Field>
                   <Field>
                     <FieldLabel className="text-[var(--color-header-bg)]">
-                      Time zone
+                      <TranslatedText text="Time zone" />
                     </FieldLabel>
                     <Select
                       value={formState.timezoneId || undefined}
@@ -376,7 +380,7 @@ export default function LevelFormPage({ mode }: LevelFormPageProps) {
                       }
                     >
                       <SelectTrigger className="w-full">
-                        <SelectValue placeholder="Select a time zone" />
+                        <SelectValue placeholder={t("Select a time zone")} />
                       </SelectTrigger>
                       <SelectContent>
                         {availableTimezones.map((timezone: TimezoneOption) => (
@@ -393,7 +397,7 @@ export default function LevelFormPage({ mode }: LevelFormPageProps) {
                   <div className="hidden md:block" aria-hidden="true" />
                   <Field>
                     <FieldLabel className="text-[var(--color-header-bg)]">
-                      From time
+                      <TranslatedText text="From time" />
                     </FieldLabel>
                     <Select
                       value={formState.fromTime || undefined}
@@ -402,7 +406,7 @@ export default function LevelFormPage({ mode }: LevelFormPageProps) {
                       }
                     >
                       <SelectTrigger className="w-full">
-                        <SelectValue placeholder="Select time" />
+                        <SelectValue placeholder={t("Select time")} />
                       </SelectTrigger>
                       <SelectContent>
                         {(level.hourOptions || []).map(
@@ -411,7 +415,7 @@ export default function LevelFormPage({ mode }: LevelFormPageProps) {
                               key={option.value}
                               value={String(option.value)}
                             >
-                              {option.label}
+                              {t(option.label || "")}
                             </SelectItem>
                           ),
                         )}
@@ -420,7 +424,7 @@ export default function LevelFormPage({ mode }: LevelFormPageProps) {
                   </Field>
                   <Field>
                     <FieldLabel className="text-[var(--color-header-bg)]">
-                      To time
+                      <TranslatedText text="To time" />
                     </FieldLabel>
                     <Select
                       value={formState.toTime || undefined}
@@ -429,7 +433,7 @@ export default function LevelFormPage({ mode }: LevelFormPageProps) {
                       }
                     >
                       <SelectTrigger className="w-full">
-                        <SelectValue placeholder="Select time" />
+                        <SelectValue placeholder={t("Select time")} />
                       </SelectTrigger>
                       <SelectContent>
                         {(level.hourOptions || []).map(
@@ -438,7 +442,7 @@ export default function LevelFormPage({ mode }: LevelFormPageProps) {
                               key={option.value}
                               value={String(option.value)}
                             >
-                              {option.label}
+                              {t(option.label || "")}
                             </SelectItem>
                           ),
                         )}
@@ -447,7 +451,7 @@ export default function LevelFormPage({ mode }: LevelFormPageProps) {
                   </Field>
                   <Field className="md:col-span-2">
                     <FieldLabel className="text-[var(--color-header-bg)]">
-                      Description
+                      <TranslatedText text="Description" />
                     </FieldLabel>
                     <LexicalEditor
                       value={formState.description}
@@ -476,24 +480,27 @@ export default function LevelFormPage({ mode }: LevelFormPageProps) {
                             variant="destructive"
                             disabled={saveState.saving}
                           >
-                            Delete
+                            <TranslatedText text="Delete" />
                           </Button>
                         </AlertDialogTrigger>
                         <AlertDialogContent>
                           <AlertDialogHeader>
-                            <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                            <AlertDialogTitle>
+                              <TranslatedText text="Are you sure?" />
+                            </AlertDialogTitle>
                             <AlertDialogDescription>
-                              This action cannot be undone. This will
-                              permanently delete this level.
+                              <TranslatedText text="This action cannot be undone. This will permanently delete this level." />{" "}
                             </AlertDialogDescription>
                           </AlertDialogHeader>
                           <AlertDialogFooter>
-                            <AlertDialogCancel>Cancel</AlertDialogCancel>
+                            <AlertDialogCancel>
+                              <TranslatedText text="Cancel" />
+                            </AlertDialogCancel>
                             <AlertDialogAction
                               onClick={deleteLevel}
                               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
                             >
-                              Delete
+                              <TranslatedText text="Delete" />
                             </AlertDialogAction>
                           </AlertDialogFooter>
                         </AlertDialogContent>
@@ -502,10 +509,10 @@ export default function LevelFormPage({ mode }: LevelFormPageProps) {
                   </div>
                   <Button type="submit" disabled={saveState.saving}>
                     {saveState.saving
-                      ? "Saving..."
+                      ? t("Saving...")
                       : isEdit
-                        ? "Save"
-                        : "Create"}
+                        ? t("Save")
+                        : t("Create")}
                   </Button>
                 </div>
               </form>

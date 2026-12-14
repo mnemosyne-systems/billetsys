@@ -6,6 +6,8 @@
  *   OF THE PROGRAM CONSTITUTES RECIPIENT'S ACCEPTANCE OF THIS AGREEMENT.
  */
 
+import { useTranslation } from "react-i18next";
+import { TranslatedText } from "../i18n/TranslatedText";
 import { Navigate } from "react-router-dom";
 import useJson from "../hooks/useJson";
 import { SmartLink, normalizeClientPath } from "../utils/routing";
@@ -37,6 +39,7 @@ import {
 } from "lucide-react";
 
 export default function HomePage({ sessionState }: SessionPageProps) {
+  const { t } = useTranslation();
   const session = sessionState.data;
   const homePath = normalizeClientPath(session?.homePath) || "/";
   const isAdminDashboard = session?.authenticated && homePath === "/";
@@ -81,7 +84,9 @@ export default function HomePage({ sessionState }: SessionPageProps) {
       <Card className="w-full mt-4">
         <CardContent className="p-6 flex items-center gap-2 text-muted-foreground">
           <Spinner />
-          <span className="text-sm font-medium">Loading session...</span>
+          <span className="text-sm font-medium">
+            <TranslatedText text="Loading session..." />
+          </span>
         </CardContent>
       </Card>
     );
@@ -178,7 +183,7 @@ export default function HomePage({ sessionState }: SessionPageProps) {
 
   return (
     <div className="w-full mt-2 pb-12">
-      <PageHeader title="Administration" />
+      <PageHeader title={t("Administration")} />
 
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 px-2">
         {adminLinks.map((link) => (
@@ -191,7 +196,7 @@ export default function HomePage({ sessionState }: SessionPageProps) {
               <div className="flex items-center gap-3">
                 {getIconForLabel(link.label)}
                 <h3 className="min-w-0 flex-1 text-[15px] font-medium tracking-tight text-foreground/90 transition-colors group-hover:text-foreground">
-                  {link.label}
+                  {t(link.label)}
                 </h3>
               </div>
 
@@ -208,7 +213,7 @@ export default function HomePage({ sessionState }: SessionPageProps) {
       <div className="mt-8 space-y-4 px-2">
         <div className="space-y-1">
           <h2 className="text-lg font-semibold tracking-tight text-foreground">
-            Import
+            <TranslatedText text="Import" />
           </h2>
         </div>
 
@@ -223,12 +228,12 @@ export default function HomePage({ sessionState }: SessionPageProps) {
                   <FileUp className="h-5 w-5" />
                 </span>
                 <h3 className="min-w-0 flex-1 text-[15px] font-medium tracking-tight text-foreground/90 transition-colors group-hover:text-foreground">
-                  Import
+                  <TranslatedText text="Import" />
                 </h3>
               </div>
 
               <p className="line-clamp-2 text-sm leading-6 text-muted-foreground">
-                CSV or Bugzilla
+                <TranslatedText text="CSV or Bugzilla" />
               </p>
             </div>
           </SmartLink>

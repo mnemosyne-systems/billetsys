@@ -6,6 +6,8 @@
  *   OF THE PROGRAM CONSTITUTES RECIPIENT'S ACCEPTANCE OF THIS AGREEMENT.
  */
 
+import { useTranslation } from "react-i18next";
+import { TranslatedText } from "../i18n/TranslatedText";
 import type { FormEvent } from "react";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
@@ -53,6 +55,7 @@ interface CategoryFormPageProps extends SessionPageProps {
 }
 
 export default function CategoryFormPage({ mode }: CategoryFormPageProps) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
 
   const { id } = useParams();
@@ -124,10 +127,12 @@ export default function CategoryFormPage({ mode }: CategoryFormPageProps) {
       setSaveState({
         saving: false,
         error:
-          error instanceof Error ? error.message : "Unable to save category.",
+          error instanceof Error
+            ? error.message
+            : t("Unable to save category."),
       });
       toast.error(
-        error instanceof Error ? error.message : "Unable to save category.",
+        error instanceof Error ? error.message : t("Unable to save category."),
       );
       return;
     } finally {
@@ -143,16 +148,20 @@ export default function CategoryFormPage({ mode }: CategoryFormPageProps) {
     try {
       setSaveState({ saving: true, error: "" });
       const response = await postForm(`/categories/${id}/delete`, []);
-      toast.success("Category deleted.");
+      toast.success(t("Category deleted."));
       navigate(await resolvePostRedirectPath(response, "/categories"));
     } catch (error: unknown) {
       setSaveState({
         saving: false,
         error:
-          error instanceof Error ? error.message : "Unable to delete category.",
+          error instanceof Error
+            ? error.message
+            : t("Unable to delete category."),
       });
       toast.error(
-        error instanceof Error ? error.message : "Unable to delete category.",
+        error instanceof Error
+          ? error.message
+          : t("Unable to delete category."),
       );
       return;
     } finally {
@@ -163,19 +172,26 @@ export default function CategoryFormPage({ mode }: CategoryFormPageProps) {
 
   return (
     <section className="w-full mt-4">
-      <DataState state={categoryState} emptyMessage="Category unavailable.">
+      <DataState
+        state={categoryState}
+        emptyMessage={t("Category unavailable.")}
+      >
         {formState && (
           <>
             <PageHeader
               title={
-                isEdit && category ? category.name || "Edit" : "New category"
+                isEdit && category
+                  ? category.name || t("Edit")
+                  : t("New category")
               }
             />
             <div className="space-y-4">
               <form onSubmit={submit}>
                 <div className="grid gap-6 md:grid-cols-2">
                   <Field>
-                    <FieldLabel>Name</FieldLabel>
+                    <FieldLabel>
+                      <TranslatedText text="Name" />
+                    </FieldLabel>
                     <Input
                       value={formState.name}
                       onChange={(event) =>
@@ -186,7 +202,9 @@ export default function CategoryFormPage({ mode }: CategoryFormPageProps) {
                     />
                   </Field>
                   <Field>
-                    <FieldLabel>Default</FieldLabel>
+                    <FieldLabel>
+                      <TranslatedText text="Default" />
+                    </FieldLabel>
                     <Select
                       value={String(formState.isDefault)}
                       onValueChange={(value) =>
@@ -194,16 +212,22 @@ export default function CategoryFormPage({ mode }: CategoryFormPageProps) {
                       }
                     >
                       <SelectTrigger className="w-full" data-shortcut-index="2">
-                        <SelectValue placeholder="Select option" />
+                        <SelectValue placeholder={t("Select option")} />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="false">No</SelectItem>
-                        <SelectItem value="true">Yes</SelectItem>
+                        <SelectItem value="false">
+                          <TranslatedText text="No" />
+                        </SelectItem>
+                        <SelectItem value="true">
+                          <TranslatedText text="Yes" />
+                        </SelectItem>
                       </SelectContent>
                     </Select>
                   </Field>
                   <Field className="md:col-span-2">
-                    <FieldLabel>Description</FieldLabel>
+                    <FieldLabel>
+                      <TranslatedText text="Description" />
+                    </FieldLabel>
                     <LexicalEditor
                       value={formState.description}
                       onChange={(value) =>
@@ -231,24 +255,27 @@ export default function CategoryFormPage({ mode }: CategoryFormPageProps) {
                             variant="destructive"
                             disabled={saveState.saving}
                           >
-                            Delete
+                            <TranslatedText text="Delete" />
                           </Button>
                         </AlertDialogTrigger>
                         <AlertDialogContent>
                           <AlertDialogHeader>
-                            <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                            <AlertDialogTitle>
+                              <TranslatedText text="Are you sure?" />
+                            </AlertDialogTitle>
                             <AlertDialogDescription>
-                              This action cannot be undone. This will
-                              permanently delete this category.
+                              <TranslatedText text="This action cannot be undone. This will permanently delete this category." />{" "}
                             </AlertDialogDescription>
                           </AlertDialogHeader>
                           <AlertDialogFooter>
-                            <AlertDialogCancel>Cancel</AlertDialogCancel>
+                            <AlertDialogCancel>
+                              <TranslatedText text="Cancel" />
+                            </AlertDialogCancel>
                             <AlertDialogAction
                               onClick={deleteCategory}
                               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
                             >
-                              Delete
+                              <TranslatedText text="Delete" />
                             </AlertDialogAction>
                           </AlertDialogFooter>
                         </AlertDialogContent>
@@ -257,10 +284,10 @@ export default function CategoryFormPage({ mode }: CategoryFormPageProps) {
                   </div>
                   <Button type="submit" disabled={saveState.saving}>
                     {saveState.saving
-                      ? "Saving..."
+                      ? t("Saving...")
                       : isEdit
-                        ? "Save"
-                        : "Create"}
+                        ? t("Save")
+                        : t("Create")}
                   </Button>
                 </div>
               </form>

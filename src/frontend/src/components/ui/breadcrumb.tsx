@@ -6,6 +6,8 @@
  *   OF THE PROGRAM CONSTITUTES RECIPIENT'S ACCEPTANCE OF THIS AGREEMENT.
  */
 
+import { TranslatedText } from "../../i18n/TranslatedText";
+import { useTranslation } from "react-i18next";
 import * as React from "react";
 import { Slot } from "radix-ui";
 
@@ -13,9 +15,10 @@ import { cn } from "@/lib/utils";
 import { ChevronRightIcon, MoreHorizontalIcon } from "lucide-react";
 
 function Breadcrumb({ className, ...props }: React.ComponentProps<"nav">) {
+  const { t } = useTranslation();
   return (
     <nav
-      aria-label="breadcrumb"
+      aria-label={t("breadcrumb")}
       data-slot="breadcrumb"
       className={cn(className)}
       {...props}
@@ -113,7 +116,10 @@ function BreadcrumbEllipsis({
       {...props}
     >
       <MoreHorizontalIcon className="text-[var(--color-header-bg)]" />
-      <span className="sr-only">More</span>
+      <span className="sr-only">
+        {" "}
+        <TranslatedText text="More" />{" "}
+      </span>
     </span>
   );
 }

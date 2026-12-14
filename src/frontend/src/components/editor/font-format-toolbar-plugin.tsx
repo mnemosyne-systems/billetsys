@@ -6,6 +6,7 @@
  *   OF THE PROGRAM CONSTITUTES RECIPIENT'S ACCEPTANCE OF THIS AGREEMENT.
  */
 
+import { useTranslation } from "react-i18next";
 import { useCallback, useState } from "react";
 
 import { $isTableSelection } from "@lexical/table";
@@ -35,6 +36,7 @@ const FORMATS = [
 ] as const;
 
 export function FontFormatToolbarPlugin() {
+  const { t } = useTranslation();
   const { activeEditor } = useToolbarContext();
   const [activeFormats, setActiveFormats] = useState<string[]>([]);
 
@@ -73,7 +75,7 @@ export function FontFormatToolbarPlugin() {
         <ToggleGroupItem
           key={format}
           value={format}
-          aria-label={label}
+          aria-label={t(label)}
           onClick={() => {
             activeEditor.dispatchCommand(
               FORMAT_TEXT_COMMAND,

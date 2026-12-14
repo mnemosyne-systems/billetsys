@@ -6,6 +6,8 @@
  *   OF THE PROGRAM CONSTITUTES RECIPIENT'S ACCEPTANCE OF THIS AGREEMENT.
  */
 
+import { TranslatedText } from "../../i18n/TranslatedText";
+import { useTranslation } from "react-i18next";
 import { type JSX, useEffect, useRef, useState } from "react";
 
 import {
@@ -60,6 +62,7 @@ export function InsertImageUriDialogBody({
 }: {
   onClick: (payload: InsertImagePayload) => void;
 }) {
+  const { t } = useTranslation();
   const [src, setSrc] = useState("");
   const [altText, setAltText] = useState("");
 
@@ -68,20 +71,26 @@ export function InsertImageUriDialogBody({
   return (
     <FieldGroup>
       <Field>
-        <FieldLabel htmlFor="image-url">Image URL</FieldLabel>
+        <FieldLabel htmlFor="image-url">
+          {" "}
+          <TranslatedText text="Image URL" />{" "}
+        </FieldLabel>
         <Input
           id="image-url"
-          placeholder="i.e. https://source.unsplash.com/random"
+          placeholder={t("i.e. https://source.unsplash.com/random")}
           onChange={(e) => setSrc(e.target.value)}
           value={src}
           data-test-id="image-modal-url-input"
         />
       </Field>
       <Field>
-        <FieldLabel htmlFor="alt-text">Alt Text</FieldLabel>
+        <FieldLabel htmlFor="alt-text">
+          {" "}
+          <TranslatedText text="Alt Text" />{" "}
+        </FieldLabel>
         <Input
           id="alt-text"
-          placeholder="Random unsplash image"
+          placeholder={t("Random unsplash image")}
           onChange={(e) => setAltText(e.target.value)}
           value={altText}
           data-test-id="image-modal-alt-text-input"
@@ -94,7 +103,7 @@ export function InsertImageUriDialogBody({
           onClick={() => onClick({ altText, src })}
           data-test-id="image-modal-confirm-btn"
         >
-          Confirm
+          <TranslatedText text="Confirm" />{" "}
         </Button>
       </DialogFooter>
     </FieldGroup>
@@ -106,6 +115,7 @@ export function InsertImageUploadedDialogBody({
 }: {
   onClick: (payload: InsertImagePayload) => void;
 }) {
+  const { t } = useTranslation();
   const [src, setSrc] = useState("");
   const [altText, setAltText] = useState("");
 
@@ -127,7 +137,10 @@ export function InsertImageUploadedDialogBody({
   return (
     <FieldGroup>
       <Field>
-        <FieldLabel htmlFor="image-upload">Image Upload</FieldLabel>
+        <FieldLabel htmlFor="image-upload">
+          {" "}
+          <TranslatedText text="Image Upload" />{" "}
+        </FieldLabel>
         <Input
           id="image-upload"
           type="file"
@@ -137,10 +150,13 @@ export function InsertImageUploadedDialogBody({
         />
       </Field>
       <Field>
-        <FieldLabel htmlFor="alt-text">Alt Text</FieldLabel>
+        <FieldLabel htmlFor="alt-text">
+          {" "}
+          <TranslatedText text="Alt Text" />{" "}
+        </FieldLabel>
         <Input
           id="alt-text"
-          placeholder="Descriptive alternative text"
+          placeholder={t("Descriptive alternative text")}
           onChange={(e) => setAltText(e.target.value)}
           value={altText}
           data-test-id="image-modal-alt-text-input"
@@ -153,7 +169,7 @@ export function InsertImageUploadedDialogBody({
           onClick={() => onClick({ altText, src })}
           data-test-id="image-modal-file-upload-btn"
         >
-          Confirm
+          <TranslatedText text="Confirm" />{" "}
         </Button>
       </DialogFooter>
     </FieldGroup>
@@ -189,8 +205,14 @@ export function InsertImageDialog({
   return (
     <Tabs defaultValue="url">
       <TabsList className="w-full">
-        <TabsTrigger value="url">URL</TabsTrigger>
-        <TabsTrigger value="file">File</TabsTrigger>
+        <TabsTrigger value="url">
+          {" "}
+          <TranslatedText text="URL" />{" "}
+        </TabsTrigger>
+        <TabsTrigger value="file">
+          {" "}
+          <TranslatedText text="File" />{" "}
+        </TabsTrigger>
       </TabsList>
       <TabsContent value="url">
         <InsertImageUriDialogBody onClick={onClick} />

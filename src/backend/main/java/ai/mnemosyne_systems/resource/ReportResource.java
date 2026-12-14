@@ -87,7 +87,8 @@ public class ReportResource {
         String companyName = selectedCompany == null ? "All" : selectedCompany.name;
         Map<String, String> chartImages = buildChartImages(statusChart, categoryChart, companyChart, timeChart,
                 responseTimeChart, resolutionTimeChart, pickupTimeChart, histogramChart);
-        byte[] pdf = pdfService.generateReportPdf(data, companyName, safePeriod, selectedCompany == null, chartImages);
+        byte[] pdf = pdfService.generateReportPdf(data, selectedCompany == null ? null : companyName, safePeriod,
+                selectedCompany == null, chartImages, currentUser.get());
         String filename = "report-" + companyName.toLowerCase().replace(" ", "-") + ".pdf";
         return Response.ok(pdf).header("Content-Disposition", "attachment; filename=\"" + filename + "\"").build();
     }
@@ -118,7 +119,8 @@ public class ReportResource {
         String companyName = selectedCompany != null ? selectedCompany.name : "All";
         Map<String, String> chartImages = buildChartImages(statusChart, categoryChart, null, timeChart,
                 responseTimeChart, resolutionTimeChart, pickupTimeChart, histogramChart);
-        byte[] pdf = pdfService.generateReportPdf(data, companyName, safePeriod, false, chartImages);
+        byte[] pdf = pdfService.generateReportPdf(data, selectedCompany == null ? null : companyName, safePeriod, false,
+                chartImages, user);
         String filename = "report-" + companyName.toLowerCase().replace(" ", "-") + ".pdf";
         return Response.ok(pdf).header("Content-Disposition", "attachment; filename=\"" + filename + "\"").build();
     }
@@ -146,7 +148,8 @@ public class ReportResource {
         String companyName = selectedCompany != null ? selectedCompany.name : "All";
         Map<String, String> chartImages = buildChartImages(statusChart, categoryChart, null, timeChart,
                 responseTimeChart, resolutionTimeChart, pickupTimeChart, histogramChart);
-        byte[] pdf = pdfService.generateReportPdf(data, companyName, safePeriod, false, chartImages);
+        byte[] pdf = pdfService.generateReportPdf(data, selectedCompany == null ? null : companyName, safePeriod, false,
+                chartImages, user);
         String filename = "report-" + companyName.toLowerCase().replace(" ", "-") + ".pdf";
         return Response.ok(pdf).header("Content-Disposition", "attachment; filename=\"" + filename + "\"").build();
     }

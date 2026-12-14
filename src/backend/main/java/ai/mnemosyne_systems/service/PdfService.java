@@ -10,6 +10,9 @@ package ai.mnemosyne_systems.service;
 
 import ai.mnemosyne_systems.model.*;
 import ai.mnemosyne_systems.util.TicketStatusSupport;
+import io.quarkus.runtime.annotations.RegisterResourceBundle;
+import java.util.Locale;
+import java.util.ResourceBundle;
 import org.openpdf.text.*;
 import org.openpdf.text.Font;
 import org.openpdf.text.Image;
@@ -33,6 +36,7 @@ import java.util.List;
 import java.util.Map;
 
 @ApplicationScoped
+@RegisterResourceBundle(bundleName = "pdf.Labels")
 public class PdfService {
 
     @jakarta.inject.Inject
@@ -41,13 +45,13 @@ public class PdfService {
     private final Color red = new Color(176, 0, 32);
     private final Color lightRedFontColor = new Color(178, 15, 30);
     private final Color lightRed = new Color(244, 235, 236);
-    private final DateTimeFormatter formatter = DateTimeFormatter.ofPattern("MMMM dd yyyy, h.mma");
 
     public byte[] generateTicketPdf(Ticket ticket, List<Message> messages) {
         return generateTicketPdf(ticket, messages, "desc", null);
     }
 
     public byte[] generateTicketPdf(Ticket ticket, List<Message> messages, String messageSortDirection, User viewer) {
+        ResourceBundle labels = labels(viewer);
         try (ByteArrayOutputStream outputStream = new ByteArrayOutputStream()) {
             Document document = new Document();
             PdfWriter writer = PdfWriter.getInstance(document, outputStream);
@@ -67,7 +71,7 @@ public class PdfService {
             document.add(Chunk.NEWLINE);
 
             // Pdf title
-            Chunk titleChunk = new Chunk("Ticket: " + ticket.name, titleFont);
+            Chunk titleChunk = new Chunk(labels.getString("Ticket") + ": " + ticket.name, titleFont);
             titleChunk.setBackground(Color.RED, 5f, 5f, 5f, 5f);
             Paragraph title = new Paragraph(titleChunk);
             title.setAlignment(Paragraph.ALIGN_CENTER);
@@ -76,27 +80,27 @@ public class PdfService {
 
             // Reason for SLA
             Message lastMessage = getLastMessage(messages);
-            String lastMessageText = buildLastMessageText(ticket, lastMessage);
+            String lastMessageText = buildLastMessageText(ticket, lastMessage, labels);
             Paragraph lastMessageSubTitle = new Paragraph(lastMessageText);
             lastMessageSubTitle.setAlignment(Paragraph.ALIGN_LEFT);
             document.add(lastMessageSubTitle);
             document.add(Chunk.NEWLINE);
 
             // Ticket details
-            PdfPTable ticketTable = getPdfPTable(ticket, viewer);
+            PdfPTable ticketTable = getPdfPTable(ticket, viewer, labels);
             document.add(ticketTable);
             document.add(Chunk.NEWLINE);
             // Related tickets
             List<Ticket> relatedTickets = getRelatedTickets(ticket);
             if (!relatedTickets.isEmpty()) {
-                Paragraph relatedSubTitle = new Paragraph("Related:", normalFont);
+                Paragraph relatedSubTitle = new Paragraph(labels.getString("Related") + ":", normalFont);
                 relatedSubTitle.setAlignment(Paragraph.ALIGN_LEFT);
                 relatedSubTitle.setSpacingAfter(20);
                 document.add(relatedSubTitle);
                 PdfPTable relatedTable = new PdfPTable(2);
                 relatedTable.setWidthPercentage(100);
-                relatedTable.addCell(createCell("Ticket", red, Color.WHITE));
-                relatedTable.addCell(createCell("Title", red, Color.WHITE));
+                relatedTable.addCell(createCell(labels.getString("Ticket"), red, Color.WHITE));
+                relatedTable.addCell(createCell(labels.getString("Title"), red, Color.WHITE));
                 for (Ticket related : relatedTickets) {
                     relatedTable.addCell(new Phrase("#" + related.name, normalFont));
                     relatedTable.addCell(new Phrase(related.displayTitle(), normalFont));
@@ -107,13 +111,13 @@ public class PdfService {
             // Related articles
             List<Article> relatedArticles = getRelatedArticles(ticket);
             if (!relatedArticles.isEmpty()) {
-                Paragraph articlesSubTitle = new Paragraph("Articles:", normalFont);
+                Paragraph articlesSubTitle = new Paragraph(labels.getString("Articles") + ":", normalFont);
                 articlesSubTitle.setAlignment(Paragraph.ALIGN_LEFT);
                 articlesSubTitle.setSpacingAfter(20);
                 document.add(articlesSubTitle);
                 PdfPTable articlesTable = new PdfPTable(1);
                 articlesTable.setWidthPercentage(100);
-                articlesTable.addCell(createCell("Title", red, Color.WHITE));
+                articlesTable.addCell(createCell(labels.getString("Title"), red, Color.WHITE));
                 for (Article article : relatedArticles) {
                     articlesTable.addCell(new Phrase(article.title == null ? "" : article.title, normalFont));
                 }
@@ -121,21 +125,21 @@ public class PdfService {
                 document.add(Chunk.NEWLINE);
             }
             // users subtitle
-            Paragraph usersSubTitle = new Paragraph("Users:", normalFont);
+            Paragraph usersSubTitle = new Paragraph(labels.getString("Users") + ":", normalFont);
             usersSubTitle.setAlignment(Paragraph.ALIGN_LEFT);
             usersSubTitle.setSpacingAfter(20);
             document.add(usersSubTitle);
             // users table
-            PdfPTable usersTable = generateUsersTable(ticket.tamUsers, ticket.supportUsers);
+            PdfPTable usersTable = generateUsersTable(ticket.tamUsers, ticket.supportUsers, labels);
             document.add(usersTable);
             document.add(Chunk.NEWLINE);
             // messages title
-            Paragraph messagesSubTitle = new Paragraph("Messages:", normalFont);
+            Paragraph messagesSubTitle = new Paragraph(labels.getString("Messages") + ":", normalFont);
             messagesSubTitle.setAlignment(Paragraph.ALIGN_LEFT);
             messagesSubTitle.setSpacingAfter(20);
             document.add(messagesSubTitle);
             // messages and attachments details
-            PdfPTable messagesTable = generateMessages(messages, writer, messageSortDirection);
+            PdfPTable messagesTable = generateMessages(messages, writer, messageSortDirection, labels);
             document.add(messagesTable);
             document.add(Chunk.NEWLINE);
             document.close();
@@ -149,6 +153,12 @@ public class PdfService {
 
     public byte[] generateReportPdf(ReportData data, String companyName, String period, boolean showCompanyTable,
             Map<String, String> chartImages) {
+        return generateReportPdf(data, companyName, period, showCompanyTable, chartImages, null);
+    }
+
+    public byte[] generateReportPdf(ReportData data, String companyName, String period, boolean showCompanyTable,
+            Map<String, String> chartImages, User viewer) {
+        ResourceBundle labels = labels(viewer);
         try (ByteArrayOutputStream outputStream = new ByteArrayOutputStream()) {
             Document document = new Document();
             PdfWriter.getInstance(document, outputStream);
@@ -170,40 +180,41 @@ public class PdfService {
             document.add(Chunk.NEWLINE);
 
             // Title
-            Paragraph title = new Paragraph("Report — " + companyName, titleFont);
+            Paragraph title = new Paragraph(labels.getString("Report") + " \u2014 "
+                    + (companyName == null ? labels.getString("All") : companyName), titleFont);
             title.setAlignment(Paragraph.ALIGN_CENTER);
             document.add(title);
             document.add(Chunk.NEWLINE);
 
             // Summary line
-            Paragraph summary = new Paragraph("Total tickets: " + data.totalTickets, subFont);
+            Paragraph summary = new Paragraph(labels.getString("Total tickets") + ": " + data.totalTickets, subFont);
             summary.setAlignment(Paragraph.ALIGN_CENTER);
             document.add(summary);
             document.add(Chunk.NEWLINE);
 
             // Tickets by Status
-            document.add(new Paragraph("Tickets by Status", sectionFont));
+            document.add(new Paragraph(labels.getString("Tickets by Status"), sectionFont));
             document.add(Chunk.NEWLINE);
             addChartImage(document, chartImages, "statusChart");
             PdfPTable statusTable = new PdfPTable(2);
             statusTable.setWidthPercentage(100);
-            statusTable.addCell(createCell("Status", red, Color.WHITE));
-            statusTable.addCell(createCell("Count", red, Color.WHITE));
+            statusTable.addCell(createCell(labels.getString("Status"), red, Color.WHITE));
+            statusTable.addCell(createCell(labels.getString("Count"), red, Color.WHITE));
             for (Map.Entry<String, Long> entry : data.ticketsByStatus.entrySet()) {
-                statusTable.addCell(new Phrase(entry.getKey(), normalFont));
+                statusTable.addCell(new Phrase(localizedStatus(entry.getKey(), labels), normalFont));
                 statusTable.addCell(new Phrase(String.valueOf(entry.getValue()), normalFont));
             }
             document.add(statusTable);
             document.add(Chunk.NEWLINE);
 
             // Tickets by Category
-            document.add(new Paragraph("Tickets by Category", sectionFont));
+            document.add(new Paragraph(labels.getString("Tickets by Category"), sectionFont));
             document.add(Chunk.NEWLINE);
             addChartImage(document, chartImages, "categoryChart");
             PdfPTable categoryTable = new PdfPTable(2);
             categoryTable.setWidthPercentage(100);
-            categoryTable.addCell(createCell("Category", red, Color.WHITE));
-            categoryTable.addCell(createCell("Count", red, Color.WHITE));
+            categoryTable.addCell(createCell(labels.getString("Category"), red, Color.WHITE));
+            categoryTable.addCell(createCell(labels.getString("Count"), red, Color.WHITE));
             for (Map.Entry<String, Long> entry : data.ticketsByCategory.entrySet()) {
                 categoryTable.addCell(new Phrase(entry.getKey(), normalFont));
                 categoryTable.addCell(new Phrase(String.valueOf(entry.getValue()), normalFont));
@@ -213,13 +224,13 @@ public class PdfService {
 
             // Tickets by Company
             if (showCompanyTable) {
-                document.add(new Paragraph("Tickets by Company", sectionFont));
+                document.add(new Paragraph(labels.getString("Tickets by Company"), sectionFont));
                 document.add(Chunk.NEWLINE);
                 addChartImage(document, chartImages, "companyChart");
                 PdfPTable companyTable = new PdfPTable(2);
                 companyTable.setWidthPercentage(100);
-                companyTable.addCell(createCell("Company", red, Color.WHITE));
-                companyTable.addCell(createCell("Count", red, Color.WHITE));
+                companyTable.addCell(createCell(labels.getString("Company"), red, Color.WHITE));
+                companyTable.addCell(createCell(labels.getString("Count"), red, Color.WHITE));
                 for (Map.Entry<String, Long> entry : data.ticketsByCompany.entrySet()) {
                     companyTable.addCell(new Phrase(entry.getKey(), normalFont));
                     companyTable.addCell(new Phrase(String.valueOf(entry.getValue()), normalFont));
@@ -231,16 +242,18 @@ public class PdfService {
             // Ticket Volume Over Time
             String periodLabel = "year".equals(period) ? "This year"
                     : "month".equals(period) ? "This month" : "All time";
-            document.add(new Paragraph("Ticket Volume Over Time — " + periodLabel, sectionFont));
+            document.add(new Paragraph(
+                    labels.getString("Ticket Volume Over Time") + " \u2014 " + labels.getString(periodLabel),
+                    sectionFont));
             document.add(Chunk.NEWLINE);
             addChartImage(document, chartImages, "timeChart");
             if (data.ticketsOverTime.isEmpty()) {
-                document.add(new Paragraph("No data available", normalFont));
+                document.add(new Paragraph(labels.getString("No data available"), normalFont));
             } else {
                 PdfPTable timeTable = new PdfPTable(2);
                 timeTable.setWidthPercentage(100);
-                timeTable.addCell(createCell("Period", red, Color.WHITE));
-                timeTable.addCell(createCell("Tickets Created", red, Color.WHITE));
+                timeTable.addCell(createCell(labels.getString("Period"), red, Color.WHITE));
+                timeTable.addCell(createCell(labels.getString("Tickets Created"), red, Color.WHITE));
                 for (Map.Entry<String, Long> entry : data.ticketsOverTime.entrySet()) {
                     timeTable.addCell(new Phrase(entry.getKey(), normalFont));
                     timeTable.addCell(new Phrase(String.valueOf(entry.getValue()), normalFont));
@@ -250,18 +263,18 @@ public class PdfService {
             document.add(Chunk.NEWLINE);
 
             // First Response Time
-            document.add(new Paragraph("First Response Time (hours)", sectionFont));
+            document.add(new Paragraph(labels.getString("First Response Time (hours)"), sectionFont));
             document.add(Chunk.NEWLINE);
             addChartImage(document, chartImages, "responseTimeChart");
             if (data.firstResponseTimeStats == null || data.firstResponseTimeStats.isEmpty()) {
-                document.add(new Paragraph("No data available", normalFont));
+                document.add(new Paragraph(labels.getString("No data available"), normalFont));
             } else {
                 PdfPTable responseTable = new PdfPTable(4);
                 responseTable.setWidthPercentage(100);
-                responseTable.addCell(createCell("Category", red, Color.WHITE));
-                responseTable.addCell(createCell("Min. Hours", red, Color.WHITE));
-                responseTable.addCell(createCell("Avg. Hours", red, Color.WHITE));
-                responseTable.addCell(createCell("Max. Hours", red, Color.WHITE));
+                responseTable.addCell(createCell(labels.getString("Category"), red, Color.WHITE));
+                responseTable.addCell(createCell(labels.getString("Min. Hours"), red, Color.WHITE));
+                responseTable.addCell(createCell(labels.getString("Avg. Hours"), red, Color.WHITE));
+                responseTable.addCell(createCell(labels.getString("Max. Hours"), red, Color.WHITE));
                 for (Map.Entry<String, TimeStat> entry : data.firstResponseTimeStats.entrySet()) {
                     responseTable.addCell(new Phrase(entry.getKey(), normalFont));
                     responseTable.addCell(new Phrase(String.valueOf(entry.getValue().min()), normalFont));
@@ -273,18 +286,18 @@ public class PdfService {
             document.add(Chunk.NEWLINE);
 
             // Pickup Time
-            document.add(new Paragraph("Pickup Time (hours)", sectionFont));
+            document.add(new Paragraph(labels.getString("Pickup Time (hours)"), sectionFont));
             document.add(Chunk.NEWLINE);
             addChartImage(document, chartImages, "pickupTimeChart");
             if (data.pickupTimeStats == null || data.pickupTimeStats.isEmpty()) {
-                document.add(new Paragraph("No data available", normalFont));
+                document.add(new Paragraph(labels.getString("No data available"), normalFont));
             } else {
                 PdfPTable pickupTable = new PdfPTable(4);
                 pickupTable.setWidthPercentage(100);
-                pickupTable.addCell(createCell("Category", red, Color.WHITE));
-                pickupTable.addCell(createCell("Min. Hours", red, Color.WHITE));
-                pickupTable.addCell(createCell("Avg. Hours", red, Color.WHITE));
-                pickupTable.addCell(createCell("Max. Hours", red, Color.WHITE));
+                pickupTable.addCell(createCell(labels.getString("Category"), red, Color.WHITE));
+                pickupTable.addCell(createCell(labels.getString("Min. Hours"), red, Color.WHITE));
+                pickupTable.addCell(createCell(labels.getString("Avg. Hours"), red, Color.WHITE));
+                pickupTable.addCell(createCell(labels.getString("Max. Hours"), red, Color.WHITE));
                 for (Map.Entry<String, PickupTimeStat> entry : data.pickupTimeStats.entrySet()) {
                     pickupTable.addCell(new Phrase(entry.getKey(), normalFont));
                     pickupTable.addCell(new Phrase(String.valueOf(entry.getValue().min()), normalFont));
@@ -296,19 +309,19 @@ public class PdfService {
             document.add(Chunk.NEWLINE);
 
             // Resolution Histogram
-            document.add(new Paragraph("Resolution Time", sectionFont));
+            document.add(new Paragraph(labels.getString("Resolution Time"), sectionFont));
             document.add(Chunk.NEWLINE);
             addChartImage(document, chartImages, "histogramChart");
             boolean hasHistogramData = data.resolutionHistogram.values().stream().anyMatch(list -> !list.isEmpty());
             if (!hasHistogramData) {
-                document.add(new Paragraph("No data available", normalFont));
+                document.add(new Paragraph(labels.getString("No data available"), normalFont));
                 document.add(Chunk.NEWLINE);
             } else {
                 PdfPTable histogramTable = new PdfPTable(3);
                 histogramTable.setWidthPercentage(100);
-                histogramTable.addCell(createCell("Duration", red, Color.WHITE));
-                histogramTable.addCell(createCell("Count", red, Color.WHITE));
-                histogramTable.addCell(createCell("Tickets", red, Color.WHITE));
+                histogramTable.addCell(createCell(labels.getString("Duration"), red, Color.WHITE));
+                histogramTable.addCell(createCell(labels.getString("Count"), red, Color.WHITE));
+                histogramTable.addCell(createCell(labels.getString("Tickets"), red, Color.WHITE));
                 for (Map.Entry<String, List<HistogramTicket>> entry : data.resolutionHistogram.entrySet()) {
                     List<HistogramTicket> tickets = entry.getValue();
                     histogramTable.addCell(new Phrase(entry.getKey(), normalFont));
@@ -330,18 +343,18 @@ public class PdfService {
             }
 
             // Resolution Time (hours)
-            document.add(new Paragraph("Resolution Time (hours)", sectionFont));
+            document.add(new Paragraph(labels.getString("Resolution Time (hours)"), sectionFont));
             document.add(Chunk.NEWLINE);
             addChartImage(document, chartImages, "resolutionTimeChart");
             if (data.resolutionTimeStats == null || data.resolutionTimeStats.isEmpty()) {
-                document.add(new Paragraph("No data available", normalFont));
+                document.add(new Paragraph(labels.getString("No data available"), normalFont));
             } else {
                 PdfPTable resolutionTable = new PdfPTable(4);
                 resolutionTable.setWidthPercentage(100);
-                resolutionTable.addCell(createCell("Category", red, Color.WHITE));
-                resolutionTable.addCell(createCell("Min. Hours", red, Color.WHITE));
-                resolutionTable.addCell(createCell("Avg. Hours", red, Color.WHITE));
-                resolutionTable.addCell(createCell("Max. Hours", red, Color.WHITE));
+                resolutionTable.addCell(createCell(labels.getString("Category"), red, Color.WHITE));
+                resolutionTable.addCell(createCell(labels.getString("Min. Hours"), red, Color.WHITE));
+                resolutionTable.addCell(createCell(labels.getString("Avg. Hours"), red, Color.WHITE));
+                resolutionTable.addCell(createCell(labels.getString("Max. Hours"), red, Color.WHITE));
                 for (Map.Entry<String, TimeStat> entry : data.resolutionTimeStats.entrySet()) {
                     resolutionTable.addCell(new Phrase(entry.getKey(), normalFont));
                     resolutionTable.addCell(new Phrase(String.valueOf(entry.getValue().min()), normalFont));
@@ -379,28 +392,29 @@ public class PdfService {
         return color;
     }
 
-    private PdfPTable getPdfPTable(Ticket ticket, User viewer) {
+    private PdfPTable getPdfPTable(Ticket ticket, User viewer, ResourceBundle labels) {
         PdfPTable ticketTable = new PdfPTable(2);
         ticketTable.setWidthPercentage(100);
-        ticketTable.addCell(createCell("Company", red, Color.WHITE));
+        ticketTable.addCell(createCell(labels.getString("Company"), red, Color.WHITE));
         ticketTable.addCell(ticket.company != null && ticket.company.name != null ? ticket.company.name : "-");
-        ticketTable.addCell(createCell("Category", red, Color.WHITE));
+        ticketTable.addCell(createCell(labels.getString("Category"), red, Color.WHITE));
         ticketTable.addCell(ticket.category != null && ticket.category.name != null ? ticket.category.name : "-");
-        ticketTable.addCell(createCell("Entitlement", red, Color.WHITE));
+        ticketTable.addCell(createCell(labels.getString("Entitlement"), red, Color.WHITE));
         ticketTable.addCell(ticket.companyEntitlement != null && ticket.companyEntitlement.entitlement != null
                 && ticket.companyEntitlement.entitlement.name != null ? ticket.companyEntitlement.entitlement.name
                         : "-");
-        ticketTable.addCell(createCell("Level", red, Color.WHITE));
+        ticketTable.addCell(createCell(labels.getString("Level"), red, Color.WHITE));
         ticketTable.addCell(ticket.companyEntitlement != null && ticket.companyEntitlement.supportLevel != null
                 ? ticket.companyEntitlement.supportLevel.name
                 : "-");
-        ticketTable.addCell(createCell("Status", red, Color.WHITE));
-        ticketTable.addCell(ticket.status == null ? "-" : TicketStatusSupport.forViewer(ticket.status, viewer));
-        ticketTable.addCell(createCell("External Issue", red, Color.WHITE));
+        ticketTable.addCell(createCell(labels.getString("Status"), red, Color.WHITE));
+        ticketTable.addCell(ticket.status == null ? "-"
+                : localizedStatus(TicketStatusSupport.forViewer(ticket.status, viewer), labels));
+        ticketTable.addCell(createCell(labels.getString("External Issue"), red, Color.WHITE));
         ticketTable.addCell(ticket.externalIssueLink == null ? "-" : ticket.externalIssueLink);
-        ticketTable.addCell(createCell("Affects", red, Color.WHITE));
+        ticketTable.addCell(createCell(labels.getString("Affects"), red, Color.WHITE));
         ticketTable.addCell(ticket.affectsVersion != null ? ticket.affectsVersion.name : "-");
-        ticketTable.addCell(createCell("Resolved", red, Color.WHITE));
+        ticketTable.addCell(createCell(labels.getString("Resolved"), red, Color.WHITE));
         ticketTable.addCell(ticket.resolvedVersion == null ? "-" : ticket.resolvedVersion.name);
         return ticketTable;
     }
@@ -448,13 +462,13 @@ public class PdfService {
         return result;
     }
 
-    private PdfPTable generateUsersTable(List<User> tams, List<User> supports) {
+    private PdfPTable generateUsersTable(List<User> tams, List<User> supports, ResourceBundle labels) {
         List<User> safeTams = tams == null ? Collections.emptyList() : tams;
         List<User> safeSupports = supports == null ? Collections.emptyList() : supports;
         PdfPTable usersTable = new PdfPTable(2);
         usersTable.setWidthPercentage(100);
-        usersTable.addCell(createCell("Support", red, Color.WHITE));
-        usersTable.addCell(createCell("TAM", red, Color.WHITE));
+        usersTable.addCell(createCell(labels.getString("Support"), red, Color.WHITE));
+        usersTable.addCell(createCell(labels.getString("TAM"), red, Color.WHITE));
         for (int i = 0, j = 0; i < safeSupports.size() || j < safeTams.size(); i++, j++) {
             if (i >= safeSupports.size()) {
                 usersTable.addCell("-");
@@ -470,8 +484,8 @@ public class PdfService {
         return usersTable;
     }
 
-    private PdfPTable generateMessages(List<Message> messages, PdfWriter writer, String messageSortDirection)
-            throws IOException {
+    private PdfPTable generateMessages(List<Message> messages, PdfWriter writer, String messageSortDirection,
+            ResourceBundle labels) throws IOException {
         PdfPTable messageTable = new PdfPTable(2);
         messageTable.setWidthPercentage(100);
         List<Message> safeMessages = messages == null ? new ArrayList<>() : new ArrayList<>(messages);
@@ -481,7 +495,7 @@ public class PdfService {
             safeMessages.sort(Comparator.reverseOrder());
         }
         if (safeMessages.isEmpty()) {
-            PdfPCell emptyCell = new PdfPCell(new Phrase("No messages"));
+            PdfPCell emptyCell = new PdfPCell(new Phrase(labels.getString("No messages")));
             emptyCell.setColspan(2);
             emptyCell.setPadding(8f);
             messageTable.addCell(emptyCell);
@@ -492,7 +506,7 @@ public class PdfService {
                 .preloadReferencedTickets(safeMessages.stream().map(m -> m.body).toList());
 
         for (Message message : safeMessages) {
-            messageTable.addCell(createCell(message.date.format(formatter), red, Color.WHITE));
+            messageTable.addCell(createCell(formatDate(message.date, labels), red, Color.WHITE));
             messageTable.addCell(createCell(message.author == null ? "-" : message.author.email, red, Color.WHITE));
 
             PdfPTable attachmentTable = new PdfPTable(1);
@@ -501,7 +515,7 @@ public class PdfService {
                 attachmentTable.addCell(createCell("-", lightRed, lightRedFontColor));
             } else {
                 for (Attachment attachment : message.attachments) {
-                    addAttachmentContent(attachmentTable, attachment, writer);
+                    addAttachmentContent(attachmentTable, attachment, writer, labels);
                 }
             }
             PdfPCell mergedCell = new PdfPCell();
@@ -515,36 +529,38 @@ public class PdfService {
         return messageTable;
     }
 
-    private void addAttachmentContent(PdfPTable attachmentTable, Attachment attachment, PdfWriter writer)
-            throws IOException {
-        attachmentTable.addCell(createCell(attachment.name == null ? "Attachment" : attachment.name, red, Color.WHITE));
+    private void addAttachmentContent(PdfPTable attachmentTable, Attachment attachment, PdfWriter writer,
+            ResourceBundle labels) throws IOException {
+        attachmentTable.addCell(createCell(attachment.name == null ? labels.getString("Attachment") : attachment.name,
+                red, Color.WHITE));
 
         PdfPCell contentCell = new PdfPCell();
         contentCell.setBackgroundColor(lightRed);
         contentCell.setPadding(8f);
 
         if (attachment.isImage()) {
-            addImageAttachment(contentCell, attachment);
+            addImageAttachment(contentCell, attachment, labels);
         } else if (isPdfAttachment(attachment)) {
             addPdfAttachment(contentCell, attachment, writer);
         } else if (isTextAttachment(attachment)) {
             addTextAttachment(contentCell, attachment);
         } else {
-            contentCell.addElement(new Paragraph("Attachment content could not be rendered in this PDF.",
-                    FontFactory.getFont(FontFactory.COURIER, 12, lightRedFontColor)));
+            contentCell
+                    .addElement(new Paragraph(labels.getString("Attachment content could not be rendered in this PDF."),
+                            FontFactory.getFont(FontFactory.COURIER, 12, lightRedFontColor)));
         }
 
         attachmentTable.addCell(contentCell);
     }
 
-    private void addImageAttachment(PdfPCell contentCell, Attachment attachment) {
+    private void addImageAttachment(PdfPCell contentCell, Attachment attachment, ResourceBundle labels) {
         try {
             Image img = Image.getInstance(attachment.data);
             img.scaleToFit(460f, 320f);
             img.setAlignment(Image.ALIGN_LEFT);
             contentCell.addElement(img);
         } catch (IOException e) {
-            contentCell.addElement(new Paragraph("Failed to obtain image",
+            contentCell.addElement(new Paragraph(labels.getString("Failed to obtain image"),
                     FontFactory.getFont(FontFactory.COURIER, 12, lightRedFontColor)));
         }
     }
@@ -622,37 +638,51 @@ public class PdfService {
         return java.time.Duration.between(timeToExpire, LocalDateTime.now()).toMinutes();
     }
 
-    private String buildLastMessageText(Ticket ticket, Message lastMessage) {
+    private String buildLastMessageText(Ticket ticket, Message lastMessage, ResourceBundle labels) {
         if (lastMessage == null || lastMessage.date == null) {
-            return "Last message: -";
+            return String.format(labels.getString("lastMessage"), "-");
         }
         if (ticket.companyEntitlement == null || ticket.companyEntitlement.supportLevel == null) {
-            return String.format("Last message: %s", lastMessage.date.format(formatter));
+            return String.format(labels.getString("lastMessage"), formatDate(lastMessage.date, labels));
         }
         Long overDue = getOverdue(ticket.companyEntitlement.supportLevel, lastMessage);
-        String lastMessageText = "minutes ago";
+        String unit = "minutes";
         if (overDue < 0) {
-            return String.format("Last message: %s | Expires in: %s minutes", lastMessage.date.format(formatter),
+            return String.format(labels.getString("lastMessageDue"), formatDate(lastMessage.date, labels),
                     overDue * -1);
         }
         if (overDue > 60) {
             overDue = overDue / 60;
-            lastMessageText = "hour(s) ago";
+            unit = "hours";
             if (overDue > 24) {
                 overDue = overDue / 24;
-                lastMessageText = "day(s) ago";
+                unit = "days";
                 if (overDue > 30) {
-                    lastMessageText = "month(s) ago";
+                    unit = "months";
                     overDue = overDue / 30;
                     if (overDue > 365) {
                         overDue = overDue / 365;
-                        lastMessageText = "year(s) ago";
+                        unit = "years";
                     }
                 }
             }
         }
-        return String.format("Last message: %s | Expired %s ", lastMessage.date.format(formatter), overDue)
-                + lastMessageText;
+        String duration = String.format(labels.getString(unit + (overDue == 1 ? ".one" : ".other")), overDue);
+        return String.format(labels.getString("lastMessageExpired"), formatDate(lastMessage.date, labels), duration);
+    }
+
+    private ResourceBundle labels(User viewer) {
+        Locale locale = viewer != null && "de".equals(viewer.preferredLanguage) ? Locale.GERMAN : Locale.ROOT;
+        return ResourceBundle.getBundle("pdf.Labels", locale,
+                ResourceBundle.Control.getNoFallbackControl(ResourceBundle.Control.FORMAT_PROPERTIES));
+    }
+
+    private String formatDate(LocalDateTime date, ResourceBundle labels) {
+        return date.format(DateTimeFormatter.ofPattern(labels.getString("datePattern"), labels.getLocale()));
+    }
+
+    private String localizedStatus(String status, ResourceBundle labels) {
+        return status != null && labels.containsKey(status) ? labels.getString(status) : status;
     }
 
     private Installation getOwner() {

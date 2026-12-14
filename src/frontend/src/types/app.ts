@@ -26,6 +26,7 @@ export interface SessionNavigationLink {
 }
 
 export interface Session {
+  preferredLanguage?: string;
   authenticated?: boolean;
   accountInactive?: boolean;
   emailUnverified?: boolean;

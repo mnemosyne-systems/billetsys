@@ -6,6 +6,8 @@
  *   OF THE PROGRAM CONSTITUTES RECIPIENT'S ACCEPTANCE OF THIS AGREEMENT.
  */
 
+import { useTranslation } from "react-i18next";
+import { TranslatedText } from "../i18n/TranslatedText";
 import type { MouseEvent } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import useJson from "../hooks/useJson";
@@ -31,8 +33,13 @@ interface DirectoryUserReferenceListProps {
 function DirectoryUserReferenceList({
   users,
 }: DirectoryUserReferenceListProps) {
+  const { t } = useTranslation();
   if (!users || users.length === 0) {
-    return <p className="text-sm text-muted-foreground">No users.</p>;
+    return (
+      <p className="text-sm text-muted-foreground">
+        <TranslatedText text="No users." />
+      </p>
+    );
   }
 
   return (
@@ -47,15 +54,15 @@ function DirectoryUserReferenceList({
               className="font-medium text-primary hover:underline"
               href={user.detailPath}
             >
-              {user.displayName || user.username || "User"}
+              {user.displayName || user.username || t("User")}
             </SmartLink>
           ) : (
             <span className="font-medium">
-              {user.displayName || user.username || "User"}
+              {user.displayName || user.username || t("User")}
             </span>
           )}
           <span className="text-muted-foreground ml-2">
-            ({user.typeLabel || user.type || "User"})
+            ({user.typeLabel || user.type || t("User")})
           </span>
         </li>
       ))}
@@ -72,6 +79,7 @@ export default function DirectoryCompanyDetailPage({
   apiBase,
   backFallback,
 }: DirectoryCompanyDetailPageProps) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { id } = useParams();
   const companyState = useJson<DirectoryCompanyDetailType>(
@@ -92,22 +100,22 @@ export default function DirectoryCompanyDetailPage({
       <div className="flex items-center gap-4 pb-6 px-1">
         <Button asChild size="sm">
           <SmartLink href={resolvedBackHref} onClick={handleBackClick}>
-            ← Back
+            <TranslatedText text="← Back" />{" "}
           </SmartLink>
         </Button>
         <h2 className="text-3xl font-bold tracking-tight">
-          {company?.name || "Company details"}
+          {company?.name || t("Company details")}
         </h2>
       </div>
 
-      <DataState state={companyState} emptyMessage="Company not found.">
+      <DataState state={companyState} emptyMessage={t("Company not found.")}>
         {company && (
           <div className="space-y-6">
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               <Card>
                 <CardHeader className="pb-2">
                   <CardTitle className="text-sm font-medium text-muted-foreground">
-                    Phone
+                    <TranslatedText text="Phone" />
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
@@ -119,7 +127,7 @@ export default function DirectoryCompanyDetailPage({
               <Card>
                 <CardHeader className="pb-2">
                   <CardTitle className="text-sm font-medium text-muted-foreground">
-                    Country
+                    <TranslatedText text="Country" />
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
@@ -131,7 +139,7 @@ export default function DirectoryCompanyDetailPage({
               <Card>
                 <CardHeader className="pb-2">
                   <CardTitle className="text-sm font-medium text-muted-foreground">
-                    Time zone
+                    <TranslatedText text="Time zone" />
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
@@ -145,7 +153,9 @@ export default function DirectoryCompanyDetailPage({
             <div className="grid gap-6 md:grid-cols-2">
               <Card>
                 <CardHeader>
-                  <CardTitle className="text-lg">Address</CardTitle>
+                  <CardTitle className="text-lg">
+                    <TranslatedText text="Address" />
+                  </CardTitle>
                 </CardHeader>
                 <CardContent>
                   <ul className="space-y-1 text-sm">
@@ -173,7 +183,9 @@ export default function DirectoryCompanyDetailPage({
               </Card>
               <Card>
                 <CardHeader>
-                  <CardTitle className="text-lg">Users</CardTitle>
+                  <CardTitle className="text-lg">
+                    <TranslatedText text="Users" />
+                  </CardTitle>
                 </CardHeader>
                 <CardContent>
                   <DirectoryUserReferenceList users={company.users} />
@@ -181,7 +193,9 @@ export default function DirectoryCompanyDetailPage({
               </Card>
               <Card>
                 <CardHeader>
-                  <CardTitle className="text-lg">Superusers</CardTitle>
+                  <CardTitle className="text-lg">
+                    <TranslatedText text="Superusers" />
+                  </CardTitle>
                 </CardHeader>
                 <CardContent>
                   <DirectoryUserReferenceList users={company.superusers} />
@@ -189,7 +203,9 @@ export default function DirectoryCompanyDetailPage({
               </Card>
               <Card>
                 <CardHeader>
-                  <CardTitle className="text-lg">TAMs</CardTitle>
+                  <CardTitle className="text-lg">
+                    <TranslatedText text="TAMs" />
+                  </CardTitle>
                 </CardHeader>
                 <CardContent>
                   <DirectoryUserReferenceList users={company.tamUsers} />
@@ -197,7 +213,9 @@ export default function DirectoryCompanyDetailPage({
               </Card>
               <Card>
                 <CardHeader>
-                  <CardTitle className="text-lg">Support users</CardTitle>
+                  <CardTitle className="text-lg">
+                    <TranslatedText text="Support users" />
+                  </CardTitle>
                 </CardHeader>
                 <CardContent>
                   <DirectoryUserReferenceList users={company.supportUsers} />

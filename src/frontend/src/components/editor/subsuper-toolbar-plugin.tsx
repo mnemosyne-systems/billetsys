@@ -6,6 +6,7 @@
  *   OF THE PROGRAM CONSTITUTES RECIPIENT'S ACCEPTANCE OF THIS AGREEMENT.
  */
 
+import { useTranslation } from "react-i18next";
 import { useState } from "react";
 
 import { $isTableSelection } from "@lexical/table";
@@ -22,6 +23,7 @@ import { useUpdateToolbarHandler } from "@/components/editor/use-update-toolbar"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 
 export function SubSuperToolbarPlugin() {
+  const { t } = useTranslation();
   const { activeEditor } = useToolbarContext();
   const [isSubscript, setIsSubscript] = useState(false);
   const [isSuperscript, setIsSuperscript] = useState(false);
@@ -48,7 +50,7 @@ export function SubSuperToolbarPlugin() {
       <ToggleGroupItem
         value="subscript"
         size="sm"
-        aria-label="Toggle subscript"
+        aria-label={t("Toggle subscript")}
         onClick={() => {
           activeEditor.dispatchCommand(FORMAT_TEXT_COMMAND, "subscript");
         }}
@@ -59,7 +61,7 @@ export function SubSuperToolbarPlugin() {
       <ToggleGroupItem
         value="superscript"
         size="sm"
-        aria-label="Toggle superscript"
+        aria-label={t("Toggle superscript")}
         onClick={() => {
           activeEditor.dispatchCommand(FORMAT_TEXT_COMMAND, "superscript");
         }}

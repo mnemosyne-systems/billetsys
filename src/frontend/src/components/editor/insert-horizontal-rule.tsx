@@ -6,6 +6,7 @@
  *   OF THE PROGRAM CONSTITUTES RECIPIENT'S ACCEPTANCE OF THIS AGREEMENT.
  */
 
+import { TranslatedText } from "../../i18n/TranslatedText";
 import { INSERT_HORIZONTAL_RULE_COMMAND } from "@lexical/react/LexicalHorizontalRuleNode";
 
 import { ScissorsIcon } from "lucide-react";
@@ -24,7 +25,10 @@ export function InsertHorizontalRule() {
     >
       <div className="flex items-center gap-1">
         <ScissorsIcon className="size-4" />
-        <span>Horizontal Rule</span>
+        <span>
+          {" "}
+          <TranslatedText text="Horizontal Rule" />{" "}
+        </span>
       </div>
     </DropdownMenuItem>
   );

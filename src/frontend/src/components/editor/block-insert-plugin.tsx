@@ -6,6 +6,7 @@
  *   OF THE PROGRAM CONSTITUTES RECIPIENT'S ACCEPTANCE OF THIS AGREEMENT.
  */
 
+import { TranslatedText } from "../../i18n/TranslatedText";
 import { PlusIcon } from "lucide-react";
 
 import { useEditorModal } from "@/components/editor/use-modal";
@@ -26,7 +27,10 @@ export function BlockInsertPlugin({ children }: { children: React.ReactNode }) {
         <DropdownMenuTrigger asChild>
           <Button variant="outline" size="sm" className="gap-1 px-2">
             <PlusIcon className="size-4" />
-            <span className="text-sm">Insert</span>
+            <span className="text-sm">
+              {" "}
+              <TranslatedText text="Insert" />{" "}
+            </span>
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent>{children}</DropdownMenuContent>

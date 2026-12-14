@@ -6,6 +6,8 @@
  *   OF THE PROGRAM CONSTITUTES RECIPIENT'S ACCEPTANCE OF THIS AGREEMENT.
  */
 
+import { useTranslation } from "react-i18next";
+import { TranslatedText } from "../i18n/TranslatedText";
 import type { ChangeEvent, FormEvent } from "react";
 import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
@@ -208,7 +210,7 @@ function AttachmentPreview({
       <div className="pointer-events-auto absolute left-10 top-full z-30 hidden w-80 max-w-[calc(100vw-4rem)] pt-2 group-hover:block group-focus-within:block md:w-96">
         {previewState.loading || file.loading ? (
           <div className="rounded-md border bg-background p-4 text-sm text-muted-foreground shadow-lg">
-            Loading preview...
+            <TranslatedText text="Loading preview..." />
           </div>
         ) : previewState.error ||
           previewState.unauthorized ||
@@ -216,7 +218,7 @@ function AttachmentPreview({
           file.error ||
           !preview ? (
           <div className="rounded-md border bg-background p-4 text-sm text-muted-foreground shadow-lg">
-            Preview unavailable.
+            <TranslatedText text="Preview unavailable." />
           </div>
         ) : previewKind === "image" && file.url ? (
           <div className="overflow-hidden rounded-md border bg-background shadow-lg">
@@ -262,16 +264,22 @@ function TicketMessageCard({
   crossReferences?: CrossReferenceEntry[];
   articleReferences?: ArticleReferenceEntry[];
 }) {
+  const { t } = useTranslation();
   const author = message.author;
   const authorLabel =
-    author?.displayName || author?.username || author?.name || "Unknown";
+    author?.displayName || author?.username || author?.name || t("Unknown");
 
   return (
     <article className="overflow-visible rounded-md border border-border/80 bg-card shadow-sm">
       <div className="flex items-center justify-between gap-4 bg-[var(--color-buttons-bg)] px-4 py-3 text-sm font-semibold text-[var(--color-buttons-text)]">
         <span>{message.dateLabel || "-"}</span>
         <div className="flex items-center justify-end gap-1 whitespace-nowrap text-right">
-          {message.isPublic === false && <span>(Private)</span>}
+          {message.isPublic === false && (
+            <span>
+              {" "}
+              <TranslatedText text="(Private)" />{" "}
+            </span>
+          )}
           <span>
             {author?.detailPath ? (
               <UserHoverLink
@@ -325,10 +333,10 @@ function ActivityTimeline({ events }: { events: EventEntry[] }) {
     return (
       <div className="space-y-4 pt-4">
         <h2 className="px-1 text-3xl font-bold tracking-tight">
-          Activity Timeline
+          <TranslatedText text="Activity Timeline" />
         </h2>
         <div className="relative border-l-2 border-border/60 ml-4 pl-6 space-y-8 py-2">
-          No events yet
+          <TranslatedText text="No events yet" />
         </div>
       </div>
     );
@@ -336,7 +344,7 @@ function ActivityTimeline({ events }: { events: EventEntry[] }) {
   return (
     <div className="space-y-4 pt-4">
       <h2 className="px-1 text-3xl font-bold tracking-tight">
-        Activity Timeline
+        <TranslatedText text="Activity Timeline" />
       </h2>
       <div className="relative border-l-2 border-border/60 ml-4 pl-6 space-y-8 py-2">
         {events.map((event) => {
@@ -379,7 +387,9 @@ function ActivityTimeline({ events }: { events: EventEntry[] }) {
                   </span>
                   {event.user && isInactive(event.user) && <InactiveIcon />}
                 </span>{" "}
-                <span className="text-muted-foreground">triggered action:</span>{" "}
+                <span className="text-muted-foreground">
+                  <TranslatedText text="triggered action:" />
+                </span>{" "}
                 <span className="font-medium text-foreground lowercase">
                   {event.action ? event.action.replaceAll("_", " ") : "unknown"}
                 </span>
@@ -399,6 +409,7 @@ export default function SupportTicketDetailPage({
   secondaryUsersLabel = "TAM",
   enableAttachmentPreviews = false,
 }: SupportTicketDetailPageProps) {
+  const { t } = useTranslation();
   const { id } = useParams();
   const location = useLocation();
   const navigate = useNavigate();
@@ -471,7 +482,7 @@ export default function SupportTicketDetailPage({
       await downloadFile(url, `${ticket.name || "ticket"}.pdf`);
     } catch {
       setExportError("Export failed. Please try again.");
-      toast.error("Export failed. Please try again.");
+      toast.error(t("Export failed. Please try again."));
     } finally {
       setExporting(false);
     }
@@ -607,20 +618,20 @@ export default function SupportTicketDetailPage({
         ticket.actionPath || `${apiBase}/${id || ""}`,
       );
       if (redirectPath !== location.pathname) {
-        toast.success("Ticket updated successfully.");
+        toast.success(t("Ticket updated successfully."));
         navigate(redirectPath);
       } else {
         setRefreshNonce((current) => current + 1);
-        toast.success("Ticket updated successfully.");
+        toast.success(t("Ticket updated successfully."));
       }
     } catch (error: unknown) {
       setSaveState({
         saving: false,
         error:
-          error instanceof Error ? error.message : "Unable to save ticket.",
+          error instanceof Error ? error.message : t("Unable to save ticket."),
       });
       toast.error(
-        error instanceof Error ? error.message : "Unable to save ticket.",
+        error instanceof Error ? error.message : t("Unable to save ticket."),
       );
       return;
     } finally {
@@ -652,20 +663,22 @@ export default function SupportTicketDetailPage({
       );
 
       if (redirectPath !== location.pathname) {
-        toast.success("Rating submitted successfully.");
+        toast.success(t("Rating submitted successfully."));
         navigate(redirectPath);
       } else {
         setRefreshNonce((current) => current + 1);
-        toast.success("Rating submitted successfully.");
+        toast.success(t("Rating submitted successfully."));
       }
     } catch (error: unknown) {
       setRatingState({
         saving: false,
         error:
-          error instanceof Error ? error.message : "Unable to submit rating.",
+          error instanceof Error
+            ? error.message
+            : t("Unable to submit rating."),
       });
       toast.error(
-        error instanceof Error ? error.message : "Unable to submit rating.",
+        error instanceof Error ? error.message : t("Unable to submit rating."),
       );
       return;
     } finally {
@@ -716,7 +729,7 @@ export default function SupportTicketDetailPage({
       );
 
       if (redirectPath !== location.pathname) {
-        toast.success("Reply added successfully.");
+        toast.success(t("Reply added successfully."));
         navigate(redirectPath);
       } else {
         setRefreshNonce((current) => current + 1);
@@ -727,15 +740,16 @@ export default function SupportTicketDetailPage({
           fileInputRef.current.value = "";
         }
         setScrollToMessages(true);
-        toast.success("Reply added successfully.");
+        toast.success(t("Reply added successfully."));
       }
     } catch (error: unknown) {
       setReplyState({
         saving: false,
-        error: error instanceof Error ? error.message : "Unable to add reply.",
+        error:
+          error instanceof Error ? error.message : t("Unable to add reply."),
       });
       toast.error(
-        error instanceof Error ? error.message : "Unable to add reply.",
+        error instanceof Error ? error.message : t("Unable to add reply."),
       );
       return;
     } finally {
@@ -747,7 +761,7 @@ export default function SupportTicketDetailPage({
 
   return (
     <section className="w-full px-4 md:px-8 xl:px-12 mx-auto mt-4 mb-16">
-      <DataState state={ticketState} emptyMessage="Ticket not found.">
+      <DataState state={ticketState} emptyMessage={t("Ticket not found.")}>
         {ticket && formState && (
           <div className="space-y-8">
             <PageHeader
@@ -759,7 +773,9 @@ export default function SupportTicketDetailPage({
             {(ticket.availabilityWarnings ?? []).length > 0 && (
               <Alert variant="destructive">
                 <CalendarOffIcon />
-                <AlertTitle>Out of office</AlertTitle>
+                <AlertTitle>
+                  <TranslatedText text="Out of office" />
+                </AlertTitle>
                 <AlertDescription>
                   <ul className="list-disc pl-4">
                     {(ticket.availabilityWarnings ?? []).map((warning) => (
@@ -773,11 +789,15 @@ export default function SupportTicketDetailPage({
             <form onSubmit={saveTicket} className="space-y-8">
               <div className="grid gap-5 md:grid-cols-2">
                 <Field>
-                  <FieldLabel>Title</FieldLabel>
+                  <FieldLabel>
+                    <TranslatedText text="Title" />
+                  </FieldLabel>
                   <Input value={ticket.name || ticketHeading} readOnly />
                 </Field>
                 <Field>
-                  <FieldLabel>Company</FieldLabel>
+                  <FieldLabel>
+                    <TranslatedText text="Company" />
+                  </FieldLabel>
                   {ticket.companyId ? (
                     <div className="flex h-10 items-center rounded-md border bg-muted/50 px-3">
                       <a
@@ -793,7 +813,9 @@ export default function SupportTicketDetailPage({
                 </Field>
                 {showSummaryField && (
                   <Field className="md:col-span-2">
-                    <FieldLabel>Summary</FieldLabel>
+                    <FieldLabel>
+                      <TranslatedText text="Summary" />
+                    </FieldLabel>
                     {isClosed ? (
                       <Input
                         value={formState.title || ticket.title || ""}
@@ -813,7 +835,9 @@ export default function SupportTicketDetailPage({
                   </Field>
                 )}
                 <Field>
-                  <FieldLabel>Category</FieldLabel>
+                  <FieldLabel>
+                    <TranslatedText text="Category" />
+                  </FieldLabel>
                   {isClosed || !canEditCategory ? (
                     <Input
                       value={ticket.categoryName || "-"}
@@ -828,7 +852,7 @@ export default function SupportTicketDetailPage({
                       }
                     >
                       <SelectTrigger data-shortcut-index="2">
-                        <SelectValue placeholder="Select a category" />
+                        <SelectValue placeholder={t("Select a category")} />
                       </SelectTrigger>
                       <SelectContent>
                         {(ticket.categories || []).map(
@@ -846,7 +870,9 @@ export default function SupportTicketDetailPage({
                   )}
                 </Field>
                 <Field>
-                  <FieldLabel>Entitlement</FieldLabel>
+                  <FieldLabel>
+                    <TranslatedText text="Entitlement" />
+                  </FieldLabel>
                   <Input
                     value={ticket.entitlementName || "-"}
                     readOnly
@@ -858,10 +884,12 @@ export default function SupportTicketDetailPage({
                   />
                 </Field>
                 <Field>
-                  <FieldLabel>Status</FieldLabel>
+                  <FieldLabel>
+                    <TranslatedText text="Status" />
+                  </FieldLabel>
                   {isClosed || !canEditStatus ? (
                     <Input
-                      value={formState.status || "-"}
+                      value={t(formState.status || "-")}
                       readOnly
                       data-shortcut-index="3"
                     />
@@ -873,12 +901,12 @@ export default function SupportTicketDetailPage({
                       }
                     >
                       <SelectTrigger data-shortcut-index="3">
-                        <SelectValue placeholder="Select status" />
+                        <SelectValue placeholder={t("Select status")} />
                       </SelectTrigger>
                       <SelectContent>
                         {(ticket.statusOptions || []).map((option) => (
                           <SelectItem key={option} value={option}>
-                            {option}
+                            {t(option)}
                           </SelectItem>
                         ))}
                       </SelectContent>
@@ -887,7 +915,9 @@ export default function SupportTicketDetailPage({
                 </Field>
                 {showLevelField && (
                   <Field>
-                    <FieldLabel>Level</FieldLabel>
+                    <FieldLabel>
+                      <TranslatedText text="Level" />
+                    </FieldLabel>
                     <Input
                       value={ticket.levelName || "-"}
                       readOnly
@@ -900,7 +930,9 @@ export default function SupportTicketDetailPage({
                   </Field>
                 )}
                 <Field>
-                  <FieldLabel>External issue</FieldLabel>
+                  <FieldLabel>
+                    <TranslatedText text="External issue" />
+                  </FieldLabel>
                   {isClosed || !canEditExternalIssue ? (
                     formState.externalIssueLink ? (
                       <div className="h-10 px-3 py-2 border rounded-md bg-muted/50 truncate">
@@ -937,7 +969,7 @@ export default function SupportTicketDetailPage({
                           target="_blank"
                           rel="noreferrer"
                         >
-                          Open
+                          <TranslatedText text="Open" />
                         </a>
                       ) : null}
                     </div>
@@ -947,7 +979,9 @@ export default function SupportTicketDetailPage({
                   <div className="hidden md:block" aria-hidden="true" />
                 ) : null}
                 <Field>
-                  <FieldLabel>Affects</FieldLabel>
+                  <FieldLabel>
+                    <TranslatedText text="Affects" />
+                  </FieldLabel>
                   {isClosed || !canEditAffectsVersion ? (
                     <Input
                       value={
@@ -967,7 +1001,7 @@ export default function SupportTicketDetailPage({
                       }
                     >
                       <SelectTrigger data-shortcut-index="5">
-                        <SelectValue placeholder="Version" />
+                        <SelectValue placeholder={t("Version")} />
                       </SelectTrigger>
                       <SelectContent position="popper">
                         <SelectItem value="none">-</SelectItem>
@@ -984,7 +1018,9 @@ export default function SupportTicketDetailPage({
                   )}
                 </Field>
                 <Field>
-                  <FieldLabel>Resolved</FieldLabel>
+                  <FieldLabel>
+                    <TranslatedText text="Resolved" />
+                  </FieldLabel>
                   {isClosed || !canEditResolvedVersion ? (
                     <Input
                       value={
@@ -1004,7 +1040,7 @@ export default function SupportTicketDetailPage({
                       }
                     >
                       <SelectTrigger data-shortcut-index="6">
-                        <SelectValue placeholder="Version" />
+                        <SelectValue placeholder={t("Version")} />
                       </SelectTrigger>
                       <SelectContent position="popper">
                         <SelectItem value="none">-</SelectItem>
@@ -1025,7 +1061,9 @@ export default function SupportTicketDetailPage({
                     <>
                       {relatedTickets.length > 0 ? (
                         <Field>
-                          <FieldLabel>Related</FieldLabel>
+                          <FieldLabel>
+                            <TranslatedText text="Related" />
+                          </FieldLabel>
                           <div className="border rounded-md overflow-hidden">
                             <Table>
                               <TableBody>
@@ -1052,13 +1090,17 @@ export default function SupportTicketDetailPage({
                         </Field>
                       ) : (
                         <Field>
-                          <FieldLabel>Related</FieldLabel>
+                          <FieldLabel>
+                            <TranslatedText text="Related" />
+                          </FieldLabel>
                           <div className="text-sm text-muted-foreground">-</div>
                         </Field>
                       )}
                       {relatedArticles.length > 0 ? (
                         <Field>
-                          <FieldLabel>Articles</FieldLabel>
+                          <FieldLabel>
+                            <TranslatedText text="Articles" />
+                          </FieldLabel>
                           <div className="border rounded-md overflow-hidden">
                             <Table>
                               <TableBody>
@@ -1082,7 +1124,9 @@ export default function SupportTicketDetailPage({
                         </Field>
                       ) : (
                         <Field>
-                          <FieldLabel>Articles</FieldLabel>
+                          <FieldLabel>
+                            <TranslatedText text="Articles" />
+                          </FieldLabel>
                           <div className="text-sm text-muted-foreground">-</div>
                         </Field>
                       )}
@@ -1090,7 +1134,9 @@ export default function SupportTicketDetailPage({
                   );
                 })()}
                 <Field>
-                  <FieldLabel>Support</FieldLabel>
+                  <FieldLabel>
+                    <TranslatedText text="Support" />
+                  </FieldLabel>
                   <UserReferenceInlineList users={ticket.supportUsers} />
                 </Field>
                 <Field>
@@ -1103,7 +1149,9 @@ export default function SupportTicketDetailPage({
                 </Field>
                 {showExternalContributors && (
                   <Field className="md:col-span-2">
-                    <FieldLabel>External Contributors</FieldLabel>
+                    <FieldLabel>
+                      <TranslatedText text="External Contributors" />
+                    </FieldLabel>
                     <ExternalUserPicker
                       ticketId={ticket.id}
                       role={sessionState.data?.role || ""}
@@ -1115,7 +1163,9 @@ export default function SupportTicketDetailPage({
                 )}
                 {showUserUsers && (
                   <Field className="md:col-span-2">
-                    <FieldLabel>Participants</FieldLabel>
+                    <FieldLabel>
+                      <TranslatedText text="Participants" />
+                    </FieldLabel>
                     <ExternalUserPicker
                       ticketId={ticket.id}
                       role={sessionState.data?.role || ""}
@@ -1162,7 +1212,7 @@ export default function SupportTicketDetailPage({
                   (canEditCustomFields && hasEditableCustomFields)) && (
                   <div className="flex justify-end pt-6">
                     <Button type="submit" disabled={saveState.saving}>
-                      {saveState.saving ? "Saving..." : "Save"}
+                      {saveState.saving ? t("Saving...") : t("Save")}
                     </Button>
                   </div>
                 )}
@@ -1171,7 +1221,7 @@ export default function SupportTicketDetailPage({
             {(ticket.displayStatus === "Resolved" || ticket.rating != null) && (
               <div className="space-y-4">
                 <h2 className="px-1 text-3xl font-bold tracking-tight">
-                  Rating
+                  <TranslatedText text="Rating" />
                 </h2>
                 {ticket.rating != null && ticket.rating >= 1 ? (
                   <Card>
@@ -1192,7 +1242,7 @@ export default function SupportTicketDetailPage({
                   <Card>
                     <CardContent>
                       <p className="text-sm text-muted-foreground">
-                        This ticket was automatically closed without a rating.
+                        <TranslatedText text="This ticket was automatically closed without a rating." />
                       </p>
                     </CardContent>
                   </Card>
@@ -1207,7 +1257,7 @@ export default function SupportTicketDetailPage({
                               id="rating-label"
                               className="text-base font-semibold"
                             >
-                              How would you rate the resolution of this ticket?
+                              <TranslatedText text="How would you rate the resolution of this ticket?" />
                             </label>
                             <Ratings
                               value={ratingValue}
@@ -1228,13 +1278,15 @@ export default function SupportTicketDetailPage({
                               htmlFor="rating-comment"
                               className="text-base font-semibold"
                             >
-                              Optional comment
+                              <TranslatedText text="Optional comment" />
                             </label>
                             <Textarea
                               id="rating-comment"
                               value={ratingComment}
                               onChange={(e) => setRatingComment(e.target.value)}
-                              placeholder="Tell us about your experience..."
+                              placeholder={t(
+                                "Tell us about your experience...",
+                              )}
                               maxLength={2000}
                               rows={3}
                             />
@@ -1246,8 +1298,8 @@ export default function SupportTicketDetailPage({
                                 }
                               >
                                 {ratingState.saving
-                                  ? "Submitting..."
-                                  : "Submit"}
+                                  ? t("Submitting...")
+                                  : t("Submit")}
                               </Button>
                             </div>
                           </div>
@@ -1259,7 +1311,7 @@ export default function SupportTicketDetailPage({
                   <Card>
                     <CardContent>
                       <p className="text-muted-foreground">
-                        This ticket is resolved but has not been rated yet.
+                        <TranslatedText text="This ticket is resolved but has not been rated yet." />
                       </p>
                     </CardContent>
                   </Card>
@@ -1275,7 +1327,7 @@ export default function SupportTicketDetailPage({
                   tabIndex={-1}
                   data-shortcut-index="7"
                 >
-                  Messages
+                  <TranslatedText text="Messages" />
                 </h2>
                 {ticket.messages && ticket.messages.length > 1 ? (
                   <Select
@@ -1287,20 +1339,24 @@ export default function SupportTicketDetailPage({
                   >
                     <SelectTrigger
                       className="w-[160px]"
-                      aria-label="Message order"
+                      aria-label={t("Message order")}
                     >
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="desc">Newest first</SelectItem>
-                      <SelectItem value="asc">Oldest first</SelectItem>
+                      <SelectItem value="desc">
+                        <TranslatedText text="Newest first" />
+                      </SelectItem>
+                      <SelectItem value="asc">
+                        <TranslatedText text="Oldest first" />
+                      </SelectItem>
                     </SelectContent>
                   </Select>
                 ) : null}
               </div>
               {!ticket.messages || ticket.messages.length === 0 ? (
                 <p className="rounded-md border border-border/80 bg-muted/20 p-4 text-muted-foreground">
-                  No messages yet.
+                  <TranslatedText text="No messages yet." />
                 </p>
               ) : (
                 <div className="space-y-4">
@@ -1327,14 +1383,16 @@ export default function SupportTicketDetailPage({
             </div>
 
             <Button type="submit" onClick={() => setShowEvents(!showEvent)}>
-              Events
+              <TranslatedText text="Events" />
             </Button>
             {showEvent && <ActivityTimeline events={ticket.events || []} />}
 
             {!isClosed ? (
               <div className="space-y-4">
                 <div className="flex items-center justify-between gap-4 px-1">
-                  <h2 className="text-3xl font-bold tracking-tight">Reply</h2>
+                  <h2 className="text-3xl font-bold tracking-tight">
+                    <TranslatedText text="Reply" />
+                  </h2>
                   <MessageVisibilityField
                     role={sessionState.data?.role}
                     checked={replyIsPublic}
@@ -1357,15 +1415,21 @@ export default function SupportTicketDetailPage({
 
                   <div className="space-y-3">
                     <label className="text-sm font-semibold leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
-                      Attachments
+                      <TranslatedText text="Attachments" />
                     </label>
                     <div className="overflow-hidden rounded-md border">
                       <Table>
                         <TableHeader>
                           <TableRow className="bg-muted/50 hover:bg-muted/50">
-                            <TableHead>Name</TableHead>
-                            <TableHead>Type</TableHead>
-                            <TableHead>Size</TableHead>
+                            <TableHead>
+                              <TranslatedText text="Name" />
+                            </TableHead>
+                            <TableHead>
+                              <TranslatedText text="Type" />
+                            </TableHead>
+                            <TableHead>
+                              <TranslatedText text="Size" />
+                            </TableHead>
                             <TableHead className="w-[100px]"></TableHead>
                           </TableRow>
                         </TableHeader>
@@ -1391,7 +1455,7 @@ export default function SupportTicketDetailPage({
                                   className="h-8 px-2 text-destructive hover:bg-destructive/10 hover:text-destructive"
                                   onClick={() => removeReplyFile(index)}
                                 >
-                                  Remove
+                                  <TranslatedText text="Remove" />
                                 </Button>
                               </TableCell>
                             </TableRow>
@@ -1402,7 +1466,7 @@ export default function SupportTicketDetailPage({
                                 colSpan={4}
                                 className="h-24 text-center text-muted-foreground"
                               >
-                                No attachments selected.
+                                <TranslatedText text="No attachments selected." />
                               </TableCell>
                             </TableRow>
                           )}
@@ -1436,12 +1500,12 @@ export default function SupportTicketDetailPage({
                           onClick={downloadExport}
                           disabled={exporting}
                         >
-                          {exporting ? "Exporting…" : "Export"}
+                          {exporting ? t("Exporting…") : t("Export")}
                         </Button>
                       )}
                     </div>
                     <Button type="submit" disabled={replyState.saving}>
-                      {replyState.saving ? "Adding..." : "Add"}
+                      {replyState.saving ? t("Adding...") : t("Add")}
                     </Button>
                   </div>
                 </form>
@@ -1455,7 +1519,7 @@ export default function SupportTicketDetailPage({
                     onClick={downloadExport}
                     disabled={exporting}
                   >
-                    {exporting ? "Exporting…" : "Export History"}
+                    {exporting ? t("Exporting…") : t("Export History")}
                   </Button>
                 </div>
               )

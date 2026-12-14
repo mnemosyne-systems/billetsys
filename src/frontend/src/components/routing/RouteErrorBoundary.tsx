@@ -6,6 +6,7 @@
  *   OF THE PROGRAM CONSTITUTES RECIPIENT'S ACCEPTANCE OF THIS AGREEMENT.
  */
 
+import { TranslatedText } from "../../i18n/TranslatedText";
 import { Component, type ErrorInfo, type ReactNode } from "react";
 
 interface RouteErrorBoundaryProps {
@@ -41,7 +42,7 @@ export default class RouteErrorBoundary extends Component<
         <section className="w-full mt-6">
           <div className="flex flex-col items-center justify-center p-12 text-center border rounded-lg bg-card text-card-foreground">
             <h1 className="text-4xl font-bold tracking-tight mb-4 text-destructive">
-              Error
+              <TranslatedText text="Error" />{" "}
             </h1>
             <p className="error-text">
               {this.state.error?.message ||

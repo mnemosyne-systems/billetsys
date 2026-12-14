@@ -6,6 +6,7 @@
  *   OF THE PROGRAM CONSTITUTES RECIPIENT'S ACCEPTANCE OF THIS AGREEMENT.
  */
 
+import { useTranslation } from "react-i18next";
 import { useCallback, useState } from "react";
 
 import { $isCodeNode } from "@lexical/code";
@@ -48,6 +49,7 @@ function getCodeLanguageOptions(): [string, string][] {
 const CODE_LANGUAGE_OPTIONS = getCodeLanguageOptions();
 
 export function CodeLanguageToolbarPlugin() {
+  const { t } = useTranslation();
   const { activeEditor } = useToolbarContext();
   const [codeLanguage, setCodeLanguage] = useState<string>("");
   const [selectedElementKey, setSelectedElementKey] = useState<string | null>(
@@ -106,7 +108,7 @@ export function CodeLanguageToolbarPlugin() {
   return (
     <Select value={codeLanguage} onValueChange={onCodeLanguageSelect}>
       <SelectTrigger onMouseDown={(e) => e.stopPropagation()}>
-        <SelectValue placeholder="Select Language" />
+        <SelectValue placeholder={t("Select Language")} />
       </SelectTrigger>
       <SelectContent onCloseAutoFocus={(e) => e.preventDefault()}>
         {CODE_LANGUAGE_OPTIONS.map(([value, label]) => (

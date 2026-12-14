@@ -6,6 +6,8 @@
  *   OF THE PROGRAM CONSTITUTES RECIPIENT'S ACCEPTANCE OF THIS AGREEMENT.
  */
 
+import { useTranslation } from "react-i18next";
+import { TranslatedText } from "../i18n/TranslatedText";
 import { useParams } from "react-router-dom";
 import useJson from "../hooks/useJson";
 import DataState from "../components/common/DataState";
@@ -24,6 +26,7 @@ import { Input } from "../components/ui/input";
 import { Table, TableBody, TableCell, TableRow } from "../components/ui/table";
 
 export default function EntitlementDetailPage(props: SessionPageProps) {
+  const { t } = useTranslation();
   void props;
   const { id } = useParams();
   const entitlementState = useJson<EntitlementRecord>(
@@ -34,21 +37,24 @@ export default function EntitlementDetailPage(props: SessionPageProps) {
 
   return (
     <section className="w-full mt-4">
-      <DataState state={entitlementState} emptyMessage="Entitlement not found.">
+      <DataState
+        state={entitlementState}
+        emptyMessage={t("Entitlement not found.")}
+      >
         {entitlement && (
           <>
-            <PageHeader title={entitlement.name || "Entitlement"} />
+            <PageHeader title={entitlement.name || t("Entitlement")} />
             <div className="space-y-6">
               <div className="grid gap-6 md:grid-cols-2">
                 <Field>
                   <div className="text-sm font-medium text-[var(--color-header-bg)]">
-                    Name
+                    <TranslatedText text="Name" />
                   </div>
                   <Input value={entitlement.name || "\u2014"} readOnly />
                 </Field>
                 <Field>
                   <div className="text-sm font-medium text-[var(--color-header-bg)]">
-                    Description
+                    <TranslatedText text="Description" />
                   </div>
                   <div className="min-h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm">
                     {entitlement.description ? (
@@ -67,7 +73,7 @@ export default function EntitlementDetailPage(props: SessionPageProps) {
               <div className="grid gap-6 md:grid-cols-2">
                 <div>
                   <div className="mb-3 text-sm font-medium text-[var(--color-header-bg)]">
-                    Levels
+                    <TranslatedText text="Levels" />
                   </div>
                   <div>
                     {supportLevels.map((level) => (
@@ -86,7 +92,7 @@ export default function EntitlementDetailPage(props: SessionPageProps) {
                     ))}
                     {supportLevels.length === 0 && (
                       <p className="text-sm text-muted-foreground">
-                        No levels.
+                        <TranslatedText text="No levels." />
                       </p>
                     )}
                   </div>
@@ -94,7 +100,7 @@ export default function EntitlementDetailPage(props: SessionPageProps) {
 
                 <div>
                   <div className="mb-3 text-sm font-medium text-[var(--color-header-bg)]">
-                    Versions
+                    <TranslatedText text="Versions" />
                   </div>
                   {(entitlement.versions || []).length > 0 ? (
                     <Table className="text-sm">
@@ -119,7 +125,7 @@ export default function EntitlementDetailPage(props: SessionPageProps) {
                     </Table>
                   ) : (
                     <p className="text-sm text-muted-foreground">
-                      No versions.
+                      <TranslatedText text="No versions." />
                     </p>
                   )}
                 </div>
@@ -128,7 +134,9 @@ export default function EntitlementDetailPage(props: SessionPageProps) {
               {entitlement.editPath && (
                 <div className="flex justify-end pt-6">
                   <Button asChild>
-                    <SmartLink href={entitlement.editPath}>Edit</SmartLink>
+                    <SmartLink href={entitlement.editPath}>
+                      <TranslatedText text="Edit" />
+                    </SmartLink>
                   </Button>
                 </div>
               )}

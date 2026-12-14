@@ -6,6 +6,8 @@
  *   OF THE PROGRAM CONSTITUTES RECIPIENT'S ACCEPTANCE OF THIS AGREEMENT.
  */
 
+import { useTranslation } from "react-i18next";
+import { TranslatedText } from "../i18n/TranslatedText";
 import type { FormEvent } from "react";
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
@@ -64,6 +66,7 @@ import {
 import { Ratings } from "../components/ui/ratings";
 
 export default function TicketWorkbenchFormPage(props: SessionPageProps) {
+  const { t } = useTranslation();
   void props;
   const navigate = useNavigate();
 
@@ -191,10 +194,10 @@ export default function TicketWorkbenchFormPage(props: SessionPageProps) {
       setSaveState({
         saving: false,
         error:
-          error instanceof Error ? error.message : "Unable to save ticket.",
+          error instanceof Error ? error.message : t("Unable to save ticket."),
       });
       toast.error(
-        error instanceof Error ? error.message : "Unable to save ticket.",
+        error instanceof Error ? error.message : t("Unable to save ticket."),
       );
       return;
     } finally {
@@ -210,16 +213,18 @@ export default function TicketWorkbenchFormPage(props: SessionPageProps) {
     try {
       setSaveState({ saving: true, error: "" });
       const response = await postForm(`/tickets/${id}/delete`, []);
-      toast.success("Ticket deleted.");
+      toast.success(t("Ticket deleted."));
       navigate(await resolvePostRedirectPath(response, "/tickets"));
     } catch (error: unknown) {
       setSaveState({
         saving: false,
         error:
-          error instanceof Error ? error.message : "Unable to delete ticket.",
+          error instanceof Error
+            ? error.message
+            : t("Unable to delete ticket."),
       });
       toast.error(
-        error instanceof Error ? error.message : "Unable to delete ticket.",
+        error instanceof Error ? error.message : t("Unable to delete ticket."),
       );
       return;
     } finally {
@@ -231,7 +236,7 @@ export default function TicketWorkbenchFormPage(props: SessionPageProps) {
   return (
     <section className="w-full mt-4">
       <PageHeader
-        title={bootstrap?.title || "Ticket form"}
+        title={t(bootstrap?.title || "Ticket form")}
         actions={
           id ? (
             <AlertDialog>
@@ -241,24 +246,27 @@ export default function TicketWorkbenchFormPage(props: SessionPageProps) {
                   variant="destructive"
                   disabled={saveState.saving}
                 >
-                  Delete ticket
+                  <TranslatedText text="Delete ticket" />
                 </Button>
               </AlertDialogTrigger>
               <AlertDialogContent>
                 <AlertDialogHeader>
-                  <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                  <AlertDialogTitle>
+                    <TranslatedText text="Are you sure?" />
+                  </AlertDialogTitle>
                   <AlertDialogDescription>
-                    This action cannot be undone. This will permanently delete
-                    this ticket.
+                    <TranslatedText text="This action cannot be undone. This will permanently delete this ticket." />{" "}
                   </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
-                  <AlertDialogCancel>Cancel</AlertDialogCancel>
+                  <AlertDialogCancel>
+                    <TranslatedText text="Cancel" />
+                  </AlertDialogCancel>
                   <AlertDialogAction
                     onClick={deleteTicket}
                     className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
                   >
-                    Delete
+                    <TranslatedText text="Delete" />
                   </AlertDialogAction>
                 </AlertDialogFooter>
               </AlertDialogContent>
@@ -269,7 +277,7 @@ export default function TicketWorkbenchFormPage(props: SessionPageProps) {
 
       <DataState
         state={bootstrapState}
-        emptyMessage="Unable to load the ticket form."
+        emptyMessage={t("Unable to load the ticket form.")}
       >
         {bootstrap && formState && (
           <form className="space-y-6 pb-20" onSubmit={submit}>
@@ -280,7 +288,8 @@ export default function TicketWorkbenchFormPage(props: SessionPageProps) {
               <CardContent className="grid gap-6">
                 <Field>
                   <FieldLabel>
-                    Title <span className="text-destructive">*</span>
+                    <TranslatedText text="Title" />{" "}
+                    <span className="text-destructive">*</span>
                   </FieldLabel>
                   <Input
                     value={formState.title}
@@ -294,7 +303,9 @@ export default function TicketWorkbenchFormPage(props: SessionPageProps) {
 
                 <div className="grid gap-6 md:grid-cols-2">
                   <Field>
-                    <FieldLabel>Status</FieldLabel>
+                    <FieldLabel>
+                      <TranslatedText text="Status" />
+                    </FieldLabel>
                     <Select
                       value={formState.status || undefined}
                       onValueChange={(value) =>
@@ -302,7 +313,7 @@ export default function TicketWorkbenchFormPage(props: SessionPageProps) {
                       }
                     >
                       <SelectTrigger className="w-full" data-shortcut-index="2">
-                        <SelectValue placeholder="Select status" />
+                        <SelectValue placeholder={t("Select status")} />
                       </SelectTrigger>
                       <SelectContent>
                         {SUPPORT_TICKET_STATUSES.filter(
@@ -316,7 +327,9 @@ export default function TicketWorkbenchFormPage(props: SessionPageProps) {
                     </Select>
                   </Field>
                   <Field>
-                    <FieldLabel>Company</FieldLabel>
+                    <FieldLabel>
+                      <TranslatedText text="Company" />
+                    </FieldLabel>
                     <Select
                       value={formState.companyId || undefined}
                       onValueChange={(value) =>
@@ -334,7 +347,7 @@ export default function TicketWorkbenchFormPage(props: SessionPageProps) {
                       }
                     >
                       <SelectTrigger className="w-full" data-shortcut-index="3">
-                        <SelectValue placeholder="Select company" />
+                        <SelectValue placeholder={t("Select company")} />
                       </SelectTrigger>
                       <SelectContent>
                         {(bootstrap.companies || []).map(
@@ -351,7 +364,9 @@ export default function TicketWorkbenchFormPage(props: SessionPageProps) {
                     </Select>
                   </Field>
                   <Field>
-                    <FieldLabel>Entitlement</FieldLabel>
+                    <FieldLabel>
+                      <TranslatedText text="Entitlement" />
+                    </FieldLabel>
                     <Select
                       value={formState.companyEntitlementId || undefined}
                       onValueChange={(value) =>
@@ -359,7 +374,7 @@ export default function TicketWorkbenchFormPage(props: SessionPageProps) {
                       }
                     >
                       <SelectTrigger className="w-full" data-shortcut-index="4">
-                        <SelectValue placeholder="Select entitlement" />
+                        <SelectValue placeholder={t("Select entitlement")} />
                       </SelectTrigger>
                       <SelectContent>
                         {(bootstrap.entitlements || []).map(
@@ -376,7 +391,9 @@ export default function TicketWorkbenchFormPage(props: SessionPageProps) {
                     </Select>
                   </Field>
                   <Field>
-                    <FieldLabel>Category</FieldLabel>
+                    <FieldLabel>
+                      <TranslatedText text="Category" />
+                    </FieldLabel>
                     <Select
                       value={formState.categoryId || undefined}
                       onValueChange={(value) =>
@@ -384,7 +401,7 @@ export default function TicketWorkbenchFormPage(props: SessionPageProps) {
                       }
                     >
                       <SelectTrigger className="w-full" data-shortcut-index="5">
-                        <SelectValue placeholder="Select category" />
+                        <SelectValue placeholder={t("Select category")} />
                       </SelectTrigger>
                       <SelectContent>
                         {(bootstrap.categories || []).map(
@@ -401,7 +418,9 @@ export default function TicketWorkbenchFormPage(props: SessionPageProps) {
                     </Select>
                   </Field>
                   <Field>
-                    <FieldLabel>Affects version</FieldLabel>
+                    <FieldLabel>
+                      <TranslatedText text="Affects version" />
+                    </FieldLabel>
                     <Select
                       value={formState.affectsVersionId || undefined}
                       onValueChange={(value) =>
@@ -409,7 +428,7 @@ export default function TicketWorkbenchFormPage(props: SessionPageProps) {
                       }
                     >
                       <SelectTrigger className="w-full" data-shortcut-index="6">
-                        <SelectValue placeholder="Select version" />
+                        <SelectValue placeholder={t("Select version")} />
                       </SelectTrigger>
                       <SelectContent>
                         {(bootstrap.versions || []).map(
@@ -426,7 +445,9 @@ export default function TicketWorkbenchFormPage(props: SessionPageProps) {
                     </Select>
                   </Field>
                   <Field>
-                    <FieldLabel>Resolved version</FieldLabel>
+                    <FieldLabel>
+                      <TranslatedText text="Resolved version" />
+                    </FieldLabel>
                     <Select
                       value={formState.resolvedVersionId || undefined}
                       onValueChange={(value) =>
@@ -434,7 +455,7 @@ export default function TicketWorkbenchFormPage(props: SessionPageProps) {
                       }
                     >
                       <SelectTrigger className="w-full" data-shortcut-index="7">
-                        <SelectValue placeholder="Select version" />
+                        <SelectValue placeholder={t("Select version")} />
                       </SelectTrigger>
                       <SelectContent>
                         {(bootstrap.versions || []).map(
@@ -453,7 +474,9 @@ export default function TicketWorkbenchFormPage(props: SessionPageProps) {
                 </div>
 
                 <Field>
-                  <FieldLabel>External issue</FieldLabel>
+                  <FieldLabel>
+                    <TranslatedText text="External issue" />
+                  </FieldLabel>
                   <Input
                     value={formState.externalIssueLink}
                     onChange={(event) =>
@@ -493,7 +516,9 @@ export default function TicketWorkbenchFormPage(props: SessionPageProps) {
             {bootstrap.edit && bootstrap.ticket?.rating != null && (
               <Card>
                 <CardHeader>
-                  <CardTitle>Rating</CardTitle>
+                  <CardTitle>
+                    <TranslatedText text="Rating" />
+                  </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
                   <Ratings value={bootstrap.ticket.rating} variant="yellow" />
@@ -509,7 +534,9 @@ export default function TicketWorkbenchFormPage(props: SessionPageProps) {
             {bootstrap.edit && (
               <Card>
                 <CardHeader>
-                  <CardTitle>Messages</CardTitle>
+                  <CardTitle>
+                    <TranslatedText text="Messages" />
+                  </CardTitle>
                 </CardHeader>
                 <CardContent>
                   <ul className="space-y-3">
@@ -520,18 +547,18 @@ export default function TicketWorkbenchFormPage(props: SessionPageProps) {
                         </strong>{" "}
                         {message.isPublic === false && (
                           <span className="font-medium text-muted-foreground">
-                            (Private)
+                            <TranslatedText text="(Private)" />{" "}
                           </span>
                         )}{" "}
                         <span className="text-muted-foreground">
-                          - {message.body || "No message body"}
+                          - {message.body || t("No message body")}
                         </span>
                       </li>
                     ))}
                     {(!bootstrap.messages ||
                       bootstrap.messages.length === 0) && (
                       <li className="text-sm text-muted-foreground italic">
-                        No messages yet.
+                        <TranslatedText text="No messages yet." />
                       </li>
                     )}
                   </ul>
@@ -548,10 +575,10 @@ export default function TicketWorkbenchFormPage(props: SessionPageProps) {
             <div className="flex items-center justify-end space-x-3 pt-4">
               <Button type="submit" disabled={saveState.saving}>
                 {saveState.saving
-                  ? "Saving..."
+                  ? t("Saving...")
                   : bootstrap.edit
-                    ? "Save"
-                    : "Create"}
+                    ? t("Save")
+                    : t("Create")}
               </Button>
             </div>
           </form>

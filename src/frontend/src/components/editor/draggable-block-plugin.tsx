@@ -6,6 +6,8 @@
  *   OF THE PROGRAM CONSTITUTES RECIPIENT'S ACCEPTANCE OF THIS AGREEMENT.
  */
 
+import { TranslatedText } from "../../i18n/TranslatedText";
+import { useTranslation } from "react-i18next";
 import {
   type JSX,
   useCallback,
@@ -68,6 +70,7 @@ export function DraggableBlockPlugin({
     queryString: string;
   }) => Array<ComponentPickerOption>;
 }): JSX.Element | null {
+  const { t } = useTranslation();
   const [editor] = useLexicalComposerContext();
   const [modal, showModal] = useEditorModal();
   const menuRef = useRef<HTMLDivElement>(null);
@@ -227,12 +230,15 @@ export function DraggableBlockPlugin({
             >
               <Command>
                 <CommandInput
-                  placeholder="Filter blocks..."
+                  placeholder={t("Filter blocks...")}
                   value={queryString}
                   onValueChange={setQueryString}
                 />
                 <CommandList>
-                  <CommandEmpty>No results found.</CommandEmpty>
+                  <CommandEmpty>
+                    {" "}
+                    <TranslatedText text="No results found." />{" "}
+                  </CommandEmpty>
                   <CommandGroup>
                     {options.map((option, i) => (
                       <CommandItem
@@ -272,7 +278,7 @@ export function DraggableBlockPlugin({
             <Button
               variant="ghost"
               size="icon-xs"
-              title="Click to add below (Alt/Ctrl: add above)"
+              title={t("Click to add below (Alt/Ctrl: add above)")}
               className="h-5 w-5 cursor-pointer rounded-sm text-muted-foreground hover:bg-accent hover:text-foreground"
               onClick={openComponentPicker}
             >

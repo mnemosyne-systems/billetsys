@@ -6,6 +6,8 @@
  *   OF THE PROGRAM CONSTITUTES RECIPIENT'S ACCEPTANCE OF THIS AGREEMENT.
  */
 
+import { useTranslation } from "react-i18next";
+import { TranslatedText } from "../i18n/TranslatedText";
 import { Link } from "react-router-dom";
 import DataState from "../components/common/DataState";
 import PaginationControls from "../components/common/PaginationControls";
@@ -42,6 +44,7 @@ const SORT_CONFIGS = [
 ];
 
 export default function LevelsPage({ sessionState }: SessionPageProps) {
+  const { t } = useTranslation();
   const levelsState = useJson<CollectionResponse<LevelRecord>>("/api/levels");
 
   const defaultPageSize = sessionState.data?.defaultPageSize ?? undefined;
@@ -73,17 +76,19 @@ export default function LevelsPage({ sessionState }: SessionPageProps) {
   return (
     <section className="w-full mt-4">
       <PageHeader
-        title="Levels"
+        title={t("Levels")}
         actions={
           <Button asChild>
-            <SmartLink href="/levels/new">Create</SmartLink>
+            <SmartLink href="/levels/new">
+              <TranslatedText text="Create" />
+            </SmartLink>
           </Button>
         }
       />
 
       <DataState
         state={levelsState}
-        emptyMessage="No levels are available yet."
+        emptyMessage={t("No levels are available yet.")}
       >
         <div className="flex items-center justify-between mb-4">
           <SortDropdown
@@ -113,14 +118,15 @@ export default function LevelsPage({ sessionState }: SessionPageProps) {
                   />
                 </div>
                 <p className="text-sm text-muted-foreground mt-3 line-clamp-2">
-                  {level.descriptionPreview || "No description"}
+                  {level.descriptionPreview || t("No description")}
                 </p>
                 <p className="text-sm text-muted-foreground mt-2">
-                  Level {level.level} • {level.fromLabel} - {level.toLabel}
+                  <TranslatedText text="Level" /> {level.level} •{" "}
+                  {level.fromLabel} - {level.toLabel}
                 </p>
                 <p className="text-sm text-muted-foreground mt-1">
-                  {level.countryName || "No country"} •{" "}
-                  {level.timezoneName || "No time zone"}
+                  {level.countryName || t("No country")} •{" "}
+                  {level.timezoneName || t("No time zone")}
                 </p>
               </CardHeader>
             </Card>

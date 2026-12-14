@@ -6,6 +6,7 @@
  *   OF THE PROGRAM CONSTITUTES RECIPIENT'S ACCEPTANCE OF THIS AGREEMENT.
  */
 
+import { useTranslation } from "react-i18next";
 import { useCallback, useState } from "react";
 
 import { $isLinkNode, TOGGLE_LINK_COMMAND } from "@lexical/link";
@@ -29,6 +30,7 @@ export function LinkToolbarPlugin({
 }: {
   setIsLinkEditMode: (isEditMode: boolean) => void;
 }) {
+  const { t } = useTranslation();
   const { activeEditor } = useToolbarContext();
   const [isLink, setIsLink] = useState(false);
 
@@ -88,7 +90,7 @@ export function LinkToolbarPlugin({
     <Toggle
       variant={"outline"}
       size="sm"
-      aria-label="Toggle link"
+      aria-label={t("Toggle link")}
       onClick={insertLink}
     >
       <LinkIcon className="h-4 w-4" />

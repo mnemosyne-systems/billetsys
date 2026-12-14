@@ -6,6 +6,8 @@
  *   OF THE PROGRAM CONSTITUTES RECIPIENT'S ACCEPTANCE OF THIS AGREEMENT.
  */
 
+import { useTranslation } from "react-i18next";
+import { TranslatedText } from "../i18n/TranslatedText";
 import { useLocation, useNavigate } from "react-router-dom";
 import DataState from "../components/common/DataState";
 import PaginationControls from "../components/common/PaginationControls";
@@ -83,6 +85,7 @@ export default function DirectoryUsersPage({
   description = "",
   sessionState,
 }: DirectoryUsersPageProps) {
+  const { t } = useTranslation();
   const location = useLocation();
   const navigate = useNavigate();
   const companyId = new URLSearchParams(location.search).get("companyId") || "";
@@ -131,19 +134,21 @@ export default function DirectoryUsersPage({
         actions={
           directory?.createPath ? (
             <Button asChild>
-              <SmartLink href={directory.createPath}>Create</SmartLink>
+              <SmartLink href={directory.createPath}>
+                <TranslatedText text="Create" />
+              </SmartLink>
             </Button>
           ) : null
         }
       />
 
-      <DataState state={dataState} emptyMessage="No users are available.">
+      <DataState state={dataState} emptyMessage={t("No users are available.")}>
         <div className="grid gap-6">
           <div className="flex flex-wrap items-end gap-4">
             {directory?.showCompanySelector && (
               <div className="grid gap-1.5 max-w-xs">
                 <label className="text-sm font-medium leading-none text-[var(--color-header-bg)]">
-                  Company
+                  <TranslatedText text="Company" />
                 </label>
                 <Select
                   value={
@@ -155,7 +160,7 @@ export default function DirectoryUsersPage({
                   onValueChange={selectCompany}
                 >
                   <SelectTrigger className="w-full">
-                    <SelectValue placeholder="Select company" />
+                    <SelectValue placeholder={t("Select company")} />
                   </SelectTrigger>
                   <SelectContent position="popper">
                     {(directory.companies || []).map((company: NamedEntity) => (
@@ -204,7 +209,7 @@ export default function DirectoryUsersPage({
                             {user.displayName ||
                               user.fullName ||
                               user.username ||
-                              "User"}
+                              t("User")}
                           </span>
                         </SmartLink>
                       ) : (
@@ -218,7 +223,7 @@ export default function DirectoryUsersPage({
                           {user.displayName ||
                             user.fullName ||
                             user.username ||
-                            "User"}
+                            t("User")}
                         </span>
                       )}
                       {isInactive(user) && <InactiveIcon />}
@@ -233,11 +238,11 @@ export default function DirectoryUsersPage({
                       variant="secondary"
                       className="whitespace-nowrap font-normal"
                     >
-                      {user.typeLabel || user.type || "User"}
+                      {user.typeLabel || user.type || t("User")}
                     </Badge>
                   </div>
                   <p className="text-sm text-muted-foreground mt-3 line-clamp-2">
-                    {user.email || "No email"}
+                    {user.email || t("No email")}
                   </p>
                   <p className="text-sm text-muted-foreground mt-1">
                     @{user.username || "unknown"}
@@ -249,7 +254,7 @@ export default function DirectoryUsersPage({
 
           {(!directory?.items || directory.items.length === 0) && (
             <p className="text-muted-foreground">
-              No users are available for the selected company.
+              <TranslatedText text="No users are available for the selected company." />
             </p>
           )}
 

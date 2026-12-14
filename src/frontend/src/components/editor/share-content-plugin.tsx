@@ -6,6 +6,8 @@
  *   OF THE PROGRAM CONSTITUTES RECIPIENT'S ACCEPTANCE OF THIS AGREEMENT.
  */
 
+import { TranslatedText } from "../../i18n/TranslatedText";
+import { useTranslation } from "react-i18next";
 import { useEffect } from "react";
 
 import {
@@ -28,6 +30,7 @@ import {
 } from "@/components/ui/tooltip";
 
 export function ShareContentPlugin() {
+  const { t } = useTranslation();
   const [editor] = useLexicalComposerContext();
   async function shareDoc(doc: SerializedDocument): Promise<void> {
     const url = new URL(window.location.toString());
@@ -56,19 +59,22 @@ export function ShareContentPlugin() {
                 source: "editor",
               }),
             ).then(
-              () => toast.success("URL copied to clipboard"),
-              () => toast.error("URL could not be copied to clipboard"),
+              () => toast.success(t("URL copied to clipboard")),
+              () => toast.error(t("URL could not be copied to clipboard")),
             )
           }
-          title="Share"
-          aria-label="Share Playground link to current editor state"
+          title={t("Share")}
+          aria-label={t("Share Playground link to current editor state")}
           size={"sm"}
           className="p-2"
         >
           <SendIcon className="size-4" />
         </Button>
       </TooltipTrigger>
-      <TooltipContent>Share Content</TooltipContent>
+      <TooltipContent>
+        {" "}
+        <TranslatedText text="Share Content" />{" "}
+      </TooltipContent>
     </Tooltip>
   );
 }

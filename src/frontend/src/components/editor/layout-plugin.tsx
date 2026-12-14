@@ -6,6 +6,7 @@
  *   OF THE PROGRAM CONSTITUTES RECIPIENT'S ACCEPTANCE OF THIS AGREEMENT.
  */
 
+import { TranslatedText } from "../../i18n/TranslatedText";
 import { type JSX, useEffect, useState } from "react";
 
 import { useLexicalComposerContext } from "@lexical/react/LexicalComposerContext";
@@ -91,7 +92,10 @@ export function InsertLayoutDialog({
           ))}
         </SelectContent>
       </Select>
-      <Button onClick={onClick}>Insert</Button>
+      <Button onClick={onClick}>
+        {" "}
+        <TranslatedText text="Insert" />{" "}
+      </Button>
     </>
   );
 }

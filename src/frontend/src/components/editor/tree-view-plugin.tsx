@@ -6,6 +6,7 @@
  *   OF THE PROGRAM CONSTITUTES RECIPIENT'S ACCEPTANCE OF THIS AGREEMENT.
  */
 
+import { TranslatedText } from "../../i18n/TranslatedText";
 import type { JSX } from "react";
 
 import { useLexicalComposerContext } from "@lexical/react/LexicalComposerContext";
@@ -34,7 +35,10 @@ export function TreeViewPlugin(): JSX.Element {
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Tree View</DialogTitle>
+          <DialogTitle>
+            {" "}
+            <TranslatedText text="Tree View" />{" "}
+          </DialogTitle>
         </DialogHeader>
         <ScrollArea className="bg-foreground text-background h-96 overflow-hidden rounded-lg p-2">
           <TreeView

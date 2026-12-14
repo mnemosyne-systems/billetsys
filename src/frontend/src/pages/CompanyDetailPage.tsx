@@ -6,6 +6,8 @@
  *   OF THE PROGRAM CONSTITUTES RECIPIENT'S ACCEPTANCE OF THIS AGREEMENT.
  */
 
+import { useTranslation } from "react-i18next";
+import { TranslatedText } from "../i18n/TranslatedText";
 import { useParams } from "react-router-dom";
 import useJson from "../hooks/useJson";
 import DataState from "../components/common/DataState";
@@ -23,6 +25,7 @@ import { Field, FieldLabel } from "../components/ui/field";
 import { Input } from "../components/ui/input";
 
 export default function CompanyDetailPage(props: SessionPageProps) {
+  const { t } = useTranslation();
   void props;
   const { id } = useParams();
   const companyState = useJson<CompanyRecord>(
@@ -38,62 +41,62 @@ export default function CompanyDetailPage(props: SessionPageProps) {
 
   return (
     <section className="w-full mt-4">
-      <DataState state={companyState} emptyMessage="Company not found.">
+      <DataState state={companyState} emptyMessage={t("Company not found.")}>
         {company && (
           <>
-            <PageHeader title={company.name || "Company"} />
+            <PageHeader title={company.name || t("Company")} />
             <div className="grid gap-6 md:grid-cols-2">
               <Field>
                 <FieldLabel className="text-[var(--color-header-bg)]">
-                  Name
+                  <TranslatedText text="Name" />
                 </FieldLabel>
                 <Input value={company.name || "—"} readOnly />
               </Field>
               <Field>
                 <FieldLabel className="text-[var(--color-header-bg)]">
-                  Phone
+                  <TranslatedText text="Phone" />
                 </FieldLabel>
                 <Input value={company.phoneNumber || "—"} readOnly />
               </Field>
               <Field>
                 <FieldLabel className="text-[var(--color-header-bg)]">
-                  Country
+                  <TranslatedText text="Country" />
                 </FieldLabel>
                 <Input value={company.countryName || "—"} readOnly />
               </Field>
               <Field>
                 <FieldLabel className="text-[var(--color-header-bg)]">
-                  Time zone
+                  <TranslatedText text="Time zone" />
                 </FieldLabel>
                 <Input value={company.timezoneName || "—"} readOnly />
               </Field>
               <Field>
                 <FieldLabel className="text-[var(--color-header-bg)]">
-                  Address 1
+                  <TranslatedText text="Address 1" />
                 </FieldLabel>
                 <Input value={company.address1 || "—"} readOnly />
               </Field>
               <Field>
                 <FieldLabel className="text-[var(--color-header-bg)]">
-                  Address 2
+                  <TranslatedText text="Address 2" />
                 </FieldLabel>
                 <Input value={company.address2 || "—"} readOnly />
               </Field>
               <Field>
                 <FieldLabel className="text-[var(--color-header-bg)]">
-                  City
+                  <TranslatedText text="City" />
                 </FieldLabel>
                 <Input value={company.city || "—"} readOnly />
               </Field>
               <Field>
                 <FieldLabel className="text-[var(--color-header-bg)]">
-                  State
+                  <TranslatedText text="State" />
                 </FieldLabel>
                 <Input value={company.state || "—"} readOnly />
               </Field>
               <Field>
                 <FieldLabel className="text-[var(--color-header-bg)]">
-                  Zip
+                  <TranslatedText text="Zip" />
                 </FieldLabel>
                 <Input value={company.zip || "—"} readOnly />
               </Field>
@@ -101,7 +104,7 @@ export default function CompanyDetailPage(props: SessionPageProps) {
               <div className="md:col-span-2 grid gap-6 md:grid-cols-3">
                 <div className="bg-muted/30 p-5 rounded-lg border border-border">
                   <h3 className="mb-3 text-sm font-semibold text-[var(--color-header-bg)]">
-                    Superusers
+                    <TranslatedText text="Superusers" />
                   </h3>
                   <div className="text-sm">
                     <SelectableUserSummary users={sortedSuperusers} />
@@ -110,7 +113,7 @@ export default function CompanyDetailPage(props: SessionPageProps) {
 
                 <div className="bg-muted/30 p-5 rounded-lg border border-border">
                   <h3 className="mb-3 text-sm font-semibold text-[var(--color-header-bg)]">
-                    Users
+                    <TranslatedText text="Users" />
                   </h3>
                   <div className="text-sm">
                     <SelectableUserSummary users={sortedUsers} />
@@ -119,7 +122,7 @@ export default function CompanyDetailPage(props: SessionPageProps) {
 
                 <div className="bg-muted/30 p-5 rounded-lg border border-border">
                   <h3 className="mb-3 text-sm font-semibold text-[var(--color-header-bg)]">
-                    TAMs
+                    <TranslatedText text="TAMs" />
                   </h3>
                   <div className="text-sm">
                     <SelectableUserSummary users={sortedTams} />
@@ -129,7 +132,7 @@ export default function CompanyDetailPage(props: SessionPageProps) {
 
               <div className="md:col-span-2 bg-muted/30 p-5 rounded-lg">
                 <h3 className="mb-3 text-sm font-semibold text-[var(--color-header-bg)]">
-                  Entitlements
+                  <TranslatedText text="Entitlements" />
                 </h3>
                 <div>
                   {sortedEntitlements.length === 0 ? (
@@ -159,7 +162,7 @@ export default function CompanyDetailPage(props: SessionPageProps) {
               <div className="flex justify-end pt-6">
                 <Button asChild>
                   <SmartLink href={`/companies/${company.id}/edit`}>
-                    Edit
+                    <TranslatedText text="Edit" />
                   </SmartLink>
                 </Button>
               </div>

@@ -6,6 +6,8 @@
  *   OF THE PROGRAM CONSTITUTES RECIPIENT'S ACCEPTANCE OF THIS AGREEMENT.
  */
 
+import { useTranslation } from "react-i18next";
+import { TranslatedText } from "../i18n/TranslatedText";
 import type { ComponentProps, FormEvent } from "react";
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
@@ -84,6 +86,7 @@ export default function DirectoryUserFormPage({
   bootstrapBase,
   navigateFallback,
 }: DirectoryUserFormPageProps) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
 
   const { id } = useParams();
@@ -189,9 +192,9 @@ export default function DirectoryUserFormPage({
     ) {
       setSaveState({
         saving: false,
-        error: "Password and verify password must match.",
+        error: t("Password and verify password must match."),
       });
-      toast.error("Password and verify password must match.");
+      toast.error(t("Password and verify password must match."));
       return;
     }
     if (!submissionGuard.tryEnter()) {
@@ -231,10 +234,11 @@ export default function DirectoryUserFormPage({
     } catch (error: unknown) {
       setSaveState({
         saving: false,
-        error: error instanceof Error ? error.message : "Unable to save user.",
+        error:
+          error instanceof Error ? error.message : t("Unable to save user."),
       });
       toast.error(
-        error instanceof Error ? error.message : "Unable to save user.",
+        error instanceof Error ? error.message : t("Unable to save user."),
       );
       return;
     } finally {
@@ -255,7 +259,7 @@ export default function DirectoryUserFormPage({
     try {
       setSaveState({ saving: true, error: "" });
       const response = await postForm(`${bootstrap.submitPath}/delete`, []);
-      toast.success("User deleted.");
+      toast.success(t("User deleted."));
       navigate(
         await resolvePostRedirectPath(
           response,
@@ -266,10 +270,10 @@ export default function DirectoryUserFormPage({
       setSaveState({
         saving: false,
         error:
-          error instanceof Error ? error.message : "Unable to delete user.",
+          error instanceof Error ? error.message : t("Unable to delete user."),
       });
       toast.error(
-        error instanceof Error ? error.message : "Unable to delete user.",
+        error instanceof Error ? error.message : t("Unable to delete user."),
       );
       return;
     } finally {
@@ -294,7 +298,7 @@ export default function DirectoryUserFormPage({
 
       <DataState
         state={bootstrapState}
-        emptyMessage="Unable to load the user form."
+        emptyMessage={t("Unable to load the user form.")}
       >
         {formState && bootstrap && (
           <div>
@@ -302,7 +306,8 @@ export default function DirectoryUserFormPage({
               <div className="grid gap-6 sm:grid-cols-2">
                 <Field>
                   <FieldLabel className="text-[var(--color-header-bg)]">
-                    Username <span className="text-destructive">*</span>
+                    <TranslatedText text="Username" />{" "}
+                    <span className="text-destructive">*</span>
                   </FieldLabel>
                   <Input
                     value={formState.name}
@@ -316,7 +321,7 @@ export default function DirectoryUserFormPage({
                 </Field>
                 <Field>
                   <FieldLabel className="text-[var(--color-header-bg)]">
-                    Full name
+                    <TranslatedText text="Full name" />
                   </FieldLabel>
                   <Input
                     value={formState.fullName}
@@ -328,7 +333,8 @@ export default function DirectoryUserFormPage({
                 </Field>
                 <Field>
                   <FieldLabel className="text-[var(--color-header-bg)]">
-                    Email <span className="text-destructive">*</span>
+                    <TranslatedText text="Email" />{" "}
+                    <span className="text-destructive">*</span>
                   </FieldLabel>
                   <Input
                     type="email"
@@ -342,7 +348,7 @@ export default function DirectoryUserFormPage({
                 </Field>
                 <Field>
                   <FieldLabel className="text-[var(--color-header-bg)]">
-                    Social
+                    <TranslatedText text="Social" />
                   </FieldLabel>
                   <Input
                     value={formState.social}
@@ -353,7 +359,7 @@ export default function DirectoryUserFormPage({
                 </Field>
                 <Field>
                   <FieldLabel className="text-[var(--color-header-bg)]">
-                    Phone number
+                    <TranslatedText text="Phone number" />
                   </FieldLabel>
                   <PhoneInput
                     key={selectedPhoneCountry || "US"}
@@ -366,7 +372,7 @@ export default function DirectoryUserFormPage({
                 </Field>
                 <Field>
                   <FieldLabel className="text-[var(--color-header-bg)]">
-                    Extension
+                    <TranslatedText text="Extension" />
                   </FieldLabel>
                   <Input
                     value={formState.phoneExtension}
@@ -377,7 +383,7 @@ export default function DirectoryUserFormPage({
                 </Field>
                 <Field>
                   <FieldLabel className="text-[var(--color-header-bg)]">
-                    Country
+                    <TranslatedText text="Country" />
                   </FieldLabel>
                   <CountryDropdown
                     defaultValue={
@@ -419,7 +425,7 @@ export default function DirectoryUserFormPage({
                 </Field>
                 <Field>
                   <FieldLabel className="text-[var(--color-header-bg)]">
-                    Time zone
+                    <TranslatedText text="Time zone" />
                   </FieldLabel>
                   <Select
                     value={formState.timezoneId || undefined}
@@ -428,7 +434,7 @@ export default function DirectoryUserFormPage({
                     }
                   >
                     <SelectTrigger className="w-full">
-                      <SelectValue placeholder="Select time zone" />
+                      <SelectValue placeholder={t("Select time zone")} />
                     </SelectTrigger>
                     <SelectContent>
                       {(bootstrap.timezones || []).map(
@@ -446,7 +452,8 @@ export default function DirectoryUserFormPage({
                 </Field>
                 <Field>
                   <FieldLabel className="text-[var(--color-header-bg)]">
-                    Type <span className="text-destructive">*</span>
+                    <TranslatedText text="Type" />{" "}
+                    <span className="text-destructive">*</span>
                   </FieldLabel>
                   <Select
                     value={formState.type || undefined}
@@ -454,7 +461,7 @@ export default function DirectoryUserFormPage({
                     required
                   >
                     <SelectTrigger className="w-full">
-                      <SelectValue placeholder="Select a type" />
+                      <SelectValue placeholder={t("Select a type")} />
                     </SelectTrigger>
                     <SelectContent>
                       {(bootstrap.types || []).map((type: UserTypeOption) => (
@@ -467,7 +474,7 @@ export default function DirectoryUserFormPage({
                 </Field>
                 <Field>
                   <FieldLabel className="text-[var(--color-header-bg)]">
-                    Company
+                    <TranslatedText text="Company" />
                   </FieldLabel>
                   <Select
                     value={
@@ -489,15 +496,15 @@ export default function DirectoryUserFormPage({
                       <SelectValue
                         placeholder={
                           allowUnassignedCompany
-                            ? "Unassigned"
-                            : "Select company"
+                            ? t("Unassigned")
+                            : t("Select company")
                         }
                       />
                     </SelectTrigger>
                     <SelectContent>
                       {!bootstrap.companyLocked && allowUnassignedCompany && (
                         <SelectItem value={UNASSIGNED_COMPANY_VALUE}>
-                          Unassigned
+                          <TranslatedText text="Unassigned" />
                         </SelectItem>
                       )}
                       {(bootstrap.companies || []).map(
@@ -516,7 +523,7 @@ export default function DirectoryUserFormPage({
                 {showActiveField && (
                   <Field>
                     <FieldLabel className="text-[var(--color-header-bg)]">
-                      Active
+                      <TranslatedText text="Active" />
                     </FieldLabel>
                     <div className="flex items-center gap-3">
                       <Switch
@@ -524,14 +531,14 @@ export default function DirectoryUserFormPage({
                         onCheckedChange={(checked) =>
                           updateFormState("active", checked)
                         }
-                        aria-label="Active status"
+                        aria-label={t("Active status")}
                       />
                       <span className="text-sm text-muted-foreground">
-                        {formState.active ? "Active" : "Inactive"}
+                        {formState.active ? t("Active") : t("Inactive")}
                       </span>
                     </div>
                     <FieldDescription>
-                      Inactive users cannot sign in.
+                      <TranslatedText text="Inactive users cannot sign in." />
                     </FieldDescription>
                   </Field>
                 )}
@@ -539,11 +546,9 @@ export default function DirectoryUserFormPage({
                   <div className="sm:col-span-2">
                     <p className="text-sm text-muted-foreground bg-muted/50 p-4 rounded-md border border-border">
                       <strong className="text-foreground font-medium">
-                        Note:
+                        <TranslatedText text="Note:" />
                       </strong>{" "}
-                      External Contributors do not require passwords because
-                      they authenticate exclusively via email when interacting
-                      with tickets.
+                      <TranslatedText text="External Contributors do not require passwords because they authenticate exclusively via email when interacting with tickets." />{" "}
                     </p>
                   </div>
                 )}
@@ -555,7 +560,7 @@ export default function DirectoryUserFormPage({
                       }
                     >
                       <FieldLabel className="text-[var(--color-header-bg)]">
-                        Password{" "}
+                        <TranslatedText text="Password" />{" "}
                         {bootstrap.passwordRequired && (
                           <span className="text-destructive">*</span>
                         )}
@@ -570,14 +575,14 @@ export default function DirectoryUserFormPage({
                       />
                       {!bootstrap.passwordRequired && (
                         <FieldDescription>
-                          Leave blank to keep current password.
+                          <TranslatedText text="Leave blank to keep current password." />
                         </FieldDescription>
                       )}
                     </Field>
                     {bootstrap.passwordRequired && (
                       <Field>
                         <FieldLabel className="text-[var(--color-header-bg)]">
-                          Verify password{" "}
+                          <TranslatedText text="Verify password" />{" "}
                           <span className="text-destructive">*</span>
                         </FieldLabel>
                         <Input
@@ -617,24 +622,27 @@ export default function DirectoryUserFormPage({
                           disabled={saveState.saving}
                           className="mr-auto"
                         >
-                          Delete
+                          <TranslatedText text="Delete" />
                         </Button>
                       </AlertDialogTrigger>
                       <AlertDialogContent>
                         <AlertDialogHeader>
-                          <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                          <AlertDialogTitle>
+                            <TranslatedText text="Are you sure?" />
+                          </AlertDialogTitle>
                           <AlertDialogDescription>
-                            This action cannot be undone. This will permanently
-                            delete this user.
+                            <TranslatedText text="This action cannot be undone. This will permanently delete this user." />{" "}
                           </AlertDialogDescription>
                         </AlertDialogHeader>
                         <AlertDialogFooter>
-                          <AlertDialogCancel>Cancel</AlertDialogCancel>
+                          <AlertDialogCancel>
+                            <TranslatedText text="Cancel" />
+                          </AlertDialogCancel>
                           <AlertDialogAction
                             onClick={deleteUser}
                             className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
                           >
-                            Delete
+                            <TranslatedText text="Delete" />
                           </AlertDialogAction>
                         </AlertDialogFooter>
                       </AlertDialogContent>
@@ -642,12 +650,12 @@ export default function DirectoryUserFormPage({
                   )}
                 <Button type="submit" disabled={saveState.saving}>
                   {saveState.saving
-                    ? "Saving..."
+                    ? t("Saving...")
                     : isAdminCreate
-                      ? "Create"
+                      ? t("Create")
                       : isEdit
-                        ? "Save"
-                        : "Create"}
+                        ? t("Save")
+                        : t("Create")}
                 </Button>
               </div>
               {saveState.error && (

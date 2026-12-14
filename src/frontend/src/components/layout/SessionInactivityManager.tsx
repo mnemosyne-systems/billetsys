@@ -6,6 +6,8 @@
  *   OF THE PROGRAM CONSTITUTES RECIPIENT'S ACCEPTANCE OF THIS AGREEMENT.
  */
 
+import { useTranslation } from "react-i18next";
+import { TranslatedText } from "../../i18n/TranslatedText";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Session } from "../../types/app";
 import { useAuth } from "../../auth/useAuth";
@@ -36,6 +38,7 @@ function formatRemainingTime(totalSeconds: number): string {
 export default function SessionInactivityManager({
   session,
 }: SessionInactivityManagerProps) {
+  const { t } = useTranslation();
   const { keycloak } = useAuth();
   const timeoutSeconds =
     session?.inactivityTimeoutSeconds || DEFAULT_TIMEOUT_SECONDS;
@@ -176,11 +179,15 @@ export default function SessionInactivityManager({
     <AlertDialog open={warningOpen}>
       <AlertDialogContent size="sm">
         <AlertDialogHeader>
-          <AlertDialogTitle>Session expiring soon</AlertDialogTitle>
+          <AlertDialogTitle>
+            {" "}
+            <TranslatedText text="Session expiring soon" />{" "}
+          </AlertDialogTitle>
           <AlertDialogDescription>
-            Your session will expire after 1 hour of inactivity. You will be
-            signed out in {formatRemainingTime(secondsRemaining)} unless you
-            stay active.
+            {t(
+              "Your session will expire after 1 hour of inactivity. You will be signed out in {{time}} unless you stay active.",
+              { time: formatRemainingTime(secondsRemaining) },
+            )}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
@@ -189,10 +196,10 @@ export default function SessionInactivityManager({
             variant="outline"
             onClick={() => void expireSession()}
           >
-            Sign out now
+            <TranslatedText text="Sign out now" />{" "}
           </Button>
           <Button type="button" onClick={() => recordActivity(true)}>
-            Stay signed in
+            <TranslatedText text="Stay signed in" />{" "}
           </Button>
         </AlertDialogFooter>
       </AlertDialogContent>

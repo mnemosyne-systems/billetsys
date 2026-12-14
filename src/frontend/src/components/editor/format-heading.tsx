@@ -6,6 +6,7 @@
  *   OF THE PROGRAM CONSTITUTES RECIPIENT'S ACCEPTANCE OF THIS AGREEMENT.
  */
 
+import { useTranslation } from "react-i18next";
 import { $createHeadingNode, type HeadingTagType } from "@lexical/rich-text";
 import { $setBlocksType } from "@lexical/selection";
 import { $getSelection } from "lexical";
@@ -15,6 +16,7 @@ import { blockTypeToBlockName } from "@/components/editor/block-format-data";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 
 export function FormatHeading({ levels = [] }: { levels: HeadingTagType[] }) {
+  const { t } = useTranslation();
   const { activeEditor, blockType } = useToolbarContext();
 
   const formatHeading = (headingSize: HeadingTagType) => {
@@ -30,7 +32,7 @@ export function FormatHeading({ levels = [] }: { levels: HeadingTagType[] }) {
     <DropdownMenuItem key={level} onClick={() => formatHeading(level)}>
       <div className="flex items-center gap-1 font-normal">
         {blockTypeToBlockName[level].icon}
-        {blockTypeToBlockName[level].label}
+        {t(blockTypeToBlockName[level].label)}
       </div>
     </DropdownMenuItem>
   ));

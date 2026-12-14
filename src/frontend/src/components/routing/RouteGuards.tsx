@@ -6,6 +6,7 @@
  *   OF THE PROGRAM CONSTITUTES RECIPIENT'S ACCEPTANCE OF THIS AGREEMENT.
  */
 
+import { useTranslation } from "react-i18next";
 import type { ReactNode } from "react";
 import { Navigate, useLocation } from "react-router-dom";
 import LoadingSpinner from "../common/LoadingSpinner";
@@ -48,6 +49,7 @@ export function RequireRole({
   allowedRoles,
   children,
 }: RequireRoleProps) {
+  const { t } = useTranslation();
   if (sessionState.loading) {
     return <GuardLoading />;
   }
@@ -62,7 +64,7 @@ export function RequireRole({
     return (
       <StatusPage
         sessionState={sessionState}
-        title="Access denied"
+        title={t("Access denied")}
         message="You do not have permission to view this route in the React shell."
       />
     );

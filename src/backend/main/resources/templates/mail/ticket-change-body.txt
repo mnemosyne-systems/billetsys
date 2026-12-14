@@ -1,13 +1,13 @@
-Ticket: {ticket.name}
-Type: {eventType}
-Actor: {actorName}
-Status: {currentStatus}
-Previous status: {previousStatus}
+{labels.ticket}: {ticket.name}
+{labels.type}: {eventType}
+{labels.actor}: {actorName}
+{labels.status}: {currentStatus}
+{labels.previous}: {previousStatus}
 {#if message != null}
 
-Message:
+{labels.message}:
 {message.body}
 {/if}
 
 ---
-To add a comment or reply to this ticket, simply reply directly to this email.
+{labels.reply}

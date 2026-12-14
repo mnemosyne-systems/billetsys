@@ -6,6 +6,7 @@
  *   OF THE PROGRAM CONSTITUTES RECIPIENT'S ACCEPTANCE OF THIS AGREEMENT.
  */
 
+import { useTranslation } from "react-i18next";
 import { useState } from "react";
 
 import { $isLinkNode } from "@lexical/link";
@@ -69,6 +70,7 @@ export function ElementFormatToolbarPlugin({
 }: {
   separator?: boolean;
 }) {
+  const { t } = useTranslation();
   const { activeEditor } = useToolbarContext();
   const [elementFormat, setElementFormat] = useState<ElementFormatType>("left");
 
@@ -129,7 +131,7 @@ export function ElementFormatToolbarPlugin({
             value={value}
             variant={"outline"}
             size="sm"
-            aria-label={option.name}
+            aria-label={t(option.name)}
           >
             {option.icon}
           </ToggleGroupItem>
@@ -145,7 +147,7 @@ export function ElementFormatToolbarPlugin({
       >
         <ToggleGroupItem
           value="outdent"
-          aria-label="Outdent"
+          aria-label={t("Outdent")}
           variant={"outline"}
           size="sm"
         >
@@ -155,7 +157,7 @@ export function ElementFormatToolbarPlugin({
         <ToggleGroupItem
           value="indent"
           variant={"outline"}
-          aria-label="Indent"
+          aria-label={t("Indent")}
           size="sm"
         >
           <IndentIncreaseIcon className="size-4" />

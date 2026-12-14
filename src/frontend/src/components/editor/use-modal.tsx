@@ -6,6 +6,7 @@
  *   OF THE PROGRAM CONSTITUTES RECIPIENT'S ACCEPTANCE OF THIS AGREEMENT.
  */
 
+import { useTranslation } from "react-i18next";
 import { type JSX, useCallback, useMemo, useState } from "react";
 
 import {
@@ -19,6 +20,7 @@ export function useEditorModal(): [
   JSX.Element | null,
   (title: string, showModal: (onClose: () => void) => JSX.Element) => void,
 ] {
+  const { t } = useTranslation();
   const [modalContent, setModalContent] = useState<null | {
     closeOnClickOutside: boolean;
     content: JSX.Element;
@@ -38,13 +40,13 @@ export function useEditorModal(): [
       <Dialog open={true} onOpenChange={onClose}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>{title}</DialogTitle>
+            <DialogTitle>{t(title)}</DialogTitle>
           </DialogHeader>
           {content}
         </DialogContent>
       </Dialog>
     );
-  }, [modalContent, onClose]);
+  }, [modalContent, onClose, t]);
 
   const showModal = useCallback(
     (

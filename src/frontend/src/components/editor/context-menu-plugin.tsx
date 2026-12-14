@@ -6,6 +6,7 @@
  *   OF THE PROGRAM CONSTITUTES RECIPIENT'S ACCEPTANCE OF THIS AGREEMENT.
  */
 
+import { useTranslation } from "react-i18next";
 import type { JSX } from "react";
 import { useMemo } from "react";
 
@@ -37,11 +38,12 @@ import {
 } from "lucide-react";
 
 export function ContextMenuPlugin(): JSX.Element {
+  const { t } = useTranslation();
   const [editor] = useLexicalComposerContext();
 
   const items = useMemo(() => {
     return [
-      new NodeContextMenuOption(`Remove Link`, {
+      new NodeContextMenuOption(t("Remove Link"), {
         $onSelect: () => {
           editor.dispatchCommand(TOGGLE_LINK_COMMAND, null);
         },
@@ -52,21 +54,21 @@ export function ContextMenuPlugin(): JSX.Element {
       new NodeContextMenuSeparator({
         $showOn: (node: LexicalNode) => $isLinkNode(node.getParent()),
       }),
-      new NodeContextMenuOption(`Cut`, {
+      new NodeContextMenuOption(t("Cut"), {
         $onSelect: () => {
           editor.dispatchCommand(CUT_COMMAND, null);
         },
         disabled: false,
         icon: <Scissors className="h-4 w-4" />,
       }),
-      new NodeContextMenuOption(`Copy`, {
+      new NodeContextMenuOption(t("Copy"), {
         $onSelect: () => {
           editor.dispatchCommand(COPY_COMMAND, null);
         },
         disabled: false,
         icon: <Copy className="h-4 w-4" />,
       }),
-      new NodeContextMenuOption(`Paste`, {
+      new NodeContextMenuOption(t("Paste"), {
         $onSelect: () => {
           navigator.clipboard.read().then(async () => {
             const data = new DataTransfer();
@@ -79,7 +81,7 @@ export function ContextMenuPlugin(): JSX.Element {
               name: "clipboard-read",
             });
             if (permission.state === "denied") {
-              alert("Not allowed to paste from clipboard.");
+              alert(t("Not allowed to paste from clipboard."));
               return;
             }
 
@@ -98,7 +100,7 @@ export function ContextMenuPlugin(): JSX.Element {
         disabled: false,
         icon: <Clipboard className="h-4 w-4" />,
       }),
-      new NodeContextMenuOption(`Paste as Plain Text`, {
+      new NodeContextMenuOption(t("Paste as Plain Text"), {
         $onSelect: () => {
           navigator.clipboard.read().then(async () => {
             const permission = await navigator.permissions.query({
@@ -107,7 +109,7 @@ export function ContextMenuPlugin(): JSX.Element {
             });
 
             if (permission.state === "denied") {
-              alert("Not allowed to paste from clipboard.");
+              alert(t("Not allowed to paste from clipboard."));
               return;
             }
 
@@ -125,7 +127,7 @@ export function ContextMenuPlugin(): JSX.Element {
         icon: <ClipboardType className="h-4 w-4" />,
       }),
       new NodeContextMenuSeparator(),
-      new NodeContextMenuOption(`Delete Node`, {
+      new NodeContextMenuOption(t("Delete Node"), {
         $onSelect: () => {
           const selection = $getSelection();
           if ($isRangeSelection(selection)) {
@@ -148,7 +150,7 @@ export function ContextMenuPlugin(): JSX.Element {
         icon: <Trash2 className="h-4 w-4" />,
       }),
     ];
-  }, [editor]);
+  }, [editor, t]);
 
   return (
     <NodeContextMenuPlugin

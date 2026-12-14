@@ -6,6 +6,8 @@
  *   OF THE PROGRAM CONSTITUTES RECIPIENT'S ACCEPTANCE OF THIS AGREEMENT.
  */
 
+import { useTranslation } from "react-i18next";
+import { TranslatedText } from "../i18n/TranslatedText";
 import { Link } from "react-router-dom";
 import useJson from "../hooks/useJson";
 import useClientPagination from "../hooks/useClientPagination";
@@ -50,6 +52,7 @@ const SORT_CONFIGS = [
 ];
 
 export default function EntitlementsPage({ sessionState }: SessionPageProps) {
+  const { t } = useTranslation();
   const entitlementsState =
     useJson<CollectionResponse<EntitlementRecord>>("/api/entitlements");
 
@@ -82,17 +85,19 @@ export default function EntitlementsPage({ sessionState }: SessionPageProps) {
   return (
     <section className="w-full mt-4">
       <PageHeader
-        title="Entitlements"
+        title={t("Entitlements")}
         actions={
           <Button asChild>
-            <SmartLink href="/entitlements/new">Create</SmartLink>
+            <SmartLink href="/entitlements/new">
+              <TranslatedText text="Create" />
+            </SmartLink>
           </Button>
         }
       />
 
       <DataState
         state={entitlementsState}
-        emptyMessage="No entitlements are available yet."
+        emptyMessage={t("No entitlements are available yet.")}
       >
         <div className="flex items-center justify-between mb-4">
           <SortDropdown
@@ -119,7 +124,7 @@ export default function EntitlementsPage({ sessionState }: SessionPageProps) {
                   </Link>
                 </h3>
                 <p className="text-sm text-muted-foreground mt-2 line-clamp-2">
-                  {entitlement.descriptionPreview || "No description"}
+                  {entitlement.descriptionPreview || t("No description")}
                 </p>
                 <div className="flex flex-wrap gap-2 mt-3">
                   {sortedSupportLevels(entitlement.supportLevels).map(
@@ -138,7 +143,7 @@ export default function EntitlementsPage({ sessionState }: SessionPageProps) {
                   {(!entitlement.supportLevels ||
                     entitlement.supportLevels.length === 0) && (
                     <span className="text-sm text-muted-foreground">
-                      No levels
+                      <TranslatedText text="No levels" />
                     </span>
                   )}
                 </div>
