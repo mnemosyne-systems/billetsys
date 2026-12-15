@@ -114,6 +114,41 @@ mvn clean package
 
 only when you want to remove previous build output before packaging.
 
+## Database migrations
+
+Flyway applies versioned SQL scripts from `src/backend/main/resources/db/migration` at startup,
+before Hibernate validates the schema. Hibernate no longer creates or updates tables.
+
+An empty database runs `V1__initial_schema.sql`. An existing 0.4.0 database without Flyway history
+is automatically baselined at version 1, preserving its tables, records and identity counters.
+Later migrations run after that baseline. Back up the database before upgrading and retain the
+backup until the application has started successfully. If validation fails, investigate the
+schema mismatch before retrying. Do not enable Hibernate's `update` strategy or Flyway clean on
+an existing installation. Flyway clean is disabled outside tests.
+
+Reference data and installation defaults remain managed by `AppSeeder`. Sample users and
+tickets are created only when `billetsys.seed.sample-data=true`, as in development and tests.
+
+For a schema change, add the next `V<number>__description.sql` script alongside the entity
+change. Keep applied scripts unchanged, since Flyway checks their checksums. Make changes
+compatible with both PostgreSQL and the H2 test database, or provide database-specific scripts
+and locations when needed. Test upgrades with existing data as well as fresh installations.
+
+V2 adds the nullable `users.preferred_language` column used by localization (#267). It also
+accepts a column already created by Hibernate before Flyway was installed, keeping saved
+preferences intact. Existing null values retain the application's English fallback. V1 stays
+unchanged, so either feature can be installed first.
+
+Run `mvn -B test` with or without Docker. Application tests use an isolated H2 database,
+applying the same migrations before Hibernate validation. `DatabaseMigrationTest` additionally
+starts PostgreSQL 18 when a Docker-compatible container service is available; its three tests
+are skipped otherwise, including in the Docker-free Fedora cisys job. With Docker available,
+`mvn -B test -Dtest=DatabaseMigrationTest` verifies fresh schemas, populated 0.4.0 upgrades and
+adoption of existing language preferences. Check that these tests execute rather than skip
+when validating PostgreSQL migrations. Frozen release fixtures are under
+`src/backend/test/resources/db/legacy`. The test-only version 999 script checks that later
+migrations execute and is outside the production migration location.
+
 ## Frontend packaging
 
 The frontend source lives in `src/frontend`.
