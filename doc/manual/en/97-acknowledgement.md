@@ -30,6 +30,7 @@ manishpatel00 <manishpatel953249@gmail.com>
 
 ```
 Jesper Pedersen <jesper.pedersen@mnemosyne-systems.ai>
+R Sai Pranav <rajasaipranav0@gmail.com>
 ```
 
 ## Contributing
