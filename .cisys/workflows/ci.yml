@@ -1,0 +1,36 @@
+name: main
+container: fedora:44
+
+dependencies:
+  - name: Java
+    value: java-25-openjdk-devel
+  # Maven built against the same JDK, so it does not pull in another one.
+  - name: Maven
+    value: maven-openjdk25
+  - name: Node.js
+    value: nodejs24
+  - name: npm
+    value: nodejs24-npm
+
+environment:
+  - name: JAVA_HOME
+    value: /usr/lib/jvm/java-25-openjdk
+  # Plain log output: no colors or download progress.
+  - name: MAVEN_ARGS
+    value: --batch-mode --no-transfer-progress
+  # CI installs dependencies from the lockfile; it must not install Git hooks.
+  - name: HUSKY
+    value: "0"
+
+jobs:
+  # The tests use an in-memory H2 database, so no PostgreSQL is started.
+  - job: Test
+    steps:
+      - name: Install frontend
+        run: npm --prefix src/frontend ci
+      - name: Check frontend
+        run: npm --prefix src/frontend run check
+      - name: Build frontend
+        run: npm --prefix src/frontend run build
+      - name: Test
+        run: mvn test
