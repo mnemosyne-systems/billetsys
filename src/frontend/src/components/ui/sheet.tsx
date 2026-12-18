@@ -1,3 +1,4 @@
+import { TranslatedText } from "../../i18n/TranslatedText";
 import * as React from "react";
 import { Dialog as SheetPrimitive } from "radix-ui";
 
@@ -74,7 +75,10 @@ function SheetContent({
               size="icon-sm"
             >
               <XIcon />
-              <span className="sr-only">Close</span>
+              <span className="sr-only">
+                {" "}
+                <TranslatedText text="Close" />{" "}
+              </span>
             </Button>
           </SheetPrimitive.Close>
         )}

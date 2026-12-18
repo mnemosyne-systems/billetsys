@@ -6,6 +6,8 @@
  *   OF THE PROGRAM CONSTITUTES RECIPIENT'S ACCEPTANCE OF THIS AGREEMENT.
  */
 
+import { useTranslation } from "react-i18next";
+import { TranslatedText } from "../i18n/TranslatedText";
 import { Link } from "react-router-dom";
 import useJson from "../hooks/useJson";
 import useClientPagination from "../hooks/useClientPagination";
@@ -33,6 +35,7 @@ const SORT_CONFIGS = [
 ];
 
 export default function CompaniesPage({ sessionState }: SessionPageProps) {
+  const { t } = useTranslation();
   const companiesState =
     useJson<CollectionResponse<CompanyRecord>>("/api/companies");
 
@@ -65,13 +68,13 @@ export default function CompaniesPage({ sessionState }: SessionPageProps) {
   return (
     <section className="w-full mt-4">
       <PageHeader
-        title="Companies"
+        title={t("Companies")}
         actions={
           <Button asChild>
             <SmartLink
               href={companiesState.data?.createPath || "/companies/new"}
             >
-              Create
+              <TranslatedText text="Create" />
             </SmartLink>
           </Button>
         }
@@ -79,7 +82,7 @@ export default function CompaniesPage({ sessionState }: SessionPageProps) {
 
       <DataState
         state={companiesState}
-        emptyMessage="No companies are available yet."
+        emptyMessage={t("No companies are available yet.")}
       >
         <div className="flex items-center justify-between mb-4">
           <SortDropdown
@@ -108,12 +111,12 @@ export default function CompaniesPage({ sessionState }: SessionPageProps) {
                 <p className="text-sm text-muted-foreground mt-2">
                   {[company.countryName, company.timezoneName]
                     .filter(Boolean)
-                    .join(" • ") || "No locale configured"}
+                    .join(" • ") || t("No locale configured")}
                 </p>
                 <p className="text-sm text-muted-foreground mt-1">
-                  {company.superuserCount} superuser
-                  {company.superuserCount === 1 ? "" : "s"} •{" "}
-                  {company.userCount} users • {company.tamCount} TAMs
+                  {t("Superuser count", { count: company.superuserCount })} •{" "}
+                  {t("User count", { count: company.userCount })} •{" "}
+                  {t("TAM count", { count: company.tamCount })}
                 </p>
               </CardHeader>
             </Card>

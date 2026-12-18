@@ -306,52 +306,65 @@ export function validateAdvancedSearch(
 export function advancedSearchChips(
   draft: AdvancedSearchDraft,
   lookups: AdvancedSearchLookups = {},
+  translate: (label: string) => string = (label) => label,
 ): AdvancedSearchChip[] {
   const chips: AdvancedSearchChip[] = [];
   const query = draft.q.trim();
   if (query) {
-    chips.push({ id: "q", label: `Text: ${query}` });
+    chips.push({ id: "q", label: `${translate("Text")}: ${query}` });
   }
   for (const status of draft.statuses) {
-    chips.push({ id: `status:${status}`, label: `Status: ${status}` });
+    chips.push({
+      id: `status:${status}`,
+      label: `${translate("Status")}: ${translate(status)}`,
+    });
   }
   if (draft.categoryId) {
     chips.push({
       id: "categoryId",
-      label: `Category: ${nameFor(lookups.categories, draft.categoryId)}`,
+      label: `${translate("Category")}: ${nameFor(lookups.categories, draft.categoryId)}`,
     });
   }
   if (draft.companyId) {
     chips.push({
       id: "companyId",
-      label: `Company: ${nameFor(lookups.companies, draft.companyId)}`,
+      label: `${translate("Company")}: ${nameFor(lookups.companies, draft.companyId)}`,
     });
   }
   if (draft.entitlementName) {
     chips.push({
       id: "entitlementName",
-      label: `Entitlement: ${draft.entitlementName}`,
+      label: `${translate("Entitlement")}: ${draft.entitlementName}`,
     });
   }
   if (draft.levelName) {
-    chips.push({ id: "levelName", label: `Level: ${draft.levelName}` });
+    chips.push({
+      id: "levelName",
+      label: `${translate("Level")}: ${draft.levelName}`,
+    });
   }
   if (draft.supportUser) {
-    chips.push({ id: "supportUser", label: `Support: ${draft.supportUser}` });
+    chips.push({
+      id: "supportUser",
+      label: `${translate("Support")}: ${draft.supportUser}`,
+    });
   }
   if (draft.tamUser) {
-    chips.push({ id: "tamUser", label: `TAM: ${draft.tamUser}` });
+    chips.push({
+      id: "tamUser",
+      label: `${translate("TAM")}: ${draft.tamUser}`,
+    });
   }
   if (draft.affectsVersionId) {
     chips.push({
       id: "affectsVersionId",
-      label: `Affects: ${nameFor(lookups.versions, draft.affectsVersionId)}`,
+      label: `${translate("Affects")}: ${nameFor(lookups.versions, draft.affectsVersionId)}`,
     });
   }
   if (draft.resolvedVersionId) {
     chips.push({
       id: "resolvedVersionId",
-      label: `Resolved: ${nameFor(lookups.versions, draft.resolvedVersionId)}`,
+      label: `${translate("Resolved")}: ${nameFor(lookups.versions, draft.resolvedVersionId)}`,
     });
   }
   for (const [key, fromKey, toKey] of RANGE_KEYS) {
@@ -361,7 +374,7 @@ export function advancedSearchChips(
       const label = key.charAt(0).toUpperCase() + key.slice(1);
       chips.push({
         id: key,
-        label: `${label}: ${from || "…"} – ${to || "…"}`,
+        label: `${translate(label)}: ${from || "…"} – ${to || "…"}`,
       });
     }
   }

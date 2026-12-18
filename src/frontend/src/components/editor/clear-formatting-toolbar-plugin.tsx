@@ -6,6 +6,7 @@
  *   OF THE PROGRAM CONSTITUTES RECIPIENT'S ACCEPTANCE OF THIS AGREEMENT.
  */
 
+import { useTranslation } from "react-i18next";
 import { useCallback } from "react";
 
 import { $isDecoratorBlockNode } from "@lexical/react/LexicalDecoratorBlockNode";
@@ -25,6 +26,7 @@ import { useToolbarContext } from "@/components/editor/toolbar-context";
 import { Button } from "@/components/ui/button";
 
 export function ClearFormattingToolbarPlugin() {
+  const { t } = useTranslation();
   const { activeEditor } = useToolbarContext();
 
   const clearFormatting = useCallback(() => {
@@ -85,7 +87,7 @@ export function ClearFormattingToolbarPlugin() {
 
   return (
     <Button
-      aria-label="Clear formatting"
+      aria-label={t("Clear formatting")}
       variant={"outline"}
       size={"icon-sm"}
       onClick={clearFormatting}

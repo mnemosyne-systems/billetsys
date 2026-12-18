@@ -6,6 +6,7 @@
  *   OF THE PROGRAM CONSTITUTES RECIPIENT'S ACCEPTANCE OF THIS AGREEMENT.
  */
 
+import { TranslatedText } from "../../i18n/TranslatedText";
 import type { ChangeEvent } from "react";
 import type { AttachmentReference } from "../../types/domain";
 import { Input } from "../ui/input";
@@ -34,7 +35,10 @@ export default function AttachmentPicker({
 }: AttachmentPickerProps) {
   return (
     <Field className="w-full">
-      <FieldLabel className="text-muted-foreground">Attachments</FieldLabel>
+      <FieldLabel className="text-muted-foreground">
+        {" "}
+        <TranslatedText text="Attachments" />{" "}
+      </FieldLabel>
       <div className="grid gap-4 mt-2">
         <Input
           type="file"
@@ -65,7 +69,7 @@ export default function AttachmentPicker({
         {!!existingAttachments?.length && (
           <div className="mt-4">
             <h4 className="font-medium text-muted-foreground mb-3 text-sm">
-              Existing Attachments
+              <TranslatedText text="Existing Attachments" />{" "}
             </h4>
             <div className="flex flex-wrap gap-3">
               {existingAttachments.map((attachment) => (

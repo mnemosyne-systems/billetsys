@@ -37,6 +37,13 @@ Individual list views can still override this default using the rows-per-page se
 
 Users can also set a default order for [messages](#messages) within a ticket: **Newest first** (the default) or **Oldest first**. This preference is stored in the user profile and used as the starting order the next time a ticket is opened. It can still be changed per ticket using the sort control above the message list. 
 
+## Language preference
+
+Choose **English** or **Deutsch** in the profile's **Language** field and save the profile.
+The saved choice applies to the interface, ticket notifications and PDF exports.
+Each notification recipient receives the labels in their own selected language.
+Existing accounts use English, and the sign-in screen follows the browser language.
+
 ## Notification preferences
 
 Profile management also includes a user-level email format preference.

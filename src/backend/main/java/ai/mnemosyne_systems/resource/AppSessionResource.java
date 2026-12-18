@@ -67,9 +67,10 @@ public class AppSessionResource {
                     installationAdminRoleColor, installationSupportRoleColor, installationSuperuserRoleColor,
                     installationTamRoleColor, installationUserRoleColor, installationExternalRoleColor,
                     AuthHelper.INACTIVITY_TIMEOUT_SECONDS, AuthHelper.WARNING_LEAD_SECONDS, null, null, "/login",
-                    List.of(), List.of("The React shell now uses clean URLs for login, tickets, and admin pages.",
+                    List.of(),
+                    List.of("The React shell now uses clean URLs for login, tickets, and admin pages.",
                             "Sign in to see role-aware navigation."),
-                    accountInactive, currentUser.isEmailUnverified());
+                    accountInactive, currentUser.isEmailUnverified(), null);
         }
         return new SessionResponse(true, user.name, user.getDisplayName(), user.email, user.type, user.logoBase64,
                 installationCompanyName, installationLogoBase64, installationBackgroundBase64,
@@ -82,7 +83,7 @@ public class AppSessionResource {
                 user.pageSize, user.messageSortDirection, homePath(user), navigation(user),
                 List.of("The React shell now covers tickets, admin management, profile, and reports.",
                         "Legacy page routes now redirect into the React screens for the same workflows."),
-                false, false);
+                false, false, user.preferredLanguage);
     }
 
     private String homePath(User user) {
@@ -139,7 +140,8 @@ public class AppSessionResource {
             String installationSupportRoleColor, String installationSuperuserRoleColor, String installationTamRoleColor,
             String installationUserRoleColor, String installationExternalRoleColor, int inactivityTimeoutSeconds,
             int inactivityWarningSeconds, Integer defaultPageSize, String defaultMessageSortDirection, String homePath,
-            List<NavLink> navigation, List<String> notices, boolean accountInactive, boolean emailUnverified) {
+            List<NavLink> navigation, List<String> notices, boolean accountInactive, boolean emailUnverified,
+            String preferredLanguage) {
     }
 
     public record NavLink(String label, String href) {

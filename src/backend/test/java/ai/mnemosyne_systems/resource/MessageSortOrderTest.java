@@ -105,6 +105,58 @@ class MessageSortOrderTest extends AccessTestSupport {
         Assertions.assertTrue(newerIndex < olderIndex, "Newest message should appear before oldest in desc order");
     }
 
+    @Test
+    @TestSecurity(user = "user", roles = "user")
+    @JwtSecurity(claims = { @Claim(key = "email", value = "user@mnemosyne-systems.ai"),
+            @Claim(key = "sub", value = "user") })
+    void exportUsesTheViewersLanguageAfterApplyingStatusVisibility() throws Exception {
+        ensureUser("user", "user@mnemosyne-systems.ai", User.TYPE_USER);
+        ensureUser("support1", "support1@mnemosyne-systems.ai", User.TYPE_SUPPORT);
+        ensureUser("tam1", "tam1@mnemosyne-systems.ai", User.TYPE_TAM);
+        ensureDefaultCategories();
+        Long companyId = ensureCompany("PDF_LANGUAGE_COMPANY");
+        ensureCompanyUsers(companyId, "user@mnemosyne-systems.ai", "tam1@mnemosyne-systems.ai");
+        Ticket ticket = ensureTicket(companyId);
+        ensureTimedMessage(ticket, "USER_CONTENT_SENTINEL", "support1@mnemosyne-systems.ai",
+                LocalDateTime.of(2026, 1, 1, 9, 0));
+        setTicketStatus(ticket.id, "Waiting for External Feedback");
+        try {
+            for (String language : new String[] { "de", "en", "fr" }) {
+                setUserLanguage("user@mnemosyne-systems.ai", language);
+                byte[] pdf = RestAssured.given().get("/tickets/export/" + ticket.id).then().statusCode(200).extract()
+                        .asByteArray();
+                String text = extractText(pdf);
+                Assertions.assertTrue(text.contains("USER_CONTENT_SENTINEL"));
+                Assertions.assertTrue(text.contains("PDF_LANGUAGE_COMPANY"));
+                Assertions.assertTrue(text.contains("de".equals(language) ? "Nachrichten:" : "Messages:"));
+                Assertions.assertTrue(text.contains("de".equals(language) ? "In Bearbeitung" : "In Progress"));
+                Assertions.assertFalse(text.contains("Waiting for External Feedback"));
+                Assertions.assertFalse(text.contains("Warten auf externe"));
+            }
+        } finally {
+            setUserLanguage("user@mnemosyne-systems.ai", null);
+        }
+    }
+
+    @Test
+    @TestSecurity(user = "admin", roles = "admin")
+    @JwtSecurity(claims = { @Claim(key = "email", value = "admin@mnemosyne-systems.ai"),
+            @Claim(key = "sub", value = "admin") })
+    void reportExportUsesTheViewersLanguage() throws Exception {
+        ensureUser("admin", "admin@mnemosyne-systems.ai", User.TYPE_ADMIN);
+        setUserLanguage("admin@mnemosyne-systems.ai", "de");
+        try {
+            byte[] pdf = RestAssured.given().contentType(ContentType.URLENC).formParam("statusChart", "")
+                    .post("/reports/export").then().statusCode(200).extract().asByteArray();
+            String text = extractText(pdf);
+            Assertions.assertTrue(text.contains("Tickets nach Status"));
+            Assertions.assertTrue(text.contains("Tickets insgesamt:"));
+            Assertions.assertTrue(text.contains("Gesamter Zeitraum"));
+        } finally {
+            setUserLanguage("admin@mnemosyne-systems.ai", null);
+        }
+    }
+
     private String extractText(byte[] pdf) throws Exception {
         StringBuilder sb = new StringBuilder();
         try (PdfReader reader = new PdfReader(pdf)) {

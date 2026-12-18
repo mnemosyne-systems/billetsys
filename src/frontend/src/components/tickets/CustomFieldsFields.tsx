@@ -6,6 +6,8 @@
  *   OF THE PROGRAM CONSTITUTES RECIPIENT'S ACCEPTANCE OF THIS AGREEMENT.
  */
 
+import { TranslatedText } from "../../i18n/TranslatedText";
+import { useTranslation } from "react-i18next";
 import type { CustomFieldView } from "../../types/domain/customFields";
 import {
   EMPTY_CUSTOM_FIELD_SELECT,
@@ -36,6 +38,7 @@ export default function CustomFieldsFields({
   editable = false,
   enforceRequired = true,
 }: CustomFieldsFieldsProps) {
+  const { t } = useTranslation();
   if (!fields || fields.length === 0) {
     return null;
   }
@@ -59,7 +62,10 @@ export default function CustomFieldsFields({
                   <span aria-hidden="true" className="text-destructive">
                     *
                   </span>
-                  <span className="sr-only"> (required)</span>
+                  <span className="sr-only">
+                    {" "}
+                    <TranslatedText text="(required)" />{" "}
+                  </span>
                 </>
               )}
             </FieldLabel>
@@ -86,7 +92,7 @@ export default function CustomFieldsFields({
                   aria-describedby={helpId}
                   aria-required={field.required}
                 >
-                  <SelectValue placeholder="Select an option" />
+                  <SelectValue placeholder={t("Select an option")} />
                 </SelectTrigger>
                 <SelectContent>
                   {!field.required && (

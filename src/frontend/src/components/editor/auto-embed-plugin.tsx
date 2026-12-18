@@ -6,6 +6,7 @@
  *   OF THE PROGRAM CONSTITUTES RECIPIENT'S ACCEPTANCE OF THIS AGREEMENT.
  */
 
+import { TranslatedText } from "../../i18n/TranslatedText";
 import { type JSX, useMemo, useState } from "react";
 
 import {
@@ -230,7 +231,7 @@ export function AutoEmbedDialog({
             onClick={onClick}
             data-test-id={`${embedConfig.type}-embed-modal-submit-btn`}
           >
-            Embed
+            <TranslatedText text="Embed" />{" "}
           </Button>
         </DialogFooter>
       </div>

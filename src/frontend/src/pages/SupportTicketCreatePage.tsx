@@ -6,6 +6,8 @@
  *   OF THE PROGRAM CONSTITUTES RECIPIENT'S ACCEPTANCE OF THIS AGREEMENT.
  */
 
+import { useTranslation } from "react-i18next";
+import { TranslatedText } from "../i18n/TranslatedText";
 import type { FormEvent } from "react";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -71,6 +73,7 @@ export default function SupportTicketCreatePage({
   compactCreateActions = false,
   hideEntitlementLevel = false,
 }: SupportTicketCreatePageProps) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
 
   const [selectedCompanyId, setSelectedCompanyId] = useState("");
@@ -213,10 +216,12 @@ export default function SupportTicketCreatePage({
       setSaveState({
         saving: false,
         error:
-          error instanceof Error ? error.message : "Unable to create ticket.",
+          error instanceof Error
+            ? error.message
+            : t("Unable to create ticket."),
       });
       toast.error(
-        error instanceof Error ? error.message : "Unable to create ticket.",
+        error instanceof Error ? error.message : t("Unable to create ticket."),
       );
       return;
     } finally {
@@ -236,7 +241,9 @@ export default function SupportTicketCreatePage({
 
       <DataState
         state={bootstrapState}
-        emptyMessage="A company is required before creating a support ticket."
+        emptyMessage={t(
+          "A company is required before creating a support ticket.",
+        )}
       >
         {formState && bootstrap && (
           <form className="space-y-6 pb-20" onSubmit={submit}>
@@ -246,7 +253,8 @@ export default function SupportTicketCreatePage({
                   <CardContent className="grid gap-6">
                     <Field>
                       <FieldLabel>
-                        Title <span className="text-destructive">*</span>
+                        <TranslatedText text="Title" />{" "}
+                        <span className="text-destructive">*</span>
                       </FieldLabel>
                       <Input
                         value={formState.title}
@@ -261,7 +269,8 @@ export default function SupportTicketCreatePage({
                     <div className="grid gap-6 md:grid-cols-2">
                       <Field>
                         <FieldLabel>
-                          Company <span className="text-destructive">*</span>
+                          <TranslatedText text="Company" />{" "}
+                          <span className="text-destructive">*</span>
                         </FieldLabel>
                         {showFixedCompany ? (
                           <Input
@@ -294,7 +303,7 @@ export default function SupportTicketCreatePage({
                             required
                           >
                             <SelectTrigger className="w-full">
-                              <SelectValue placeholder="Select company" />
+                              <SelectValue placeholder={t("Select company")} />
                             </SelectTrigger>
                             <SelectContent>
                               {(bootstrap.companies || []).map(
@@ -313,7 +322,7 @@ export default function SupportTicketCreatePage({
                       </Field>
                       <Field>
                         <FieldLabel>
-                          Entitlement{" "}
+                          <TranslatedText text="Entitlement" />{" "}
                           <span className="text-destructive">*</span>
                         </FieldLabel>
                         <Select
@@ -337,7 +346,9 @@ export default function SupportTicketCreatePage({
                             className="w-full"
                             data-shortcut-index="3"
                           >
-                            <SelectValue placeholder="Select entitlement" />
+                            <SelectValue
+                              placeholder={t("Select entitlement")}
+                            />
                           </SelectTrigger>
                           <SelectContent>
                             {(bootstrap.companyEntitlements || []).map(
@@ -357,7 +368,9 @@ export default function SupportTicketCreatePage({
                         </Select>
                       </Field>
                       <Field>
-                        <FieldLabel>Category</FieldLabel>
+                        <FieldLabel>
+                          <TranslatedText text="Category" />
+                        </FieldLabel>
                         <Select
                           value={formState.categoryId || undefined}
                           onValueChange={(value) =>
@@ -368,7 +381,7 @@ export default function SupportTicketCreatePage({
                             className="w-full"
                             data-shortcut-index="4"
                           >
-                            <SelectValue placeholder="Select category" />
+                            <SelectValue placeholder={t("Select category")} />
                           </SelectTrigger>
                           <SelectContent>
                             {(bootstrap.categories || []).map(
@@ -385,7 +398,9 @@ export default function SupportTicketCreatePage({
                         </Select>
                       </Field>
                       <Field>
-                        <FieldLabel>Affects Version</FieldLabel>
+                        <FieldLabel>
+                          <TranslatedText text="Affects Version" />
+                        </FieldLabel>
                         <Select
                           value={formState.affectsVersionId || undefined}
                           onValueChange={(value) =>
@@ -396,7 +411,7 @@ export default function SupportTicketCreatePage({
                             className="w-full"
                             data-shortcut-index="5"
                           >
-                            <SelectValue placeholder="Select version" />
+                            <SelectValue placeholder={t("Select version")} />
                           </SelectTrigger>
                           <SelectContent>
                             {(bootstrap.versions || []).map(
@@ -435,7 +450,8 @@ export default function SupportTicketCreatePage({
 
                     <Field>
                       <FieldLabel>
-                        Message <span className="text-destructive">*</span>
+                        <TranslatedText text="Message" />{" "}
+                        <span className="text-destructive">*</span>
                       </FieldLabel>
                       <LexicalEditor
                         value={formState.message}
@@ -460,7 +476,8 @@ export default function SupportTicketCreatePage({
                 <>
                   <Field>
                     <FieldLabel>
-                      Title <span className="text-destructive">*</span>
+                      <TranslatedText text="Title" />{" "}
+                      <span className="text-destructive">*</span>
                     </FieldLabel>
                     <Input
                       value={formState.title}
@@ -473,7 +490,8 @@ export default function SupportTicketCreatePage({
                   <div className="grid gap-6 md:grid-cols-2">
                     <Field>
                       <FieldLabel>
-                        Company <span className="text-destructive">*</span>
+                        <TranslatedText text="Company" />{" "}
+                        <span className="text-destructive">*</span>
                       </FieldLabel>
                       {showFixedCompany ? (
                         <Input
@@ -509,7 +527,7 @@ export default function SupportTicketCreatePage({
                             className="w-full"
                             data-shortcut-index="2"
                           >
-                            <SelectValue placeholder="Select company" />
+                            <SelectValue placeholder={t("Select company")} />
                           </SelectTrigger>
                           <SelectContent>
                             {(bootstrap.companies || []).map(
@@ -528,7 +546,8 @@ export default function SupportTicketCreatePage({
                     </Field>
                     <Field>
                       <FieldLabel>
-                        Entitlement <span className="text-destructive">*</span>
+                        <TranslatedText text="Entitlement" />{" "}
+                        <span className="text-destructive">*</span>
                       </FieldLabel>
                       <Select
                         value={formState.companyEntitlementId || undefined}
@@ -548,7 +567,7 @@ export default function SupportTicketCreatePage({
                         required
                       >
                         <SelectTrigger className="w-full">
-                          <SelectValue placeholder="Select entitlement" />
+                          <SelectValue placeholder={t("Select entitlement")} />
                         </SelectTrigger>
                         <SelectContent>
                           {(bootstrap.companyEntitlements || []).map(
@@ -568,7 +587,9 @@ export default function SupportTicketCreatePage({
                       </Select>
                     </Field>
                     <Field>
-                      <FieldLabel>Category</FieldLabel>
+                      <FieldLabel>
+                        <TranslatedText text="Category" />
+                      </FieldLabel>
                       <Select
                         value={formState.categoryId || undefined}
                         onValueChange={(value) =>
@@ -576,7 +597,7 @@ export default function SupportTicketCreatePage({
                         }
                       >
                         <SelectTrigger className="w-full">
-                          <SelectValue placeholder="Select category" />
+                          <SelectValue placeholder={t("Select category")} />
                         </SelectTrigger>
                         <SelectContent>
                           {(bootstrap.categories || []).map(
@@ -593,7 +614,9 @@ export default function SupportTicketCreatePage({
                       </Select>
                     </Field>
                     <Field>
-                      <FieldLabel>Affects Version</FieldLabel>
+                      <FieldLabel>
+                        <TranslatedText text="Affects Version" />
+                      </FieldLabel>
                       <Select
                         value={formState.affectsVersionId || undefined}
                         onValueChange={(value) =>
@@ -601,7 +624,7 @@ export default function SupportTicketCreatePage({
                         }
                       >
                         <SelectTrigger className="w-full">
-                          <SelectValue placeholder="Select version" />
+                          <SelectValue placeholder={t("Select version")} />
                         </SelectTrigger>
                         <SelectContent>
                           {(bootstrap.versions || []).map(
@@ -640,7 +663,8 @@ export default function SupportTicketCreatePage({
 
                   <Field>
                     <FieldLabel>
-                      Message <span className="text-destructive">*</span>
+                      <TranslatedText text="Message" />{" "}
+                      <span className="text-destructive">*</span>
                     </FieldLabel>
                     <LexicalEditor
                       value={formState.message}
@@ -672,7 +696,7 @@ export default function SupportTicketCreatePage({
 
             <div className="flex items-center justify-end space-x-3 pt-4">
               <Button type="submit" disabled={saveState.saving}>
-                {saveState.saving ? "Creating..." : "Create"}
+                {saveState.saving ? t("Creating...") : t("Create")}
               </Button>
             </div>
           </form>

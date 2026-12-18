@@ -6,6 +6,8 @@
  *   OF THE PROGRAM CONSTITUTES RECIPIENT'S ACCEPTANCE OF THIS AGREEMENT.
  */
 
+import { useTranslation } from "react-i18next";
+import { TranslatedText } from "../i18n/TranslatedText";
 import { useParams } from "react-router-dom";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -45,6 +47,7 @@ function DeleteArticleButton({
   articleId,
   label = "Delete article",
 }: DeleteArticleButtonProps) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
 
   const [deleting, setDeleting] = useState(false);
@@ -57,14 +60,14 @@ function DeleteArticleButton({
     try {
       setDeleting(true);
       const response = await postForm(`/articles/${articleId}/delete`, []);
-      toast.success("Article deleted.");
+      toast.success(t("Article deleted."));
       navigate(await resolvePostRedirectPath(response, "/articles"));
     } catch (submitError: unknown) {
       setDeleting(false);
       toast.error(
         submitError instanceof Error
           ? submitError.message
-          : "Unable to delete article.",
+          : t("Unable to delete article."),
       );
       return;
     } finally {
@@ -77,24 +80,27 @@ function DeleteArticleButton({
     <AlertDialog>
       <AlertDialogTrigger asChild>
         <Button type="button" variant="destructive" disabled={deleting}>
-          {deleting ? "Deleting..." : label}
+          {deleting ? t("Deleting...") : label}
         </Button>
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+          <AlertDialogTitle>
+            <TranslatedText text="Are you sure?" />
+          </AlertDialogTitle>
           <AlertDialogDescription>
-            This action cannot be undone. This will permanently delete this
-            article.
+            <TranslatedText text="This action cannot be undone. This will permanently delete this article." />{" "}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>Cancel</AlertDialogCancel>
+          <AlertDialogCancel>
+            <TranslatedText text="Cancel" />
+          </AlertDialogCancel>
           <AlertDialogAction
             onClick={remove}
             className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
           >
-            Delete
+            <TranslatedText text="Delete" />
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
@@ -105,6 +111,7 @@ function DeleteArticleButton({
 export { DeleteArticleButton };
 
 export default function ArticleDetailPage(props: SessionPageProps) {
+  const { t } = useTranslation();
   void props;
   const { id } = useParams();
   const articleState = useJson<ArticleRecord>(
@@ -114,16 +121,16 @@ export default function ArticleDetailPage(props: SessionPageProps) {
 
   return (
     <section className="w-full mt-4 flex flex-col min-h-[calc(100vh-140px)]">
-      <DataState state={articleState} emptyMessage="Article not found.">
+      <DataState state={articleState} emptyMessage={t("Article not found.")}>
         {article && (
           <div className="flex flex-col flex-1">
             <PageHeader
-              title={article.title || "Article"}
+              title={article.title || t("Article")}
               subtitle={
                 article.tags ? (
                   <div className="flex items-center gap-2 mt-2">
                     <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                      Tags:
+                      <TranslatedText text="Tags:" />
                     </span>
                     <div className="flex flex-wrap gap-2">
                       {article.tags.split(",").map((tag) => (
@@ -149,7 +156,7 @@ export default function ArticleDetailPage(props: SessionPageProps) {
                     </div>
                   ) : (
                     <p className="text-sm text-muted-foreground italic">
-                      No body content.
+                      <TranslatedText text="No body content." />
                     </p>
                   )}
                 </div>
@@ -157,7 +164,7 @@ export default function ArticleDetailPage(props: SessionPageProps) {
                 {article.attachments && article.attachments.length > 0 && (
                   <div className="w-full pt-8 mt-12 border-t border-border/60">
                     <h3 className="text-sm font-semibold text-muted-foreground mb-4 uppercase tracking-wider">
-                      Attachments
+                      <TranslatedText text="Attachments" />
                     </h3>
                     <div className="flex flex-wrap gap-4">
                       {article.attachments.map((attachment) => (
@@ -218,7 +225,9 @@ export default function ArticleDetailPage(props: SessionPageProps) {
                   <div>
                     {article.canEdit && article.editPath && (
                       <Button asChild className="px-8">
-                        <SmartLink href={article.editPath}>Edit</SmartLink>
+                        <SmartLink href={article.editPath}>
+                          <TranslatedText text="Edit" />
+                        </SmartLink>
                       </Button>
                     )}
                   </div>

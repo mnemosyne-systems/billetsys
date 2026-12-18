@@ -7,6 +7,8 @@
  */
 
 "use client";
+import { useTranslation } from "react-i18next";
+import { TranslatedText } from "../../../i18n/TranslatedText";
 import React, { useCallback, useState, forwardRef, useEffect } from "react";
 
 // shadcn
@@ -73,6 +75,18 @@ const CountryDropdownComponent = (
   }: CountryDropdownProps,
   ref: React.ForwardedRef<HTMLButtonElement>,
 ) => {
+  const { t, i18n } = useTranslation();
+  const regionNames = React.useMemo(
+    () =>
+      new Intl.DisplayNames([i18n.resolvedLanguage || "en"], {
+        type: "region",
+      }),
+    [i18n.resolvedLanguage],
+  );
+  const countryName = (country: Country) =>
+    i18n.resolvedLanguage === "de"
+      ? regionNames.of(country.alpha2) || country.name
+      : country.name;
   const [open, setOpen] = useState(false);
   const [selectedCountry, setSelectedCountry] = useState<Country | undefined>(
     undefined,
@@ -128,14 +142,14 @@ const CountryDropdownComponent = (
             </div>
             {slim === false && (
               <span className="overflow-hidden text-ellipsis whitespace-nowrap">
-                {selectedCountry.name}
+                {countryName(selectedCountry)}
               </span>
             )}
           </div>
         ) : (
           <span>
             {slim === false ? (
-              placeholder || setSelectedCountry.name
+              t(placeholder || "Select a country")
             ) : (
               <Globe size={20} className="text-sky-600" />
             )}
@@ -151,9 +165,12 @@ const CountryDropdownComponent = (
         <Command className="max-h-[200px] w-full sm:max-h-[270px]">
           <CommandList>
             <div className="sticky top-0 z-10 bg-popover">
-              <CommandInput placeholder="Search country..." />
+              <CommandInput placeholder={t("Search country...")} />
             </div>
-            <CommandEmpty>No country found.</CommandEmpty>
+            <CommandEmpty>
+              {" "}
+              <TranslatedText text="No country found." />{" "}
+            </CommandEmpty>
             <CommandGroup>
               {options
                 .filter((x) => x.name)
@@ -162,6 +179,7 @@ const CountryDropdownComponent = (
                     className="flex w-full items-center gap-2"
                     key={key}
                     onSelect={() => handleSelect(option)}
+                    keywords={[option.name, option.alpha2, option.alpha3]}
                   >
                     <div className="flex w-0 flex-grow space-x-2 overflow-hidden">
                       <div className="inline-flex h-5 w-5 shrink-0 items-center justify-center overflow-hidden rounded-full">
@@ -171,7 +189,7 @@ const CountryDropdownComponent = (
                         />
                       </div>
                       <span className="overflow-hidden text-ellipsis whitespace-nowrap">
-                        {option.name}
+                        {countryName(option)}
                       </span>
                     </div>
                     <CheckIcon

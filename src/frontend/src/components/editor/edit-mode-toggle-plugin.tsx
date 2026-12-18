@@ -6,6 +6,7 @@
  *   OF THE PROGRAM CONSTITUTES RECIPIENT'S ACCEPTANCE OF THIS AGREEMENT.
  */
 
+import { useTranslation } from "react-i18next";
 import { useState } from "react";
 
 import { useLexicalComposerContext } from "@lexical/react/LexicalComposerContext";
@@ -20,6 +21,7 @@ import {
 } from "@/components/ui/tooltip";
 
 export function EditModeTogglePlugin() {
+  const { t } = useTranslation();
   const [editor] = useLexicalComposerContext();
   const [isEditable, setIsEditable] = useState(() => editor.isEditable());
 
@@ -32,7 +34,7 @@ export function EditModeTogglePlugin() {
             editor.setEditable(!editor.isEditable());
             setIsEditable(editor.isEditable());
           }}
-          title="Read-Only Mode"
+          title={t("Read-Only Mode")}
           aria-label={`${!isEditable ? "Unlock" : "Lock"} read-only mode`}
           size={"sm"}
           className="p-2"
@@ -45,7 +47,7 @@ export function EditModeTogglePlugin() {
         </Button>
       </TooltipTrigger>
       <TooltipContent>
-        {isEditable ? "View Only Mode" : "Edit Mode"}
+        {isEditable ? t("View Only Mode") : t("Edit Mode")}
       </TooltipContent>
     </Tooltip>
   );

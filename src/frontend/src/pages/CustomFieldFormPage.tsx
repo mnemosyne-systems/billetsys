@@ -6,6 +6,8 @@
  *   OF THE PROGRAM CONSTITUTES RECIPIENT'S ACCEPTANCE OF THIS AGREEMENT.
  */
 
+import { useTranslation } from "react-i18next";
+import { TranslatedText } from "../i18n/TranslatedText";
 import type { FormEvent } from "react";
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
@@ -63,6 +65,7 @@ interface CustomFieldFormPageProps extends SessionPageProps {
 export default function CustomFieldFormPage({
   mode,
 }: CustomFieldFormPageProps) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { id } = useParams();
   const isEdit = mode === "edit";
@@ -158,10 +161,12 @@ export default function CustomFieldFormPage({
         error:
           error instanceof Error
             ? error.message
-            : "Unable to save custom field.",
+            : t("Unable to save custom field."),
       });
       toast.error(
-        error instanceof Error ? error.message : "Unable to save custom field.",
+        error instanceof Error
+          ? error.message
+          : t("Unable to save custom field."),
       );
       return;
     } finally {
@@ -179,7 +184,7 @@ export default function CustomFieldFormPage({
       const response = await postForm(`/custom-fields/${id}/delete`, [], {
         headers: { "X-Billetsys-Client": "react" },
       });
-      toast.success("Custom field deleted.");
+      toast.success(t("Custom field deleted."));
       navigate(await resolvePostRedirectPath(response, "/custom-fields"));
     } catch (error: unknown) {
       setSaveState({
@@ -187,12 +192,12 @@ export default function CustomFieldFormPage({
         error:
           error instanceof Error
             ? error.message
-            : "Unable to delete custom field.",
+            : t("Unable to delete custom field."),
       });
       toast.error(
         error instanceof Error
           ? error.message
-          : "Unable to delete custom field.",
+          : t("Unable to delete custom field."),
       );
       return;
     } finally {
@@ -207,20 +212,22 @@ export default function CustomFieldFormPage({
 
   return (
     <section className="w-full mt-4">
-      <DataState state={state} emptyMessage="Custom field unavailable.">
+      <DataState state={state} emptyMessage={t("Custom field unavailable.")}>
         {formState && (
           <>
             <PageHeader
               title={
                 isEdit && customField
-                  ? customField.name || "Edit custom field"
-                  : "New custom field"
+                  ? customField.name || t("Edit custom field")
+                  : t("New custom field")
               }
             />
             <form onSubmit={submit}>
               <div className="grid gap-6 md:grid-cols-2">
                 <Field>
-                  <FieldLabel htmlFor="custom-field-name">Name</FieldLabel>
+                  <FieldLabel htmlFor="custom-field-name">
+                    <TranslatedText text="Name" />
+                  </FieldLabel>
                   <Input
                     id="custom-field-name"
                     value={formState.name}
@@ -233,7 +240,9 @@ export default function CustomFieldFormPage({
                 </Field>
 
                 <Field>
-                  <FieldLabel htmlFor="custom-field-type">Type</FieldLabel>
+                  <FieldLabel htmlFor="custom-field-type">
+                    <TranslatedText text="Type" />
+                  </FieldLabel>
                   {isEdit ? (
                     <Input
                       id="custom-field-type"
@@ -253,12 +262,12 @@ export default function CustomFieldFormPage({
                         className="w-full"
                         data-shortcut-index="2"
                       >
-                        <SelectValue placeholder="Select type" />
+                        <SelectValue placeholder={t("Select type")} />
                       </SelectTrigger>
                       <SelectContent>
                         {fieldTypes.map((fieldType) => (
                           <SelectItem key={fieldType} value={fieldType}>
-                            {fieldType}
+                            {t(fieldType)}
                           </SelectItem>
                         ))}
                       </SelectContent>
@@ -268,7 +277,7 @@ export default function CustomFieldFormPage({
 
                 <Field>
                   <FieldLabel htmlFor="custom-field-required">
-                    Required
+                    <TranslatedText text="Required" />
                   </FieldLabel>
                   <div className="flex h-10 items-center gap-2 rounded-md border px-3">
                     <Checkbox
@@ -283,7 +292,7 @@ export default function CustomFieldFormPage({
                       htmlFor="custom-field-required"
                       className="text-sm font-normal"
                     >
-                      Ticket value must be provided
+                      <TranslatedText text="Ticket value must be provided" />
                     </label>
                   </div>
                 </Field>
@@ -291,7 +300,7 @@ export default function CustomFieldFormPage({
                 {isEdit && (
                   <Field>
                     <FieldLabel htmlFor="custom-field-active">
-                      Active
+                      <TranslatedText text="Active" />
                     </FieldLabel>
                     <div className="flex h-10 items-center gap-3 rounded-md border px-3">
                       <Switch
@@ -303,8 +312,8 @@ export default function CustomFieldFormPage({
                       />
                       <span className="text-sm font-normal text-muted-foreground">
                         {formState.active
-                          ? "Available in ticket forms"
-                          : "Hidden from ticket forms"}
+                          ? t("Available in ticket forms")
+                          : t("Hidden from ticket forms")}
                       </span>
                     </div>
                   </Field>
@@ -312,7 +321,7 @@ export default function CustomFieldFormPage({
 
                 <Field className="md:col-span-2">
                   <FieldLabel htmlFor="custom-field-description">
-                    Description
+                    <TranslatedText text="Description" />
                   </FieldLabel>
                   <Textarea
                     id="custom-field-description"
@@ -327,7 +336,7 @@ export default function CustomFieldFormPage({
 
                 <Field>
                   <FieldLabel htmlFor="custom-field-sort-order">
-                    Sort order
+                    <TranslatedText text="Sort order" />
                   </FieldLabel>
                   <Input
                     id="custom-field-sort-order"
@@ -343,14 +352,14 @@ export default function CustomFieldFormPage({
                     data-shortcut-index="5"
                   />
                   <p className="text-sm text-muted-foreground">
-                    Lower numbers appear first on ticket forms.
+                    <TranslatedText text="Lower numbers appear first on ticket forms." />
                   </p>
                 </Field>
 
                 {formState.fieldType === "SELECT" && (
                   <Field className="md:col-span-2">
                     <FieldLabel htmlFor="custom-field-options">
-                      Options
+                      <TranslatedText text="Options" />
                     </FieldLabel>
                     <Textarea
                       id="custom-field-options"
@@ -359,14 +368,13 @@ export default function CustomFieldFormPage({
                         updateFormState("optionsText", event.target.value)
                       }
                       rows={6}
-                      placeholder={
-                        "One option per line\nExample\nAnother option"
-                      }
+                      placeholder={t(
+                        "One option per line\nExample\nAnother option",
+                      )}
                       data-shortcut-index="6"
                     />
                     <p className="text-sm text-muted-foreground">
-                      One option per line. Options that are used by existing
-                      tickets cannot be removed or renamed.
+                      <TranslatedText text="One option per line. Options that are used by existing tickets cannot be removed or renamed." />{" "}
                     </p>
                   </Field>
                 )}
@@ -394,26 +402,27 @@ export default function CustomFieldFormPage({
                           variant="destructive"
                           disabled={saveState.saving}
                         >
-                          Delete
+                          <TranslatedText text="Delete" />
                         </Button>
                       </AlertDialogTrigger>
                       <AlertDialogContent>
                         <AlertDialogHeader>
-                          <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                          <AlertDialogTitle>
+                            <TranslatedText text="Are you sure?" />
+                          </AlertDialogTitle>
                           <AlertDialogDescription>
-                            This action cannot be undone. This will permanently
-                            delete this custom field and any values saved on
-                            tickets. To keep ticket values, deactivate the field
-                            instead.
+                            <TranslatedText text="This action cannot be undone. This will permanently delete this custom field and any values saved on tickets. To keep ticket values, deactivate the field instead." />{" "}
                           </AlertDialogDescription>
                         </AlertDialogHeader>
                         <AlertDialogFooter>
-                          <AlertDialogCancel>Cancel</AlertDialogCancel>
+                          <AlertDialogCancel>
+                            <TranslatedText text="Cancel" />
+                          </AlertDialogCancel>
                           <AlertDialogAction
                             onClick={deleteCustomField}
                             className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
                           >
-                            Delete
+                            <TranslatedText text="Delete" />
                           </AlertDialogAction>
                         </AlertDialogFooter>
                       </AlertDialogContent>
@@ -421,7 +430,11 @@ export default function CustomFieldFormPage({
                   )}
                 </div>
                 <Button type="submit" disabled={saveState.saving}>
-                  {saveState.saving ? "Saving..." : isEdit ? "Save" : "Create"}
+                  {saveState.saving
+                    ? t("Saving...")
+                    : isEdit
+                      ? t("Save")
+                      : t("Create")}
                 </Button>
               </div>
             </form>

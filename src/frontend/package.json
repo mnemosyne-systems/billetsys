@@ -14,9 +14,10 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "fix": "prettier --write . && eslint . --fix",
-    "check": "npm run test:references && npm run lint && npm run typecheck && prettier --check .",
+    "check": "npm run test:references && npm run test:localization && npm run lint && npm run typecheck && prettier --check .",
     "prepare": "cd ../.. && husky",
-    "test:references": "node --test tests/ticket-references.test.mjs"
+    "test:references": "node --test tests/ticket-references.test.mjs",
+    "test:localization": "node --test tests/localization.test.mjs"
   },
   "lint-staged": {
     "src/**/*.{ts,tsx}": [
@@ -58,6 +59,7 @@
     "country-data-list": "^1.6.0",
     "date-fns": "^4.1.0",
     "highlight.js": "^11.11.1",
+    "i18next": "^27.2.12",
     "iconsax-react": "^0.0.8",
     "iso-country-currency": "^0.7.2",
     "keycloak-js": "^26.2.4",
@@ -71,6 +73,7 @@
     "react-circle-flags": "^0.0.27",
     "react-day-picker": "^9.14.0",
     "react-dom": "19.2.4",
+    "react-i18next": "^18.0.3",
     "react-markdown": "^10.1.0",
     "react-phone-number-input": "^3.4.16",
     "react-router-dom": "^7.8.2",

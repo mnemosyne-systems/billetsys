@@ -334,3 +334,32 @@ you need to know where to reset to, and the commit seems to have lost after you 
 
 But they are not actually lost - using `git reflog`, you can find every commit the HEAD pointer
 has ever pointed to. Find the commit you want to reset to, and do `git reset --hard`.
+
+## Localization
+
+The profile's Language field selects English or German for the signed-in
+interface, ticket notifications and PDF exports. Existing accounts default to English.
+The login screen uses the browser language. Each email recipient's preference
+applies independently to the subject, plain text and HTML.
+
+Add frontend copy to both catalogs under `src/frontend/src/i18n`. Use
+`useTranslation` for attributes and messages, and `TranslatedText` for a
+static caption. Translate display labels at render time so API values, route
+names, ticket contents and user-entered text retain their meaning.
+
+Ticket notification labels live in `src/backend/main/resources/mail/Ticket.properties`
+and `Ticket_de.properties`. Apply audience-specific status visibility before
+localizing the displayed status.
+
+Use `Trans` for copy with inline formatting and interpolation for dynamic values.
+Use i18next count forms for plural messages. Editor options expose `getLabel` so
+translated labels can follow language changes alongside their selection keys.
+
+PDF labels and date patterns live in `src/backend/main/resources/pdf`.
+Known plain-text validation responses and fallback error pages use the bundles in
+`src/backend/main/resources/errors`. The request identity supplies the selected
+language, with accepted request languages available for signed-out error pages.
+
+Run `npm run check` from `src/frontend` for catalog, rendering, editor-label,
+lint, type and formatting checks. Backend language and export regressions run
+through `mvn test`.

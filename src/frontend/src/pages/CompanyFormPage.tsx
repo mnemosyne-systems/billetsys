@@ -6,6 +6,8 @@
  *   OF THE PROGRAM CONSTITUTES RECIPIENT'S ACCEPTANCE OF THIS AGREEMENT.
  */
 
+import { useTranslation } from "react-i18next";
+import { TranslatedText } from "../i18n/TranslatedText";
 import type { FormEvent } from "react";
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
@@ -75,6 +77,7 @@ const EMPTY_COMPANY_FORM_STATE: CompanyFormState = {
 };
 
 export default function CompanyFormPage({ mode }: CompanyFormPageProps) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
 
   const { id } = useParams();
@@ -274,20 +277,22 @@ export default function CompanyFormPage({ mode }: CompanyFormPageProps) {
       if (isNetworkRequestError(error)) {
         setSaveState({
           saving: false,
-          error: "Network error. Please check your connection and try again.",
+          error: t(
+            "Network error. Please check your connection and try again.",
+          ),
         });
         toast.error(
-          "Network error. Please check your connection and try again.",
+          t("Network error. Please check your connection and try again."),
         );
         return;
       }
       setSaveState({
         saving: false,
         error:
-          error instanceof Error ? error.message : "Unable to save company.",
+          error instanceof Error ? error.message : t("Unable to save company."),
       });
       toast.error(
-        error instanceof Error ? error.message : "Unable to save company.",
+        error instanceof Error ? error.message : t("Unable to save company."),
       );
       return;
     } finally {
@@ -303,16 +308,18 @@ export default function CompanyFormPage({ mode }: CompanyFormPageProps) {
     try {
       setSaveState({ saving: true, error: "" });
       const response = await postForm(`/companies/${id}/delete`, []);
-      toast.success("Company deleted.");
+      toast.success(t("Company deleted."));
       navigate(await resolvePostRedirectPath(response, "/companies"));
     } catch (error: unknown) {
       setSaveState({
         saving: false,
         error:
-          error instanceof Error ? error.message : "Unable to delete company.",
+          error instanceof Error
+            ? error.message
+            : t("Unable to delete company."),
       });
       toast.error(
-        error instanceof Error ? error.message : "Unable to delete company.",
+        error instanceof Error ? error.message : t("Unable to delete company."),
       );
       return;
     } finally {
@@ -323,16 +330,19 @@ export default function CompanyFormPage({ mode }: CompanyFormPageProps) {
 
   return (
     <section className="w-full mt-4">
-      <DataState state={companyState} emptyMessage="Company not found.">
+      <DataState state={companyState} emptyMessage={t("Company not found.")}>
         {formState && company && (
           <form className="space-y-6 pb-20" onSubmit={submit}>
             <PageHeader
-              title={isEdit && company ? company.name || "Edit" : "New company"}
+              title={
+                isEdit && company ? company.name || t("Edit") : t("New company")
+              }
             />
             <div className="grid gap-6 md:grid-cols-2">
               <Field>
                 <FieldLabel className="text-[var(--color-header-bg)]">
-                  Name {!isEdit && <span className="text-destructive">*</span>}
+                  <TranslatedText text="Name" />{" "}
+                  {!isEdit && <span className="text-destructive">*</span>}
                 </FieldLabel>
                 <Input
                   value={formState.name}
@@ -345,7 +355,7 @@ export default function CompanyFormPage({ mode }: CompanyFormPageProps) {
               </Field>
               <Field>
                 <FieldLabel className="text-[var(--color-header-bg)]">
-                  Phone number
+                  <TranslatedText text="Phone number" />
                 </FieldLabel>
                 <PhoneInput
                   defaultCountry="US"
@@ -358,7 +368,7 @@ export default function CompanyFormPage({ mode }: CompanyFormPageProps) {
               </Field>
               <Field>
                 <FieldLabel className="text-[var(--color-header-bg)]">
-                  Address 1
+                  <TranslatedText text="Address 1" />
                 </FieldLabel>
                 <Input
                   value={formState.address1}
@@ -370,7 +380,7 @@ export default function CompanyFormPage({ mode }: CompanyFormPageProps) {
               </Field>
               <Field>
                 <FieldLabel className="text-[var(--color-header-bg)]">
-                  Address 2
+                  <TranslatedText text="Address 2" />
                 </FieldLabel>
                 <Input
                   value={formState.address2}
@@ -381,7 +391,7 @@ export default function CompanyFormPage({ mode }: CompanyFormPageProps) {
               </Field>
               <Field>
                 <FieldLabel className="text-[var(--color-header-bg)]">
-                  City
+                  <TranslatedText text="City" />
                 </FieldLabel>
                 <Input
                   value={formState.city}
@@ -393,7 +403,7 @@ export default function CompanyFormPage({ mode }: CompanyFormPageProps) {
               </Field>
               <Field>
                 <FieldLabel className="text-[var(--color-header-bg)]">
-                  State
+                  <TranslatedText text="State" />
                 </FieldLabel>
                 <Input
                   value={formState.state}
@@ -404,7 +414,7 @@ export default function CompanyFormPage({ mode }: CompanyFormPageProps) {
               </Field>
               <Field>
                 <FieldLabel className="text-[var(--color-header-bg)]">
-                  Zip
+                  <TranslatedText text="Zip" />
                 </FieldLabel>
                 <Input
                   value={formState.zip}
@@ -415,7 +425,7 @@ export default function CompanyFormPage({ mode }: CompanyFormPageProps) {
               </Field>
               <Field>
                 <FieldLabel className="text-[var(--color-header-bg)]">
-                  Country
+                  <TranslatedText text="Country" />
                 </FieldLabel>
                 <CountryDropdown
                   defaultValue={
@@ -454,7 +464,7 @@ export default function CompanyFormPage({ mode }: CompanyFormPageProps) {
               </Field>
               <Field>
                 <FieldLabel className="text-[var(--color-header-bg)]">
-                  Time zone
+                  <TranslatedText text="Time zone" />
                 </FieldLabel>
                 <Select
                   value={formState.timezoneId || undefined}
@@ -463,7 +473,7 @@ export default function CompanyFormPage({ mode }: CompanyFormPageProps) {
                   }
                 >
                   <SelectTrigger className="w-full" data-shortcut-index="6">
-                    <SelectValue placeholder="Select a time zone" />
+                    <SelectValue placeholder={t("Select a time zone")} />
                   </SelectTrigger>
                   <SelectContent>
                     {availableTimezones.map((timezone) => (
@@ -477,7 +487,7 @@ export default function CompanyFormPage({ mode }: CompanyFormPageProps) {
 
               <div className="md:col-span-2 mt-2 grid gap-6 border-t pt-4 md:grid-cols-3">
                 <SelectableUserPicker
-                  title="Superuser"
+                  title={t("Superuser")}
                   users={superuserOptions}
                   selectedIds={formState.selectedSuperuserIds}
                   onToggle={(userId) =>
@@ -486,7 +496,7 @@ export default function CompanyFormPage({ mode }: CompanyFormPageProps) {
                   selectionMode="single"
                 />
                 <SelectableUserPicker
-                  title="User"
+                  title={t("User")}
                   users={company.userOptions || []}
                   selectedIds={formState.selectedUserIds}
                   onToggle={(userId) =>
@@ -494,7 +504,7 @@ export default function CompanyFormPage({ mode }: CompanyFormPageProps) {
                   }
                 />
                 <SelectableUserPicker
-                  title="TAM"
+                  title={t("TAM")}
                   users={company.tamOptions || []}
                   selectedIds={formState.selectedTamIds}
                   onToggle={(userId) =>
@@ -508,7 +518,7 @@ export default function CompanyFormPage({ mode }: CompanyFormPageProps) {
               <div className="space-y-4">
                 <div className="flex flex-row items-center justify-between">
                   <h2 className="text-base font-semibold text-[var(--color-header-bg)]">
-                    Entitlements
+                    <TranslatedText text="Entitlements" />
                   </h2>
                   <Button
                     type="button"
@@ -516,7 +526,7 @@ export default function CompanyFormPage({ mode }: CompanyFormPageProps) {
                     size="sm"
                     onClick={addEntitlement}
                   >
-                    Add
+                    <TranslatedText text="Add" />
                   </Button>
                 </div>
                 <div className="space-y-4">
@@ -528,7 +538,7 @@ export default function CompanyFormPage({ mode }: CompanyFormPageProps) {
                       <div className="grid gap-4 md:grid-cols-4 flex-grow">
                         <Field>
                           <FieldLabel className="text-[var(--color-header-bg)]">
-                            Entitlement
+                            <TranslatedText text="Entitlement" />
                           </FieldLabel>
                           <Select
                             value={entry.entitlementId || undefined}
@@ -538,7 +548,9 @@ export default function CompanyFormPage({ mode }: CompanyFormPageProps) {
                             required
                           >
                             <SelectTrigger className="w-full">
-                              <SelectValue placeholder="Select entitlement" />
+                              <SelectValue
+                                placeholder={t("Select entitlement")}
+                              />
                             </SelectTrigger>
                             <SelectContent>
                               {(company.entitlements || []).map((option) => (
@@ -554,7 +566,7 @@ export default function CompanyFormPage({ mode }: CompanyFormPageProps) {
                         </Field>
                         <Field>
                           <FieldLabel className="text-[var(--color-header-bg)]">
-                            Level
+                            <TranslatedText text="Level" />
                           </FieldLabel>
                           <Select
                             value={entry.levelId || undefined}
@@ -564,7 +576,7 @@ export default function CompanyFormPage({ mode }: CompanyFormPageProps) {
                             required
                           >
                             <SelectTrigger className="w-full">
-                              <SelectValue placeholder="Select level" />
+                              <SelectValue placeholder={t("Select level")} />
                             </SelectTrigger>
                             <SelectContent>
                               {(company.levels || []).map((option) => (
@@ -580,7 +592,7 @@ export default function CompanyFormPage({ mode }: CompanyFormPageProps) {
                         </Field>
                         <Field>
                           <FieldLabel className="text-[var(--color-header-bg)]">
-                            Date
+                            <TranslatedText text="Date" />
                           </FieldLabel>
                           <Input
                             type="date"
@@ -597,7 +609,7 @@ export default function CompanyFormPage({ mode }: CompanyFormPageProps) {
                         </Field>
                         <Field>
                           <FieldLabel className="text-[var(--color-header-bg)]">
-                            Duration
+                            <TranslatedText text="Duration" />
                           </FieldLabel>
                           <Select
                             value={entry.duration || undefined}
@@ -607,7 +619,7 @@ export default function CompanyFormPage({ mode }: CompanyFormPageProps) {
                             required
                           >
                             <SelectTrigger className="w-full">
-                              <SelectValue placeholder="Select duration" />
+                              <SelectValue placeholder={t("Select duration")} />
                             </SelectTrigger>
                             <SelectContent>
                               {(company.durations || []).map((option) => (
@@ -615,7 +627,7 @@ export default function CompanyFormPage({ mode }: CompanyFormPageProps) {
                                   key={option.value}
                                   value={String(option.value)}
                                 >
-                                  {option.label}
+                                  {t(option.label || "")}
                                 </SelectItem>
                               ))}
                             </SelectContent>
@@ -628,7 +640,7 @@ export default function CompanyFormPage({ mode }: CompanyFormPageProps) {
                           variant="destructive"
                           onClick={() => removeEntitlement(index)}
                         >
-                          Remove
+                          <TranslatedText text="Remove" />
                         </Button>
                       </div>
                     </div>
@@ -636,7 +648,7 @@ export default function CompanyFormPage({ mode }: CompanyFormPageProps) {
 
                   {formState.entitlements.length === 0 && (
                     <p className="text-sm text-muted-foreground italic text-center py-4">
-                      No entitlements added yet.
+                      <TranslatedText text="No entitlements added yet." />
                     </p>
                   )}
                 </div>
@@ -645,7 +657,9 @@ export default function CompanyFormPage({ mode }: CompanyFormPageProps) {
               <Card>
                 <CardHeader className="flex flex-row items-center justify-between">
                   <div>
-                    <CardTitle>Entitlements</CardTitle>
+                    <CardTitle>
+                      <TranslatedText text="Entitlements" />
+                    </CardTitle>
                   </div>
                   <Button
                     type="button"
@@ -653,7 +667,7 @@ export default function CompanyFormPage({ mode }: CompanyFormPageProps) {
                     size="sm"
                     onClick={addEntitlement}
                   >
-                    Add
+                    <TranslatedText text="Add" />
                   </Button>
                 </CardHeader>
                 <CardContent className="space-y-4">
@@ -664,7 +678,9 @@ export default function CompanyFormPage({ mode }: CompanyFormPageProps) {
                     >
                       <div className="grid gap-4 md:grid-cols-4 flex-grow">
                         <Field>
-                          <FieldLabel>Entitlement</FieldLabel>
+                          <FieldLabel>
+                            <TranslatedText text="Entitlement" />
+                          </FieldLabel>
                           <Select
                             value={entry.entitlementId || undefined}
                             onValueChange={(value) =>
@@ -673,7 +689,9 @@ export default function CompanyFormPage({ mode }: CompanyFormPageProps) {
                             required
                           >
                             <SelectTrigger className="w-full">
-                              <SelectValue placeholder="Select entitlement" />
+                              <SelectValue
+                                placeholder={t("Select entitlement")}
+                              />
                             </SelectTrigger>
                             <SelectContent>
                               {(company.entitlements || []).map((option) => (
@@ -688,7 +706,9 @@ export default function CompanyFormPage({ mode }: CompanyFormPageProps) {
                           </Select>
                         </Field>
                         <Field>
-                          <FieldLabel>Level</FieldLabel>
+                          <FieldLabel>
+                            <TranslatedText text="Level" />
+                          </FieldLabel>
                           <Select
                             value={entry.levelId || undefined}
                             onValueChange={(value) =>
@@ -697,7 +717,7 @@ export default function CompanyFormPage({ mode }: CompanyFormPageProps) {
                             required
                           >
                             <SelectTrigger className="w-full">
-                              <SelectValue placeholder="Select level" />
+                              <SelectValue placeholder={t("Select level")} />
                             </SelectTrigger>
                             <SelectContent>
                               {(company.levels || []).map((option) => (
@@ -712,7 +732,9 @@ export default function CompanyFormPage({ mode }: CompanyFormPageProps) {
                           </Select>
                         </Field>
                         <Field>
-                          <FieldLabel>Date</FieldLabel>
+                          <FieldLabel>
+                            <TranslatedText text="Date" />
+                          </FieldLabel>
                           <Input
                             type="date"
                             value={entry.date}
@@ -727,7 +749,9 @@ export default function CompanyFormPage({ mode }: CompanyFormPageProps) {
                           />
                         </Field>
                         <Field>
-                          <FieldLabel>Duration</FieldLabel>
+                          <FieldLabel>
+                            <TranslatedText text="Duration" />
+                          </FieldLabel>
                           <Select
                             value={entry.duration || undefined}
                             onValueChange={(value) =>
@@ -736,7 +760,7 @@ export default function CompanyFormPage({ mode }: CompanyFormPageProps) {
                             required
                           >
                             <SelectTrigger className="w-full">
-                              <SelectValue placeholder="Select duration" />
+                              <SelectValue placeholder={t("Select duration")} />
                             </SelectTrigger>
                             <SelectContent>
                               {(company.durations || []).map((option) => (
@@ -744,7 +768,7 @@ export default function CompanyFormPage({ mode }: CompanyFormPageProps) {
                                   key={option.value}
                                   value={String(option.value)}
                                 >
-                                  {option.label}
+                                  {t(option.label || "")}
                                 </SelectItem>
                               ))}
                             </SelectContent>
@@ -757,7 +781,7 @@ export default function CompanyFormPage({ mode }: CompanyFormPageProps) {
                           variant="destructive"
                           onClick={() => removeEntitlement(index)}
                         >
-                          Remove
+                          <TranslatedText text="Remove" />
                         </Button>
                       </div>
                     </div>
@@ -765,7 +789,7 @@ export default function CompanyFormPage({ mode }: CompanyFormPageProps) {
 
                   {formState.entitlements.length === 0 && (
                     <p className="text-sm text-muted-foreground italic text-center py-4">
-                      No entitlements added yet.
+                      <TranslatedText text="No entitlements added yet." />
                     </p>
                   )}
                 </CardContent>
@@ -782,31 +806,38 @@ export default function CompanyFormPage({ mode }: CompanyFormPageProps) {
                       disabled={saveState.saving}
                       className="mr-auto"
                     >
-                      Delete
+                      <TranslatedText text="Delete" />
                     </Button>
                   </AlertDialogTrigger>
                   <AlertDialogContent>
                     <AlertDialogHeader>
-                      <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                      <AlertDialogTitle>
+                        <TranslatedText text="Are you sure?" />
+                      </AlertDialogTitle>
                       <AlertDialogDescription>
-                        This action cannot be undone. This will permanently
-                        delete this company.
+                        <TranslatedText text="This action cannot be undone. This will permanently delete this company." />{" "}
                       </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>
-                      <AlertDialogCancel>Cancel</AlertDialogCancel>
+                      <AlertDialogCancel>
+                        <TranslatedText text="Cancel" />
+                      </AlertDialogCancel>
                       <AlertDialogAction
                         onClick={deleteCompany}
                         className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
                       >
-                        Delete
+                        <TranslatedText text="Delete" />
                       </AlertDialogAction>
                     </AlertDialogFooter>
                   </AlertDialogContent>
                 </AlertDialog>
               )}
               <Button type="submit" disabled={saveState.saving}>
-                {saveState.saving ? "Saving..." : isEdit ? "Save" : "Create"}
+                {saveState.saving
+                  ? t("Saving...")
+                  : isEdit
+                    ? t("Save")
+                    : t("Create")}
               </Button>
             </div>
           </form>

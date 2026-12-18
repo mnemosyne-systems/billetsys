@@ -6,6 +6,8 @@
  *   OF THE PROGRAM CONSTITUTES RECIPIENT'S ACCEPTANCE OF THIS AGREEMENT.
  */
 
+import { TranslatedText } from "../../i18n/TranslatedText";
+import { useTranslation } from "react-i18next";
 import { exportFile, importFile } from "@lexical/file";
 import { useLexicalComposerContext } from "@lexical/react/LexicalComposerContext";
 
@@ -19,6 +21,7 @@ import {
 } from "@/components/ui/tooltip";
 
 export function ImportExportPlugin() {
+  const { t } = useTranslation();
   const [editor] = useLexicalComposerContext();
   return (
     <>
@@ -27,15 +30,18 @@ export function ImportExportPlugin() {
           <Button
             variant={"ghost"}
             onClick={() => importFile(editor)}
-            title="Import"
-            aria-label="Import editor state from JSON"
+            title={t("Import")}
+            aria-label={t("Import editor state from JSON")}
             size={"sm"}
             className="p-2"
           >
             <UploadIcon className="size-4" />
           </Button>
         </TooltipTrigger>
-        <TooltipContent>Import Content</TooltipContent>
+        <TooltipContent>
+          {" "}
+          <TranslatedText text="Import Content" />{" "}
+        </TooltipContent>
       </Tooltip>
 
       <Tooltip>
@@ -48,15 +54,18 @@ export function ImportExportPlugin() {
                 source: "Editor",
               })
             }
-            title="Export"
-            aria-label="Export editor state to JSON"
+            title={t("Export")}
+            aria-label={t("Export editor state to JSON")}
             size={"sm"}
             className="p-2"
           >
             <DownloadIcon className="size-4" />
           </Button>
         </TooltipTrigger>
-        <TooltipContent>Export Content</TooltipContent>
+        <TooltipContent>
+          {" "}
+          <TranslatedText text="Export Content" />{" "}
+        </TooltipContent>
       </Tooltip>
     </>
   );

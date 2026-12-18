@@ -6,6 +6,7 @@
  *   OF THE PROGRAM CONSTITUTES RECIPIENT'S ACCEPTANCE OF THIS AGREEMENT.
  */
 
+import { TranslatedText } from "../../i18n/TranslatedText";
 import { useLexicalComposerContext } from "@lexical/react/LexicalComposerContext";
 import { CLEAR_EDITOR_COMMAND } from "lexical";
 
@@ -41,19 +42,28 @@ export function ClearEditorActionPlugin() {
             </Button>
           </DialogTrigger>
         </TooltipTrigger>
-        <TooltipContent>Clear Editor</TooltipContent>
+        <TooltipContent>
+          {" "}
+          <TranslatedText text="Clear Editor" />{" "}
+        </TooltipContent>
       </Tooltip>
 
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Clear Editor</DialogTitle>
+          <DialogTitle>
+            {" "}
+            <TranslatedText text="Clear Editor" />{" "}
+          </DialogTitle>
           <DialogDescription>
-            Are you sure you want to clear the editor?
+            <TranslatedText text="Are you sure you want to clear the editor?" />{" "}
           </DialogDescription>
         </DialogHeader>
         <DialogFooter>
           <DialogClose asChild>
-            <Button variant="outline">Cancel</Button>
+            <Button variant="outline">
+              {" "}
+              <TranslatedText text="Cancel" />{" "}
+            </Button>
           </DialogClose>
 
           <DialogClose asChild>
@@ -63,7 +73,7 @@ export function ClearEditorActionPlugin() {
                 editor.dispatchCommand(CLEAR_EDITOR_COMMAND, undefined);
               }}
             >
-              Clear
+              <TranslatedText text="Clear" />{" "}
             </Button>
           </DialogClose>
         </DialogFooter>

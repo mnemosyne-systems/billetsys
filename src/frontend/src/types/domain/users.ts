@@ -81,6 +81,7 @@ export interface ProfileRecord extends UserReference {
   companies: NamedEntity[];
   canSelectCompany?: boolean;
   currentCompanyId?: Id;
+  preferredLanguage?: string;
   emailFormat?: string;
   pageSize?: number;
   messageSortDirection?: string;

@@ -6,6 +6,8 @@
  *   OF THE PROGRAM CONSTITUTES RECIPIENT'S ACCEPTANCE OF THIS AGREEMENT.
  */
 
+import { TranslatedText } from "../../i18n/TranslatedText";
+import { useTranslation } from "react-i18next";
 import { useState } from "react";
 import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
@@ -16,6 +18,7 @@ import { Input } from "../ui/input";
 
 /** Check a manually entered alias before navigating to an existing protected route. */
 export default function TicketReferenceLookup({ role }: { role?: Role }) {
+  const { t } = useTranslation();
   const [value, setValue] = useState("");
   const [invalid, setInvalid] = useState(false);
   const navigate = useNavigate();
@@ -25,7 +28,7 @@ export default function TicketReferenceLookup({ role }: { role?: Role }) {
 
   return (
     <form
-      aria-label="Find ticket by reference"
+      aria-label={t("Find ticket by reference")}
       className="max-w-sm"
       onSubmit={(event) => {
         event.preventDefault();
@@ -33,7 +36,7 @@ export default function TicketReferenceLookup({ role }: { role?: Role }) {
         if (!path) {
           setInvalid(true);
           toast.error(
-            "Invalid ticket reference. Check the code and try again.",
+            t("Invalid ticket reference. Check the code and try again."),
           );
           return;
         }
@@ -44,12 +47,12 @@ export default function TicketReferenceLookup({ role }: { role?: Role }) {
     >
       <div className="flex gap-2">
         <Input
-          aria-label="Ticket reference"
+          aria-label={t("Ticket reference")}
           aria-invalid={invalid}
           autoComplete="off"
           spellCheck={false}
           maxLength={128}
-          placeholder="Ticket reference"
+          placeholder={t("Ticket reference")}
           value={value}
           onChange={(event) => {
             setValue(event.target.value);
@@ -58,7 +61,7 @@ export default function TicketReferenceLookup({ role }: { role?: Role }) {
           className="w-44 font-mono text-foreground"
         />
         <Button type="submit" variant="outline">
-          Open
+          <TranslatedText text="Open" />{" "}
         </Button>
       </div>
     </form>

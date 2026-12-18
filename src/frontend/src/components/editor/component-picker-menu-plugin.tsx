@@ -6,6 +6,7 @@
  *   OF THE PROGRAM CONSTITUTES RECIPIENT'S ACCEPTANCE OF THIS AGREEMENT.
  */
 
+import { useTranslation } from "react-i18next";
 import {
   type JSX,
   useCallback,
@@ -50,6 +51,7 @@ function ComponentPickerMenu({
   selectOptionAndCleanUp: (option: ComponentPickerOption) => void;
   setHighlightedIndex: (index: number) => void;
 }) {
+  const { t } = useTranslation();
   const itemRefs = useRef<(HTMLDivElement | null)[]>([]);
 
   useEffect(() => {
@@ -88,7 +90,7 @@ function ComponentPickerMenu({
                 ref={(el) => {
                   itemRefs.current[index] = el;
                 }}
-                value={option.title}
+                value={option.getLabel(t)}
                 onSelect={() => {
                   selectOptionAndCleanUp(option);
                 }}
@@ -97,7 +99,7 @@ function ComponentPickerMenu({
                 }`}
               >
                 {option.icon}
-                {option.title}
+                {option.getLabel(t)}
               </CommandItem>
             ))}
           </CommandGroup>
@@ -118,6 +120,7 @@ export function ComponentPickerMenuPlugin({
     queryString: string;
   }) => Array<ComponentPickerOption>;
 }): JSX.Element {
+  const { t } = useTranslation();
   const [editor] = useLexicalComposerContext();
   const [modal, showModal] = useEditorModal();
   const [queryString, setQueryString] = useState<string | null>(null);
@@ -138,10 +141,11 @@ export function ComponentPickerMenuPlugin({
       ...baseOptions.filter(
         (option) =>
           regex.test(option.title) ||
+          regex.test(option.getLabel(t)) ||
           option.keywords.some((keyword) => regex.test(keyword)),
       ),
     ];
-  }, [baseOptions, dynamicOptionsFn, queryString]);
+  }, [baseOptions, dynamicOptionsFn, queryString, t]);
 
   const onSelectOption = useCallback(
     (

@@ -6,6 +6,7 @@
  *   OF THE PROGRAM CONSTITUTES RECIPIENT'S ACCEPTANCE OF THIS AGREEMENT.
  */
 
+import { useTranslation } from "react-i18next";
 import { ArrowDownIcon, ArrowUpIcon } from "lucide-react";
 import { Button } from "../ui/button";
 import {
@@ -34,6 +35,7 @@ export default function SortDropdown({
   currentDir,
   onSort,
 }: SortDropdownProps) {
+  const { t } = useTranslation();
   if (options.length === 0) {
     return null;
   }
@@ -45,21 +47,21 @@ export default function SortDropdown({
   return (
     <div className="flex items-center gap-2">
       <span className="text-sm text-muted-foreground whitespace-nowrap">
-        Sort by:
+        {t("Sort by:")}
       </span>
       <Select
         value={currentSort || undefined}
         onValueChange={(value) => onSort(value)}
       >
         <SelectTrigger className="h-8 w-[160px]" id="sort-dropdown">
-          <SelectValue placeholder="Sort by...">
-            {currentOption?.label || "Sort by..."}
+          <SelectValue placeholder={t("Sort by...")}>
+            {t(currentOption?.label || "Sort by...")}
           </SelectValue>
         </SelectTrigger>
         <SelectContent>
           {options.map((option) => (
             <SelectItem key={option.key} value={option.key}>
-              {option.label}
+              {t(option.label)}
             </SelectItem>
           ))}
         </SelectContent>
@@ -70,7 +72,9 @@ export default function SortDropdown({
         size="icon"
         className="h-8 w-8"
         onClick={() => onSort(toggleSortKey)}
-        aria-label={`Sort ${currentDir === "asc" ? "descending" : "ascending"}`}
+        aria-label={t(
+          currentDir === "asc" ? "Sort descending" : "Sort ascending",
+        )}
       >
         <DirectionIcon className="size-4" aria-hidden="true" />
       </Button>

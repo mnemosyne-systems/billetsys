@@ -6,6 +6,7 @@
  *   OF THE PROGRAM CONSTITUTES RECIPIENT'S ACCEPTANCE OF THIS AGREEMENT.
  */
 
+import { TranslatedText } from "../../i18n/TranslatedText";
 import { Link, useLocation } from "react-router-dom";
 import {
   Breadcrumb,
@@ -111,7 +112,10 @@ export default function AppBreadcrumbs() {
             <span key="home" className="inline-flex items-center gap-1.5">
               <BreadcrumbItem>
                 <BreadcrumbLink asChild>
-                  <Link to="/">Home</Link>
+                  <Link to="/">
+                    {" "}
+                    <TranslatedText text="Home" />{" "}
+                  </Link>
                 </BreadcrumbLink>
               </BreadcrumbItem>
               <BreadcrumbSeparator />

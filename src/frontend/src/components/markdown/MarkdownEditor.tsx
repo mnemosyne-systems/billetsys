@@ -6,6 +6,8 @@
  *   OF THE PROGRAM CONSTITUTES RECIPIENT'S ACCEPTANCE OF THIS AGREEMENT.
  */
 
+import { TranslatedText } from "../../i18n/TranslatedText";
+import { useTranslation } from "react-i18next";
 import type { ChangeEvent, RefObject } from "react";
 import { useRef } from "react";
 import MarkdownContent from "./MarkdownContent";
@@ -119,6 +121,7 @@ export default function MarkdownEditor({
   name,
   required = false,
 }: MarkdownEditorProps) {
+  const { t } = useTranslation();
   const fallbackInputRef = useRef<HTMLTextAreaElement | null>(null);
   const textareaRef = inputRef || fallbackInputRef;
 
@@ -152,7 +155,7 @@ export default function MarkdownEditor({
           size="icon"
           className="h-8 w-8 text-muted-foreground hover:text-foreground"
           onClick={() => applyAction("bold")}
-          title="Bold"
+          title={t("Bold")}
         >
           <Bold className="h-4 w-4" />
         </Button>
@@ -162,7 +165,7 @@ export default function MarkdownEditor({
           size="icon"
           className="h-8 w-8 text-muted-foreground hover:text-foreground"
           onClick={() => applyAction("italic")}
-          title="Italic"
+          title={t("Italic")}
         >
           <Italic className="h-4 w-4" />
         </Button>
@@ -172,7 +175,7 @@ export default function MarkdownEditor({
           size="icon"
           className="h-8 w-8 text-muted-foreground hover:text-foreground"
           onClick={() => applyAction("heading")}
-          title="Heading"
+          title={t("Heading")}
         >
           <Heading className="h-4 w-4" />
         </Button>
@@ -183,7 +186,7 @@ export default function MarkdownEditor({
           size="icon"
           className="h-8 w-8 text-muted-foreground hover:text-foreground"
           onClick={() => applyAction("list")}
-          title="List"
+          title={t("List")}
         >
           <List className="h-4 w-4" />
         </Button>
@@ -193,7 +196,7 @@ export default function MarkdownEditor({
           size="icon"
           className="h-8 w-8 text-muted-foreground hover:text-foreground"
           onClick={() => applyAction("quote")}
-          title="Quote"
+          title={t("Quote")}
         >
           <Quote className="h-4 w-4" />
         </Button>
@@ -204,7 +207,7 @@ export default function MarkdownEditor({
           size="icon"
           className="h-8 w-8 text-muted-foreground hover:text-foreground"
           onClick={() => applyAction("code")}
-          title="Inline Code"
+          title={t("Inline Code")}
         >
           <Code className="h-4 w-4" />
         </Button>
@@ -219,10 +222,10 @@ export default function MarkdownEditor({
             applyAction("code-block", selectedLanguage);
             event.target.value = "__label";
           }}
-          aria-label="Code block language"
+          aria-label={t("Code block language")}
         >
           <option value="__label" hidden>
-            Code Block
+            <TranslatedText text="Code Block" />{" "}
           </option>
           {MARKDOWN_CODE_BLOCK_LANGUAGES.map(([code, label]) => (
             <option key={code || "plaintext"} value={code}>
@@ -237,7 +240,7 @@ export default function MarkdownEditor({
           size="icon"
           className="h-8 w-8 text-muted-foreground hover:text-foreground"
           onClick={() => applyAction("link")}
-          title="Link"
+          title={t("Link")}
         >
           <LinkIcon className="h-4 w-4" />
         </Button>
@@ -247,7 +250,7 @@ export default function MarkdownEditor({
           size="icon"
           className="h-8 w-8 text-muted-foreground hover:text-foreground"
           onClick={() => applyAction("media")}
-          title="Image/Media"
+          title={t("Image/Media")}
         >
           <ImageIcon className="h-4 w-4" />
         </Button>
@@ -256,7 +259,7 @@ export default function MarkdownEditor({
       <div className="grid md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-border bg-background">
         <div className="flex flex-col min-h-[300px]">
           <div className="bg-muted/40 px-3 py-1.5 text-xs font-semibold text-muted-foreground uppercase tracking-wider border-b border-border">
-            Write
+            <TranslatedText text="Write" />{" "}
           </div>
           <textarea
             ref={textareaRef}
@@ -268,19 +271,19 @@ export default function MarkdownEditor({
             }
             required={required}
             className="flex-1 w-full resize-y p-3 outline-none bg-transparent text-sm font-mono focus:ring-0 leading-relaxed"
-            placeholder="Write using markdown syntax..."
+            placeholder={t("Write using markdown syntax...")}
           />
         </div>
         <div className="flex flex-col min-h-[300px] bg-muted/10">
           <div className="bg-muted/40 px-3 py-1.5 text-xs font-semibold text-muted-foreground uppercase tracking-wider border-b border-border">
-            Preview
+            <TranslatedText text="Preview" />{" "}
           </div>
           <div className="flex-1 p-4 prose prose-sm dark:prose-invert max-w-none overflow-y-auto max-h-[600px]">
             {value ? (
               <MarkdownContent>{value}</MarkdownContent>
             ) : (
               <span className="text-muted-foreground opacity-50 italic">
-                Nothing to preview.
+                <TranslatedText text="Nothing to preview." />{" "}
               </span>
             )}
           </div>

@@ -6,6 +6,7 @@
  *   OF THE PROGRAM CONSTITUTES RECIPIENT'S ACCEPTANCE OF THIS AGREEMENT.
  */
 
+import i18n from "../i18n";
 import { useEffect, useState } from "react";
 import type { AsyncState } from "../types/app";
 
@@ -75,7 +76,7 @@ export default function useJson<T>(
               throw new Error(body);
             }
           }
-          throw new Error(`Unable to load ${url}`);
+          throw new Error(i18n.t("Unable to load data"));
         }
         const data = (await response.json()) as T;
         return { data };
@@ -123,7 +124,9 @@ export default function useJson<T>(
       .catch((error: unknown) => {
         if (active) {
           const message =
-            error instanceof Error ? error.message : "Unable to load data";
+            error instanceof Error
+              ? error.message
+              : i18n.t("Unable to load data");
           setState({
             url,
             loading: false,

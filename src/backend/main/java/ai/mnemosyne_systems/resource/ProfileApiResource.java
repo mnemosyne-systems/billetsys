@@ -53,9 +53,16 @@ public class ProfileApiResource {
     @Consumes(MediaType.APPLICATION_JSON)
     @Transactional
     public ProfileResponse update(ProfileUpdateRequest request) {
-        User user = currentUser.get();
+        // The account filter may resolve identity before this transaction starts.
+        User user = User.findById(currentUser.get().id);
         if (request == null || request.name() == null || request.name().isBlank()) {
             throw new WebApplicationException("Username is required", Response.Status.BAD_REQUEST);
+        }
+        if (request.preferredLanguage() != null) {
+            if (!List.of("en", "de").contains(request.preferredLanguage())) {
+                throw new WebApplicationException("Unsupported language", Response.Status.BAD_REQUEST);
+            }
+            user.preferredLanguage = request.preferredLanguage();
         }
         List<Long> previousCompanyIds = directoryService.companyIdsOfUser(user.id);
         if (user.name == null || user.name.isBlank()) {
@@ -120,10 +127,10 @@ public class ProfileApiResource {
         return new ProfileResponse(user.type, user.name, user.getDisplayName(), user.email, user.fullName, user.social,
                 user.phoneNumber, user.phoneExtension, user.country == null ? null : user.country.id,
                 user.country == null ? null : user.country.name, user.timezone == null ? null : user.timezone.id,
-                user.timezone == null ? null : user.timezone.name, user.logoBase64, user.emailFormat, user.pageSize,
-                user.messageSortDirection, currentCompany == null ? null : currentCompany.id,
-                currentCompany == null ? null : currentCompany.name, companyBase(user), AuthHelper.isSupport(user),
-                countries, timezones, companies);
+                user.timezone == null ? null : user.timezone.name, user.logoBase64, user.emailFormat,
+                user.preferredLanguage, user.pageSize, user.messageSortDirection,
+                currentCompany == null ? null : currentCompany.id, currentCompany == null ? null : currentCompany.name,
+                companyBase(user), AuthHelper.isSupport(user), countries, timezones, companies);
     }
 
     private void reassignSupportUserCompany(User user, Long companyId) {
@@ -206,15 +213,15 @@ public class ProfileApiResource {
 
     public record ProfileResponse(String role, String username, String displayName, String email, String fullName,
             String social, String phoneNumber, String phoneExtension, Long countryId, String countryName,
-            Long timezoneId, String timezoneName, String logoBase64, String emailFormat, Integer pageSize,
-            String messageSortDirection, Long currentCompanyId, String currentCompanyName, String companyBase,
-            boolean canSelectCompany, List<CountryOption> countries, List<TimezoneOption> timezones,
+            Long timezoneId, String timezoneName, String logoBase64, String emailFormat, String preferredLanguage,
+            Integer pageSize, String messageSortDirection, Long currentCompanyId, String currentCompanyName,
+            String companyBase, boolean canSelectCompany, List<CountryOption> countries, List<TimezoneOption> timezones,
             List<CompanyOption> companies) {
     }
 
     public record ProfileUpdateRequest(String name, String email, String fullName, String social, String phoneNumber,
             String phoneExtension, Long countryId, Long timezoneId, Long companyId, String logoBase64,
-            String emailFormat, Integer pageSize, String messageSortDirection) {
+            String emailFormat, String preferredLanguage, Integer pageSize, String messageSortDirection) {
     }
 
     public record PasswordUpdateRequest(String oldPassword, String newPassword, String confirmPassword) {

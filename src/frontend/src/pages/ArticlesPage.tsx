@@ -6,6 +6,8 @@
  *   OF THE PROGRAM CONSTITUTES RECIPIENT'S ACCEPTANCE OF THIS AGREEMENT.
  */
 
+import { useTranslation } from "react-i18next";
+import { TranslatedText } from "../i18n/TranslatedText";
 import { useLocation } from "react-router-dom";
 import DataState from "../components/common/DataState";
 import PaginationControls from "../components/common/PaginationControls";
@@ -29,6 +31,7 @@ import {
 const SORT_KEYS = ["title", "tags"] as const;
 
 export default function ArticlesPage({ sessionState }: SessionPageProps) {
+  const { t } = useTranslation();
   const defaultPageSize = sessionState.data?.defaultPageSize ?? undefined;
   const location = useLocation();
   const locationSearchTerm =
@@ -69,16 +72,18 @@ export default function ArticlesPage({ sessionState }: SessionPageProps) {
 
   const emptyMessage = locationSearchTerm
     ? `No articles matched "${locationSearchTerm}".`
-    : "No articles are available yet.";
+    : t("No articles are available yet.");
 
   return (
     <div className="w-full mx-auto mt-2">
       <PageHeader
-        title="Articles"
+        title={t("Articles")}
         actions={
           articlesState.data?.canCreate ? (
             <Button asChild>
-              <SmartLink href={articlesState.data.createPath}>Create</SmartLink>
+              <SmartLink href={articlesState.data.createPath}>
+                <TranslatedText text="Create" />
+              </SmartLink>
             </Button>
           ) : null
         }
@@ -97,7 +102,7 @@ export default function ArticlesPage({ sessionState }: SessionPageProps) {
                     onSort={setSort}
                     className="min-w-[240px]"
                   >
-                    Title
+                    <TranslatedText text="Title" />
                   </SortableTableHead>
                   <SortableTableHead
                     columnKey="tags"
@@ -106,7 +111,7 @@ export default function ArticlesPage({ sessionState }: SessionPageProps) {
                     onSort={setSort}
                     className="min-w-[180px]"
                   >
-                    Tags
+                    <TranslatedText text="Tags" />
                   </SortableTableHead>
                 </TableRow>
               </TableHeader>

@@ -6,6 +6,7 @@
  *   OF THE PROGRAM CONSTITUTES RECIPIENT'S ACCEPTANCE OF THIS AGREEMENT.
  */
 
+import { useTranslation } from "react-i18next";
 import type { ReactElement } from "react";
 import { Suspense } from "react";
 import { Route, Routes } from "react-router-dom";
@@ -21,9 +22,10 @@ import { getTicketRoutes } from "./routes/TicketRoutes";
 import type { AppRoute, SessionPageProps } from "./types/app";
 
 function RouteFallback() {
+  const { t } = useTranslation();
   return (
     <section className="w-full mt-12 text-center space-y-4">
-      <LoadingSpinner label="Loading page..." />
+      <LoadingSpinner label={t("Loading page...")} />
     </section>
   );
 }

@@ -6,6 +6,8 @@
  *   OF THE PROGRAM CONSTITUTES RECIPIENT'S ACCEPTANCE OF THIS AGREEMENT.
  */
 
+import { TranslatedText } from "../../i18n/TranslatedText";
+import { useTranslation } from "react-i18next";
 import { TicketReferenceLookup } from "../tickets/OptionalTicketReferences";
 import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -72,6 +74,7 @@ interface AuthenticatedHeaderProps {
 export default function AuthenticatedHeader({
   session,
 }: AuthenticatedHeaderProps) {
+  const { t, i18n } = useTranslation();
   const [now, setNow] = useState(() => new Date());
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const { keycloak } = useAuth();
@@ -110,7 +113,12 @@ export default function AuthenticatedHeader({
   const userName = session?.displayName || session?.username || "Guest";
   const assignedCount = ticketCountsState.data?.assignedCount ?? 0;
   const openCount = ticketCountsState.data?.openCount ?? 0;
-  const ticketLabel = ticketLabelForRole(role, assignedCount, openCount);
+  const ticketLabel = ticketLabelForRole(
+    role,
+    assignedCount,
+    openCount,
+    t("Tickets"),
+  );
   const showTicketAlarm =
     String(ticketAlarmState.data || "")
       .trim()
@@ -323,7 +331,7 @@ export default function AuthenticatedHeader({
         {navigation.length > 0 && (
           <nav
             className="flex items-center gap-3 flex-wrap"
-            aria-label="Primary"
+            aria-label={t("Primary")}
           >
             {navigation.map((link) => {
               if (showTicketMenu && link.label === "Tickets") {
@@ -337,7 +345,7 @@ export default function AuthenticatedHeader({
                         <span
                           className={`${showTicketAlarm ? "inline-block animate-ticket-alarm-blink" : "hidden"} ml-0.5`}
                           aria-hidden={!showTicketAlarm}
-                          title="SLA alarm"
+                          title={t("SLA alarm")}
                         >
                           🚨
                         </span>
@@ -349,7 +357,7 @@ export default function AuthenticatedHeader({
                           href={shortcuts?.active || ticketMenuBasePath}
                           className="flex w-full items-center"
                         >
-                          Active tickets
+                          <TranslatedText text="Active tickets" />{" "}
                           <DropdownMenuShortcut>Ctrl+A</DropdownMenuShortcut>
                         </SmartLink>
                       </DropdownMenuItem>
@@ -358,7 +366,7 @@ export default function AuthenticatedHeader({
                           href={shortcuts?.open || `${ticketMenuBasePath}/open`}
                           className="flex w-full items-center"
                         >
-                          Open tickets
+                          <TranslatedText text="Open tickets" />{" "}
                           <DropdownMenuShortcut>Ctrl+O</DropdownMenuShortcut>
                         </SmartLink>
                       </DropdownMenuItem>
@@ -369,7 +377,7 @@ export default function AuthenticatedHeader({
                           }
                           className="flex w-full items-center"
                         >
-                          Closed tickets
+                          <TranslatedText text="Closed tickets" />{" "}
                           <DropdownMenuShortcut>Ctrl+C</DropdownMenuShortcut>
                         </SmartLink>
                       </DropdownMenuItem>
@@ -379,7 +387,7 @@ export default function AuthenticatedHeader({
                             href={shortcuts.create}
                             className="flex w-full items-center"
                           >
-                            Create ticket
+                            <TranslatedText text="Create ticket" />{" "}
                             <DropdownMenuShortcut>Ctrl++</DropdownMenuShortcut>
                           </SmartLink>
                         </DropdownMenuItem>
@@ -400,7 +408,7 @@ export default function AuthenticatedHeader({
                     <span
                       className={`${showTicketAlarm ? "inline-block animate-ticket-alarm-blink" : "hidden"} ml-0.5`}
                       aria-hidden={!showTicketAlarm}
-                      title="SLA alarm"
+                      title={t("SLA alarm")}
                     >
                       🚨
                     </span>
@@ -414,7 +422,7 @@ export default function AuthenticatedHeader({
                   className="text-[var(--header-text)] no-underline font-semibold hover:opacity-80"
                   href={link.href}
                 >
-                  {link.label}
+                  {t(link.label)}
                 </SmartLink>
               );
             })}
@@ -441,15 +449,15 @@ export default function AuthenticatedHeader({
                   }}
                   onFocus={() => setSearchFocused(true)}
                   onKeyDown={handleSearchKeyDown}
-                  placeholder="Search..."
+                  placeholder={t("Search...")}
                   className="h-10 w-full min-w-48 rounded-xl border border-input bg-background pl-9 pr-3 text-sm text-foreground placeholder:text-muted-foreground outline-none focus:ring-2 focus:ring-ring md:min-w-72"
-                  aria-label="Search"
+                  aria-label={t("Search")}
                 />
                 {showDropdown && (
                   <div className="absolute top-full left-0 z-50 mt-1 w-full min-w-72 overflow-hidden rounded-lg bg-popover text-sm text-popover-foreground shadow-lg ring-1 ring-foreground/10">
                     {!hasResults && (
                       <div className="px-4 py-3 text-center text-muted-foreground">
-                        No matches.
+                        <TranslatedText text="No matches." />{" "}
                       </div>
                     )}
                     {allSuggestions.map((suggestion, index) => (
@@ -490,7 +498,7 @@ export default function AuthenticatedHeader({
                         type="button"
                         variant="ghost"
                         size="icon-sm"
-                        aria-label="Advanced search"
+                        aria-label={t("Advanced search")}
                         onClick={() => navigate(advancedSearchHref)}
                         className="shrink-0"
                       >
@@ -498,7 +506,7 @@ export default function AuthenticatedHeader({
                       </Button>
                     </TooltipTrigger>
                     <TooltipContent>
-                      Advanced search (Ctrl/Cmd+Shift+F)
+                      <TranslatedText text="Advanced search (Ctrl/Cmd+Shift+F)" />{" "}
                     </TooltipContent>
                   </Tooltip>
                 </TooltipProvider>
@@ -507,8 +515,8 @@ export default function AuthenticatedHeader({
             <Button
               variant="ghost"
               size="icon"
-              title="Manual"
-              aria-label="Manual"
+              title={t("Manual")}
+              aria-label={t("Manual")}
               onClick={() => navigate("/manual")}
             >
               <BookOpenIcon className="w-5 h-5" />
@@ -519,8 +527,8 @@ export default function AuthenticatedHeader({
               onClick={toggleDarkMode}
               aria-pressed="false"
               className="group relative inline-flex h-8 w-16 items-center rounded-full border border-[var(--color-buttons-bg)] bg-[var(--color-buttons-bg)] p-1 text-[var(--color-buttons-text)] transition-opacity hover:bg-[var(--color-buttons-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-buttons-bg)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--header-bg)]"
-              aria-label="Toggle dark mode"
-              title="Toggle dark mode"
+              aria-label={t("Toggle dark mode")}
+              title={t("Toggle dark mode")}
             >
               <SunIcon className="absolute left-2 size-3.5 opacity-90" />
               <MoonIcon className="absolute right-2 size-3.5 opacity-90" />
@@ -536,7 +544,7 @@ export default function AuthenticatedHeader({
                     <img
                       className="w-7 h-7 rounded-full object-cover"
                       src={session.logoBase64}
-                      alt="User logo"
+                      alt={t("User logo")}
                     />
                   ) : (
                     <span
@@ -560,7 +568,7 @@ export default function AuthenticatedHeader({
                     href="/profile"
                     onClick={() => setUserMenuOpen(false)}
                   >
-                    Profile
+                    {t("Profile")}
                   </SmartLink>
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild>
@@ -568,7 +576,7 @@ export default function AuthenticatedHeader({
                     href="/profile/password"
                     onClick={() => setUserMenuOpen(false)}
                   >
-                    Password
+                    {t("Password")}
                   </SmartLink>
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild>
@@ -579,7 +587,7 @@ export default function AuthenticatedHeader({
                     }}
                     className="w-full text-left cursor-pointer"
                   >
-                    Sign out
+                    {t("Sign out")}
                   </button>
                 </DropdownMenuItem>
               </DropdownMenuContent>
@@ -587,7 +595,11 @@ export default function AuthenticatedHeader({
           </>
         )}
         <span className="font-semibold tabular-nums">
-          {formatInstallationClock(now, session?.installationUse24HourClock)}
+          {formatInstallationClock(
+            now,
+            session?.installationUse24HourClock,
+            i18n.resolvedLanguage,
+          )}
         </span>
       </div>
     </header>

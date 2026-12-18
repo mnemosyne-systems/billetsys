@@ -90,6 +90,12 @@ abstract class AccessTestSupport {
     }
 
     @Transactional
+    void setUserLanguage(String email, String language) {
+        User user = User.find("email", email).firstResult();
+        user.preferredLanguage = language;
+    }
+
+    @Transactional
     void setUserEmailFormat(String email, String emailFormat) {
         User user = User.find("email", email).firstResult();
         Assertions.assertNotNull(user);

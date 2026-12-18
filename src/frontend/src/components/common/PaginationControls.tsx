@@ -6,6 +6,7 @@
  *   OF THE PROGRAM CONSTITUTES RECIPIENT'S ACCEPTANCE OF THIS AGREEMENT.
  */
 
+import { useTranslation } from "react-i18next";
 import { useLocation } from "react-router-dom";
 import {
   Pagination,
@@ -68,6 +69,7 @@ export default function PaginationControls({
   onPageChange,
   onPageSizeChange,
 }: PaginationControlsProps) {
+  const { t } = useTranslation();
   const location = useLocation();
 
   if (totalItems === 0) {
@@ -151,14 +153,14 @@ export default function PaginationControls({
 
       <div className="flex items-center justify-end gap-3 text-sm text-muted-foreground">
         <span>
-          Showing {startItem}-{endItem}
+          {t("Showing {{start}}–{{end}}", { start: startItem, end: endItem })}
         </span>
         <Select
           value={String(pageSize)}
           onValueChange={(value) => onPageSizeChange(Number(value))}
         >
           <SelectTrigger
-            aria-label="Rows"
+            aria-label={t("Rows")}
             className="h-8 w-[72px]"
             id="pagination-page-size"
           >

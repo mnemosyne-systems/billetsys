@@ -6,6 +6,7 @@
  *   OF THE PROGRAM CONSTITUTES RECIPIENT'S ACCEPTANCE OF THIS AGREEMENT.
  */
 
+import { useTranslation } from "react-i18next";
 import type { JSX } from "react";
 import {
   Suspense,
@@ -175,6 +176,7 @@ function LazyImage({
 }
 
 function BrokenImage(): JSX.Element {
+  const { t } = useTranslation();
   return (
     <img
       src={""}
@@ -184,7 +186,7 @@ function BrokenImage(): JSX.Element {
         width: 200,
       }}
       draggable="false"
-      alt="Broken image"
+      alt={t("Broken image")}
     />
   );
 }
