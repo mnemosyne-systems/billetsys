@@ -40,6 +40,26 @@ export async function fetchJson<T>(url: string): Promise<T> {
   return response.json() as Promise<T>;
 }
 
+export async function postJson<T>(url: string, body: unknown): Promise<T> {
+  const response = await performRequest(url, {
+    method: "POST",
+    credentials: "same-origin",
+    headers: {
+      "Content-Type": "application/json",
+      "X-Billetsys-Client": "react",
+    },
+    body: JSON.stringify(body),
+  });
+  if (response.status === 401) throw new Error("You need to sign in again.");
+  if (response.status === 403)
+    throw new Error("You do not have access to this action.");
+  if (!response.ok)
+    throw new Error(
+      toErrorMessage(await response.text(), "Unable to contact Orangu."),
+    );
+  return response.json() as Promise<T>;
+}
+
 export async function postForm(
   url: string,
   entries: FormEntries,
