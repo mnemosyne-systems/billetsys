@@ -6,6 +6,7 @@
  *   OF THE PROGRAM CONSTITUTES RECIPIENT'S ACCEPTANCE OF THIS AGREEMENT.
  */
 
+import { useTranslation } from "react-i18next";
 import { INSERT_CHECK_LIST_COMMAND } from "@lexical/list";
 import { $setBlocksType } from "@lexical/selection";
 import {
@@ -21,6 +22,7 @@ import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 const BLOCK_FORMAT_VALUE = "check";
 
 export function FormatCheckList() {
+  const { t } = useTranslation();
   const { activeEditor, blockType } = useToolbarContext();
 
   const formatParagraph = () => {
@@ -44,7 +46,7 @@ export function FormatCheckList() {
     <DropdownMenuItem onClick={formatCheckList}>
       <div className="flex items-center gap-1 font-normal">
         {blockTypeToBlockName[BLOCK_FORMAT_VALUE].icon}
-        {blockTypeToBlockName[BLOCK_FORMAT_VALUE].label}
+        {t(blockTypeToBlockName[BLOCK_FORMAT_VALUE].label)}
       </div>
     </DropdownMenuItem>
   );

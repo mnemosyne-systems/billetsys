@@ -6,6 +6,8 @@
  *   OF THE PROGRAM CONSTITUTES RECIPIENT'S ACCEPTANCE OF THIS AGREEMENT.
  */
 
+import { TranslatedText } from "../../i18n/TranslatedText";
+import { useTranslation } from "react-i18next";
 import { type JSX, useMemo, useState } from "react";
 
 import { INSERT_TABLE_COMMAND } from "@lexical/table";
@@ -23,6 +25,7 @@ export function InsertTableDialog({
   activeEditor: LexicalEditor;
   onClose: () => void;
 }): JSX.Element {
+  const { t } = useTranslation();
   const [rows, setRows] = useState("5");
   const [columns, setColumns] = useState("5");
   const isDisabled = useMemo(() => {
@@ -50,10 +53,13 @@ export function InsertTableDialog({
   return (
     <>
       <div className="grid gap-2">
-        <Label htmlFor="table-modal-rows">Rows</Label>
+        <Label htmlFor="table-modal-rows">
+          {" "}
+          <TranslatedText text="Rows" />{" "}
+        </Label>
         <Input
           id="table-modal-rows"
-          placeholder="# of rows (1-500)"
+          placeholder={t("# of rows (1-500)")}
           onChange={(e) => setRows(e.target.value)}
           value={rows}
           data-test-id="table-modal-rows"
@@ -61,10 +67,13 @@ export function InsertTableDialog({
         />
       </div>
       <div className="grid gap-2">
-        <Label htmlFor="table-modal-columns">Columns</Label>
+        <Label htmlFor="table-modal-columns">
+          {" "}
+          <TranslatedText text="Columns" />{" "}
+        </Label>
         <Input
           id="table-modal-columns"
-          placeholder="# of columns (1-50)"
+          placeholder={t("# of columns (1-50)")}
           onChange={(e) => setColumns(e.target.value)}
           value={columns}
           data-test-id="table-modal-columns"
@@ -73,7 +82,7 @@ export function InsertTableDialog({
       </div>
       <DialogFooter data-test-id="table-model-confirm-insert">
         <Button disabled={isDisabled} onClick={onClick}>
-          Confirm
+          <TranslatedText text="Confirm" />{" "}
         </Button>
       </DialogFooter>
     </>

@@ -8,6 +8,7 @@
 
 "use client";
 
+import { TranslatedText } from "../../../i18n/TranslatedText";
 import React, { useState, ReactNode, useCallback, useEffect } from "react";
 import { usePersistedState } from "@/hooks/aevr/use-persisted-state";
 import { useStatus, StatusRecord } from "@/hooks/aevr/use-status";
@@ -208,7 +209,7 @@ export function MinimalMultiStep<T>({
               color="currentColor"
               variant="Bulk"
             />
-            Back
+            <TranslatedText text="Back" />{" "}
           </Button>
         )}
 

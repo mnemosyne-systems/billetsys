@@ -6,6 +6,8 @@
  *   OF THE PROGRAM CONSTITUTES RECIPIENT'S ACCEPTANCE OF THIS AGREEMENT.
  */
 
+import { TranslatedText } from "../../i18n/TranslatedText";
+import { useTranslation } from "react-i18next";
 import type { Role } from "../../types/app";
 import type { NamedEntity, VersionInfo } from "../../types/domain/common";
 import {
@@ -60,6 +62,7 @@ export default function AdvancedSearchFilters({
   onReset,
   onRemoveChip,
 }: AdvancedSearchFiltersProps) {
+  const { t } = useTranslation();
   const capabilities = advancedSearchCapabilities(role);
   const categories = bootstrap?.categories || [];
   const companies = bootstrap?.companies || [];
@@ -100,7 +103,7 @@ export default function AdvancedSearchFilters({
 
   return (
     <section
-      aria-label="Advanced search filters"
+      aria-label={t("Advanced search filters")}
       className="mb-6 rounded-xl border bg-card p-4 text-card-foreground shadow-sm"
     >
       <form
@@ -112,29 +115,35 @@ export default function AdvancedSearchFilters({
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-base font-semibold text-[var(--color-section-header)]">
-            Advanced search
+            <TranslatedText text="Advanced search" />{" "}
           </h2>
           <p className="text-xs text-muted-foreground">
-            Combine any filters. Empty filters are ignored.
+            <TranslatedText text="Combine any filters. Empty filters are ignored." />{" "}
           </p>
         </div>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           <Field className="sm:col-span-2">
-            <FieldLabel htmlFor="advanced-search-q">Search text</FieldLabel>
+            <FieldLabel htmlFor="advanced-search-q">
+              {" "}
+              <TranslatedText text="Search text" />{" "}
+            </FieldLabel>
             <Input
               id="advanced-search-q"
               value={draft.q}
               onChange={(event) => setDraft({ q: event.target.value })}
-              placeholder="Ticket name, title, or message text"
+              placeholder={t("Ticket name, title, or message text")}
             />
             <FieldDescription>
-              Matches the ticket name, title, and visible message bodies.
+              <TranslatedText text="Matches the ticket name, title, and visible message bodies." />{" "}
             </FieldDescription>
           </Field>
 
           <Field className="sm:col-span-2">
-            <FieldTitle id="advanced-search-status-label">Status</FieldTitle>
+            <FieldTitle id="advanced-search-status-label">
+              {" "}
+              <TranslatedText text="Status" />{" "}
+            </FieldTitle>
             <div
               role="group"
               aria-labelledby="advanced-search-status-label"
@@ -148,14 +157,17 @@ export default function AdvancedSearchFilters({
                       toggleStatus(status, checked === true)
                     }
                   />
-                  {status}
+                  {t(status)}
                 </label>
               ))}
             </div>
           </Field>
 
           <Field>
-            <FieldLabel htmlFor="advanced-search-category">Category</FieldLabel>
+            <FieldLabel htmlFor="advanced-search-category">
+              {" "}
+              <TranslatedText text="Category" />{" "}
+            </FieldLabel>
             <Select
               value={draft.categoryId || ADVANCED_SEARCH_ANY}
               onValueChange={(value) =>
@@ -165,11 +177,11 @@ export default function AdvancedSearchFilters({
               }
             >
               <SelectTrigger id="advanced-search-category" className="w-full">
-                <SelectValue placeholder="Any category" />
+                <SelectValue placeholder={t("Any category")} />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value={ADVANCED_SEARCH_ANY}>
-                  Any category
+                  <TranslatedText text="Any category" />{" "}
                 </SelectItem>
                 {categories.map((category: NamedEntity) => (
                   <SelectItem key={category.id} value={String(category.id)}>
@@ -184,7 +196,7 @@ export default function AdvancedSearchFilters({
             <>
               <Field>
                 <FieldLabel htmlFor="advanced-search-company">
-                  Company
+                  <TranslatedText text="Company" />{" "}
                 </FieldLabel>
                 <Select
                   value={draft.companyId || ADVANCED_SEARCH_ANY}
@@ -198,11 +210,11 @@ export default function AdvancedSearchFilters({
                     id="advanced-search-company"
                     className="w-full"
                   >
-                    <SelectValue placeholder="Any company" />
+                    <SelectValue placeholder={t("Any company")} />
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value={ADVANCED_SEARCH_ANY}>
-                      Any company
+                      <TranslatedText text="Any company" />{" "}
                     </SelectItem>
                     {companies.map((company: NamedEntity) => (
                       <SelectItem key={company.id} value={String(company.id)}>
@@ -215,7 +227,7 @@ export default function AdvancedSearchFilters({
 
               <Field>
                 <FieldLabel htmlFor="advanced-search-entitlement">
-                  Entitlement name
+                  <TranslatedText text="Entitlement name" />{" "}
                 </FieldLabel>
                 <Input
                   id="advanced-search-entitlement"
@@ -223,16 +235,16 @@ export default function AdvancedSearchFilters({
                   onChange={(event) =>
                     setDraft({ entitlementName: event.target.value })
                   }
-                  placeholder="Exact entitlement name"
+                  placeholder={t("Exact entitlement name")}
                 />
                 <FieldDescription>
-                  Matches the entitlement name exactly.
+                  <TranslatedText text="Matches the entitlement name exactly." />{" "}
                 </FieldDescription>
               </Field>
 
               <Field>
                 <FieldLabel htmlFor="advanced-search-level">
-                  Level name
+                  <TranslatedText text="Level name" />{" "}
                 </FieldLabel>
                 <Input
                   id="advanced-search-level"
@@ -240,16 +252,16 @@ export default function AdvancedSearchFilters({
                   onChange={(event) =>
                     setDraft({ levelName: event.target.value })
                   }
-                  placeholder="Exact support level name"
+                  placeholder={t("Exact support level name")}
                 />
                 <FieldDescription>
-                  Matches the support level name exactly.
+                  <TranslatedText text="Matches the support level name exactly." />{" "}
                 </FieldDescription>
               </Field>
 
               <Field>
                 <FieldLabel htmlFor="advanced-search-support-user">
-                  Assigned support
+                  <TranslatedText text="Assigned support" />{" "}
                 </FieldLabel>
                 <Input
                   id="advanced-search-support-user"
@@ -257,7 +269,7 @@ export default function AdvancedSearchFilters({
                   onChange={(event) =>
                     setDraft({ supportUser: event.target.value })
                   }
-                  placeholder="Name or email contains"
+                  placeholder={t("Name or email contains")}
                 />
               </Field>
             </>
@@ -266,20 +278,20 @@ export default function AdvancedSearchFilters({
           {capabilities.tamFilter && (
             <Field>
               <FieldLabel htmlFor="advanced-search-tam-user">
-                TAM user
+                <TranslatedText text="TAM user" />{" "}
               </FieldLabel>
               <Input
                 id="advanced-search-tam-user"
                 value={draft.tamUser}
                 onChange={(event) => setDraft({ tamUser: event.target.value })}
-                placeholder="Name or email contains"
+                placeholder={t("Name or email contains")}
               />
             </Field>
           )}
 
           <Field>
             <FieldLabel htmlFor="advanced-search-affects-version">
-              Affects version
+              <TranslatedText text="Affects version" />{" "}
             </FieldLabel>
             <Select
               value={draft.affectsVersionId || ADVANCED_SEARCH_ANY}
@@ -293,10 +305,13 @@ export default function AdvancedSearchFilters({
                 id="advanced-search-affects-version"
                 className="w-full"
               >
-                <SelectValue placeholder="Any version" />
+                <SelectValue placeholder={t("Any version")} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value={ADVANCED_SEARCH_ANY}>Any version</SelectItem>
+                <SelectItem value={ADVANCED_SEARCH_ANY}>
+                  {" "}
+                  <TranslatedText text="Any version" />{" "}
+                </SelectItem>
                 {versions.map((version: VersionInfo) => (
                   <SelectItem key={version.id} value={String(version.id)}>
                     {version.name || String(version.id)}
@@ -308,7 +323,7 @@ export default function AdvancedSearchFilters({
 
           <Field>
             <FieldLabel htmlFor="advanced-search-resolved-version">
-              Resolved version
+              <TranslatedText text="Resolved version" />{" "}
             </FieldLabel>
             <Select
               value={draft.resolvedVersionId || ADVANCED_SEARCH_ANY}
@@ -322,10 +337,13 @@ export default function AdvancedSearchFilters({
                 id="advanced-search-resolved-version"
                 className="w-full"
               >
-                <SelectValue placeholder="Any version" />
+                <SelectValue placeholder={t("Any version")} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value={ADVANCED_SEARCH_ANY}>Any version</SelectItem>
+                <SelectItem value={ADVANCED_SEARCH_ANY}>
+                  {" "}
+                  <TranslatedText text="Any version" />{" "}
+                </SelectItem>
                 {versions.map((version: VersionInfo) => (
                   <SelectItem key={version.id} value={String(version.id)}>
                     {version.name || String(version.id)}
@@ -372,7 +390,7 @@ export default function AdvancedSearchFilters({
         {customFields.length > 0 && (
           <div className="space-y-4 border-t pt-4">
             <h3 className="text-sm font-semibold text-[var(--color-section-header)]">
-              Custom fields
+              <TranslatedText text="Custom fields" />{" "}
             </h3>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {customFields.map((field) => {
@@ -409,11 +427,11 @@ export default function AdvancedSearchFilters({
                           className="w-full"
                           aria-invalid={Boolean(error) || undefined}
                         >
-                          <SelectValue placeholder="Any value" />
+                          <SelectValue placeholder={t("Any value")} />
                         </SelectTrigger>
                         <SelectContent>
                           <SelectItem value={ADVANCED_SEARCH_ANY}>
-                            Any value
+                            <TranslatedText text="Any value" />{" "}
                           </SelectItem>
                           {(field.options || []).map((option) => (
                             <SelectItem key={option} value={option}>
@@ -422,7 +440,7 @@ export default function AdvancedSearchFilters({
                           ))}
                         </SelectContent>
                       </Select>
-                      <FieldError>{error}</FieldError>
+                      <FieldError>{t(error || "")}</FieldError>
                     </Field>
                   );
                 }
@@ -437,7 +455,7 @@ export default function AdvancedSearchFilters({
                             htmlFor={`advanced-search-cf-${fieldId}-value`}
                             className="text-xs text-muted-foreground"
                           >
-                            Exact
+                            <TranslatedText text="Exact" />{" "}
                           </label>
                           <Input
                             id={`advanced-search-cf-${fieldId}-value`}
@@ -458,7 +476,7 @@ export default function AdvancedSearchFilters({
                             htmlFor={`advanced-search-cf-${fieldId}-from`}
                             className="text-xs text-muted-foreground"
                           >
-                            From
+                            <TranslatedText text="From" />{" "}
                           </label>
                           <Input
                             id={`advanced-search-cf-${fieldId}-from`}
@@ -479,7 +497,7 @@ export default function AdvancedSearchFilters({
                             htmlFor={`advanced-search-cf-${fieldId}-to`}
                             className="text-xs text-muted-foreground"
                           >
-                            To
+                            <TranslatedText text="To" />{" "}
                           </label>
                           <Input
                             id={`advanced-search-cf-${fieldId}-to`}
@@ -496,7 +514,7 @@ export default function AdvancedSearchFilters({
                           />
                         </div>
                       </div>
-                      <FieldError>{error}</FieldError>
+                      <FieldError>{t(error || "")}</FieldError>
                     </Field>
                   );
                 }
@@ -511,7 +529,7 @@ export default function AdvancedSearchFilters({
                             htmlFor={`advanced-search-cf-${fieldId}-from`}
                             className="text-xs text-muted-foreground"
                           >
-                            From
+                            <TranslatedText text="From" />{" "}
                           </label>
                           <Input
                             id={`advanced-search-cf-${fieldId}-from`}
@@ -530,7 +548,7 @@ export default function AdvancedSearchFilters({
                             htmlFor={`advanced-search-cf-${fieldId}-to`}
                             className="text-xs text-muted-foreground"
                           >
-                            To
+                            <TranslatedText text="To" />{" "}
                           </label>
                           <Input
                             id={`advanced-search-cf-${fieldId}-to`}
@@ -545,7 +563,7 @@ export default function AdvancedSearchFilters({
                           />
                         </div>
                       </div>
-                      <FieldError>{error}</FieldError>
+                      <FieldError>{t(error || "")}</FieldError>
                     </Field>
                   );
                 }
@@ -563,10 +581,10 @@ export default function AdvancedSearchFilters({
                           value: event.target.value,
                         })
                       }
-                      placeholder="Contains text"
+                      placeholder={t("Contains text")}
                       aria-invalid={Boolean(error) || undefined}
                     />
-                    <FieldError>{error}</FieldError>
+                    <FieldError>{t(error || "")}</FieldError>
                   </Field>
                 );
               })}
@@ -575,16 +593,19 @@ export default function AdvancedSearchFilters({
         )}
 
         <div className="flex flex-wrap items-center gap-2 border-t pt-4">
-          <Button type="submit">Search</Button>
+          <Button type="submit">
+            {" "}
+            <TranslatedText text="Search" />{" "}
+          </Button>
           <Button type="button" variant="secondary" onClick={onReset}>
-            Reset
+            <TranslatedText text="Reset" />{" "}
           </Button>
         </div>
 
         {chips.length > 0 && (
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-xs font-medium text-muted-foreground">
-              Active filters:
+              <TranslatedText text="Active filters:" />{" "}
             </span>
             {chips.map((chip) => (
               <Badge
@@ -596,7 +617,7 @@ export default function AdvancedSearchFilters({
                 <button
                   type="button"
                   className="ml-0.5 rounded-full p-0.5 hover:bg-foreground/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                  aria-label={`Remove ${chip.label}`}
+                  aria-label={t("Remove {{filter}}", { filter: chip.label })}
                   onClick={() => onRemoveChip(chip.id)}
                 >
                   <XIcon className="size-3" aria-hidden="true" />
@@ -627,16 +648,17 @@ function DateRangeField({
   error,
   onChange,
 }: DateRangeFieldProps) {
+  const { t } = useTranslation();
   return (
     <Field className="sm:col-span-2">
-      <FieldTitle>{label}</FieldTitle>
+      <FieldTitle>{t(label)}</FieldTitle>
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
         <div className="space-y-1">
           <label
             htmlFor={`${idPrefix}-from`}
             className="text-xs text-muted-foreground"
           >
-            From
+            <TranslatedText text="From" />{" "}
           </label>
           <Input
             id={`${idPrefix}-from`}
@@ -651,7 +673,7 @@ function DateRangeField({
             htmlFor={`${idPrefix}-to`}
             className="text-xs text-muted-foreground"
           >
-            To
+            <TranslatedText text="To" />{" "}
           </label>
           <Input
             id={`${idPrefix}-to`}
@@ -662,7 +684,7 @@ function DateRangeField({
           />
         </div>
       </div>
-      <FieldError>{error}</FieldError>
+      <FieldError>{t(error || "")}</FieldError>
     </Field>
   );
 }

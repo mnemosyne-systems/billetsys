@@ -6,6 +6,7 @@
  *   OF THE PROGRAM CONSTITUTES RECIPIENT'S ACCEPTANCE OF THIS AGREEMENT.
  */
 
+import { useTranslation } from "react-i18next";
 import { useState, useEffect } from "react";
 import { Navigate, useLocation } from "react-router-dom";
 import type { SessionPageProps } from "../types/app";
@@ -23,6 +24,7 @@ import { useAuth } from "../auth/useAuth";
 import { resetPasswordUrl } from "../auth/keycloak";
 
 export default function LoginPage({ sessionState }: SessionPageProps) {
+  const { t } = useTranslation();
   const { keycloak, authenticated } = useAuth();
   const session = sessionState.data;
   const location = useLocation();
@@ -51,7 +53,7 @@ export default function LoginPage({ sessionState }: SessionPageProps) {
       <div className="flex flex-col items-center justify-center p-8 bg-background/95 backdrop-blur shadow-2xl rounded-2xl border border-border/50 max-w-sm mx-auto text-center space-y-4">
         <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-primary mx-auto"></div>
         <p className="text-muted-foreground font-medium text-sm">
-          Redirecting to authentication service...
+          {t("Redirecting to authentication service...")}
         </p>
       </div>
     );
@@ -62,7 +64,7 @@ export default function LoginPage({ sessionState }: SessionPageProps) {
       <div className="flex flex-col items-center justify-center p-8 bg-background/95 backdrop-blur shadow-2xl rounded-2xl border border-border/50 max-w-sm mx-auto text-center space-y-4">
         <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-primary mx-auto"></div>
         <p className="text-muted-foreground font-medium text-sm">
-          Loading user session...
+          {t("Loading user session...")}
         </p>
       </div>
     );
@@ -74,8 +76,10 @@ export default function LoginPage({ sessionState }: SessionPageProps) {
         <CardContent className="p-8 text-center space-y-4">
           <p className="text-destructive font-medium">
             {session.accountInactive
-              ? "This account is deactivated. Contact your administrator."
-              : "Your email address is not verified. Verify it in Keycloak, then sign in again."}
+              ? t("This account is deactivated. Contact your administrator.")
+              : t(
+                  "Your email address is not verified. Verify it in Keycloak, then sign in again.",
+                )}
           </p>
           <Button
             type="button"
@@ -84,7 +88,7 @@ export default function LoginPage({ sessionState }: SessionPageProps) {
               keycloak.logout({ redirectUri: window.location.origin })
             }
           >
-            Sign out
+            {t("Sign out")}
           </Button>
         </CardContent>
       </Card>
@@ -126,7 +130,7 @@ export default function LoginPage({ sessionState }: SessionPageProps) {
             <div className="space-y-4">
               <Field className="space-y-2">
                 <FieldLabel className="text-sm font-medium leading-none text-foreground">
-                  Username
+                  {t("Username")}
                 </FieldLabel>
                 <Input
                   name="username"
@@ -138,13 +142,13 @@ export default function LoginPage({ sessionState }: SessionPageProps) {
               <Field className="space-y-2">
                 <div className="flex items-center justify-between">
                   <FieldLabel className="text-sm font-medium leading-none text-foreground">
-                    Password
+                    {t("Password")}
                   </FieldLabel>
                   <a
                     href={resetPasswordUrl()}
                     className="text-sm font-medium text-primary hover:underline"
                   >
-                    Forgot your password?
+                    {t("Forgot your password?")}
                   </a>
                 </div>
                 <div className="relative">
@@ -169,7 +173,7 @@ export default function LoginPage({ sessionState }: SessionPageProps) {
                       <EyeIcon className="h-4 w-4 text-[var(--color-buttons-text)]" />
                     )}
                     <span className="sr-only">
-                      {showPassword ? "Hide password" : "Show password"}
+                      {showPassword ? t("Hide password") : t("Show password")}
                     </span>
                   </Button>
                 </div>
@@ -189,7 +193,7 @@ export default function LoginPage({ sessionState }: SessionPageProps) {
                 type="submit"
                 className="w-full h-10 font-medium rounded-md shadow-sm"
               >
-                Login
+                {t("Login")}
               </Button>
             </div>
           </form>

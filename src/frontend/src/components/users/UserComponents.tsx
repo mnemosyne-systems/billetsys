@@ -6,6 +6,8 @@
  *   OF THE PROGRAM CONSTITUTES RECIPIENT'S ACCEPTANCE OF THIS AGREEMENT.
  */
 
+import { TranslatedText } from "../../i18n/TranslatedText";
+import { useTranslation } from "react-i18next";
 import type { MouseEvent, ReactNode } from "react";
 import { useState } from "react";
 import useJson from "../../hooks/useJson";
@@ -40,10 +42,11 @@ export function isInactive(user: UserReference): boolean {
 }
 
 export function InactiveIcon() {
+  const { t } = useTranslation();
   return (
     <i
       className="ti ti-badge-off ml-1 text-muted-foreground"
-      title="Inactive user"
+      title={t("Inactive user")}
     />
   );
 }
@@ -55,6 +58,7 @@ export function UserRoleBadge({
   type?: string;
   className?: string;
 }) {
+  const { t } = useTranslation();
   const { data: session } = useJson<Session>("/api/app/session");
   if (!type || !session) return null;
 
@@ -85,7 +89,11 @@ export function UserRoleBadge({
 
   const style = color ? { color } : undefined;
   return (
-    <i className={`ti ti-${icon} ${className}`} title={title} style={style} />
+    <i
+      className={`ti ti-${icon} ${className}`}
+      title={t(title)}
+      style={style}
+    />
   );
 }
 
@@ -94,6 +102,7 @@ export function UserHoverLink({
   className,
   children,
 }: UserHoverLinkProps) {
+  const { t } = useTranslation();
   const [tooltipState, setTooltipState] = useState<TooltipState | null>(null);
 
   if (!user?.detailPath) {
@@ -169,7 +178,7 @@ export function UserHoverLink({
                 {user.logoBase64 ? (
                   <img
                     src={user.logoBase64}
-                    alt="avatar"
+                    alt={t("Profile logo")}
                     className="h-full w-full object-cover"
                   />
                 ) : (
@@ -311,7 +320,7 @@ export function SelectableUserPicker({
       <div className="grid gap-3 pt-2">
         {users.length === 0 ? (
           <p className="text-sm text-muted-foreground italic">
-            No users available.
+            <TranslatedText text="No users available." />{" "}
           </p>
         ) : (
           users.map((user) => (
@@ -422,7 +431,7 @@ export function OwnerSelector({
       <div className="grid gap-2 max-h-[300px] overflow-y-auto px-1 pb-1">
         {users.length === 0 ? (
           <p className="text-sm text-muted-foreground italic">
-            No users available.
+            <TranslatedText text="No users available." />{" "}
           </p>
         ) : (
           users.map((user) => (

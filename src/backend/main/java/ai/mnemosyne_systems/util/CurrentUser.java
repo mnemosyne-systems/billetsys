@@ -9,6 +9,8 @@
 package ai.mnemosyne_systems.util;
 
 import ai.mnemosyne_systems.model.User;
+import java.util.Locale;
+import java.util.List;
 import ai.mnemosyne_systems.service.UserProvisioningService;
 import io.quarkus.security.identity.SecurityIdentity;
 import jakarta.enterprise.context.RequestScoped;
@@ -62,6 +64,16 @@ public class CurrentUser {
     public boolean isEmailUnverified() {
         getOrNull();
         return emailUnverified;
+    }
+
+    /** Uses the identity already resolved for this request, including when rendering an error response. */
+    public Locale preferredLocale(List<Locale> acceptedLanguages) {
+        if (resolved != null) {
+            return "de".equals(resolved.preferredLanguage) ? Locale.GERMAN : Locale.ROOT;
+        }
+        return acceptedLanguages.stream()
+                .filter(locale -> "en".equals(locale.getLanguage()) || "de".equals(locale.getLanguage())).findFirst()
+                .orElse(Locale.ROOT);
     }
 
     public boolean isAnonymous() {

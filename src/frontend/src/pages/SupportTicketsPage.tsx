@@ -6,6 +6,8 @@
  *   OF THE PROGRAM CONSTITUTES RECIPIENT'S ACCEPTANCE OF THIS AGREEMENT.
  */
 
+import { useTranslation } from "react-i18next";
+import { TranslatedText } from "../i18n/TranslatedText";
 import { useEffect, useMemo, useRef, useState } from "react";
 import DataState from "../components/common/DataState";
 import PaginationControls from "../components/common/PaginationControls";
@@ -74,6 +76,7 @@ export default function SupportTicketsPage({
   createFallbackPath = "/support/tickets/new",
   advancedSearch = false,
 }: SupportTicketsPageProps) {
+  const { t } = useTranslation();
   const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
   const locationSearchTerm =
@@ -172,14 +175,18 @@ export default function SupportTicketsPage({
   const chips = useMemo(
     () =>
       advancedSearch
-        ? advancedSearchChips(draft, {
-            companies: bootstrap?.companies,
-            categories: bootstrap?.categories,
-            versions: bootstrap?.versions,
-            customFields,
-          })
+        ? advancedSearchChips(
+            draft,
+            {
+              companies: bootstrap?.companies,
+              categories: bootstrap?.categories,
+              versions: bootstrap?.versions,
+              customFields,
+            },
+            t,
+          )
         : [],
-    [advancedSearch, draft, bootstrap, customFields],
+    [advancedSearch, draft, bootstrap, customFields, t],
   );
 
   function applyDraft(nextDraft: AdvancedSearchDraft) {
@@ -271,11 +278,11 @@ export default function SupportTicketsPage({
         : "Active tickets");
   const emptyMessage = advancedSearch
     ? hasActiveAdvancedFilters
-      ? "No tickets matched your search."
-      : "No tickets"
+      ? t("No tickets matched your search.")
+      : t("No tickets")
     : activeSearch
       ? `No tickets matched "${activeSearch}".`
-      : "No tickets";
+      : t("No tickets");
 
   const shortcutTickets = (ticketsState.data?.items || []).slice(0, 10);
 
@@ -310,7 +317,7 @@ export default function SupportTicketsPage({
         throw new Error(
           res.status === 401
             ? "You need to sign in again."
-            : "Unable to export.",
+            : t("Unable to export."),
         );
       }
       const blob = await res.blob();
@@ -324,7 +331,7 @@ export default function SupportTicketsPage({
       URL.revokeObjectURL(url);
     } catch (error) {
       setExportError(
-        error instanceof Error ? error.message : "Unable to export tickets.",
+        error instanceof Error ? error.message : t("Unable to export tickets."),
       );
     } finally {
       setExporting(false);
@@ -342,14 +349,14 @@ export default function SupportTicketsPage({
               onClick={exportHandler}
               disabled={exporting || totalItems === 0}
             >
-              {exporting ? "Exporting..." : "Export CSV"}
+              {exporting ? t("Exporting...") : t("Export CSV")}
             </Button>
             {showCreateButton ? (
               <Button asChild>
                 <SmartLink
                   href={ticketsState.data?.createPath || createFallbackPath}
                 >
-                  Create
+                  <TranslatedText text="Create" />
                 </SmartLink>
               </Button>
             ) : null}
@@ -388,7 +395,7 @@ export default function SupportTicketsPage({
                     currentDir={dir}
                     onSort={setSort}
                   >
-                    Name
+                    <TranslatedText text="Name" />
                   </SortableTableHead>
                   <SortableTableHead
                     columnKey="title"
@@ -397,7 +404,7 @@ export default function SupportTicketsPage({
                     onSort={setSort}
                     className="min-w-[160px]"
                   >
-                    Title
+                    <TranslatedText text="Title" />
                   </SortableTableHead>
                   <SortableTableHead
                     columnKey="date"
@@ -405,7 +412,7 @@ export default function SupportTicketsPage({
                     currentDir={dir}
                     onSort={setSort}
                   >
-                    Date
+                    <TranslatedText text="Date" />
                   </SortableTableHead>
                   <SortableTableHead
                     columnKey="status"
@@ -413,7 +420,7 @@ export default function SupportTicketsPage({
                     currentDir={dir}
                     onSort={setSort}
                   >
-                    Status
+                    <TranslatedText text="Status" />
                   </SortableTableHead>
                   <SortableTableHead
                     columnKey="category"
@@ -421,16 +428,18 @@ export default function SupportTicketsPage({
                     currentDir={dir}
                     onSort={setSort}
                   >
-                    Category
+                    <TranslatedText text="Category" />
                   </SortableTableHead>
-                  <TableHead className="whitespace-nowrap">Support</TableHead>
+                  <TableHead className="whitespace-nowrap">
+                    <TranslatedText text="Support" />
+                  </TableHead>
                   <SortableTableHead
                     columnKey="company"
                     currentSort={sort}
                     currentDir={dir}
                     onSort={setSort}
                   >
-                    Company
+                    <TranslatedText text="Company" />
                   </SortableTableHead>
                   <SortableTableHead
                     columnKey="entitlement"
@@ -438,7 +447,7 @@ export default function SupportTicketsPage({
                     currentDir={dir}
                     onSort={setSort}
                   >
-                    Entitlement
+                    <TranslatedText text="Entitlement" />
                   </SortableTableHead>
                   {showLevelColumn && (
                     <SortableTableHead
@@ -447,7 +456,7 @@ export default function SupportTicketsPage({
                       currentDir={dir}
                       onSort={setSort}
                     >
-                      Level
+                      <TranslatedText text="Level" />
                     </SortableTableHead>
                   )}
                   <SortableTableHead
@@ -456,11 +465,11 @@ export default function SupportTicketsPage({
                     currentDir={dir}
                     onSort={setSort}
                   >
-                    Affects
+                    <TranslatedText text="Affects" />
                   </SortableTableHead>
                   {currentView === "closed" && (
                     <TableHead className="whitespace-nowrap">
-                      Resolved
+                      <TranslatedText text="Resolved" />
                     </TableHead>
                   )}
                 </TableRow>
@@ -522,7 +531,7 @@ export default function SupportTicketsPage({
                         <TableCell
                           className={`whitespace-nowrap py-3 px-4 ${secondaryClass}`}
                         >
-                          {ticket.status || "-"}
+                          {t(ticket.status || "-")}
                         </TableCell>
                         <TableCell
                           className={`whitespace-nowrap py-3 px-4 ${secondaryClass}`}

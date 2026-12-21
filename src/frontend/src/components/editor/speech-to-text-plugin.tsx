@@ -6,6 +6,8 @@
  *   OF THE PROGRAM CONSTITUTES RECIPIENT'S ACCEPTANCE OF THIS AGREEMENT.
  */
 
+import { TranslatedText } from "../../i18n/TranslatedText";
+import { useTranslation } from "react-i18next";
 import { useEffect, useRef, useState } from "react";
 
 import { useLexicalComposerContext } from "@lexical/react/LexicalComposerContext";
@@ -56,6 +58,7 @@ export const SUPPORT_SPEECH_RECOGNITION: boolean =
   ("SpeechRecognition" in window || "webkitSpeechRecognition" in window);
 
 function SpeechToTextPluginImpl() {
+  const { t } = useTranslation();
   const [editor] = useLexicalComposerContext();
   const [isEnabled, setIsEnabled] = useState<boolean>(false);
   const [isSpeechToText, setIsSpeechToText] = useState(false);
@@ -137,7 +140,7 @@ function SpeechToTextPluginImpl() {
             setIsSpeechToText(!isSpeechToText);
           }}
           variant={isSpeechToText ? "secondary" : "ghost"}
-          title="Speech To Text"
+          title={t("Speech To Text")}
           aria-label={`${isSpeechToText ? "Enable" : "Disable"} speech to text`}
           className="p-2"
           size={"sm"}
@@ -145,7 +148,10 @@ function SpeechToTextPluginImpl() {
           <MicIcon className="size-4" />
         </Button>
       </TooltipTrigger>
-      <TooltipContent>Speech To Text</TooltipContent>
+      <TooltipContent>
+        {" "}
+        <TranslatedText text="Speech To Text" />{" "}
+      </TooltipContent>
     </Tooltip>
   );
 }

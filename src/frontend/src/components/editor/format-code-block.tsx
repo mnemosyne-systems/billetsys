@@ -6,6 +6,7 @@
  *   OF THE PROGRAM CONSTITUTES RECIPIENT'S ACCEPTANCE OF THIS AGREEMENT.
  */
 
+import { useTranslation } from "react-i18next";
 import { $createCodeNode } from "@lexical/code";
 import { $setBlocksType } from "@lexical/selection";
 import { $getSelection, $isRangeSelection } from "lexical";
@@ -17,6 +18,7 @@ import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 const BLOCK_FORMAT_VALUE = "code";
 
 export function FormatCodeBlock() {
+  const { t } = useTranslation();
   const { activeEditor, blockType } = useToolbarContext();
 
   const formatCode = () => {
@@ -45,7 +47,7 @@ export function FormatCodeBlock() {
     <DropdownMenuItem onClick={formatCode}>
       <div className="flex items-center gap-1 font-normal">
         {blockTypeToBlockName[BLOCK_FORMAT_VALUE].icon}
-        {blockTypeToBlockName[BLOCK_FORMAT_VALUE].label}
+        {t(blockTypeToBlockName[BLOCK_FORMAT_VALUE].label)}
       </div>
     </DropdownMenuItem>
   );

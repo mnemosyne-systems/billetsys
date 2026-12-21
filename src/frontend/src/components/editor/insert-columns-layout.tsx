@@ -6,6 +6,7 @@
  *   OF THE PROGRAM CONSTITUTES RECIPIENT'S ACCEPTANCE OF THIS AGREEMENT.
  */
 
+import { TranslatedText } from "../../i18n/TranslatedText";
 import { Columns3Icon } from "lucide-react";
 
 import { useToolbarContext } from "@/components/editor/toolbar-context";
@@ -25,7 +26,10 @@ export function InsertColumnsLayout() {
     >
       <div className="flex items-center gap-1">
         <Columns3Icon className="size-4" />
-        <span>Columns Layout</span>
+        <span>
+          {" "}
+          <TranslatedText text="Columns Layout" />{" "}
+        </span>
       </div>
     </DropdownMenuItem>
   );

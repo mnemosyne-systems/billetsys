@@ -6,6 +6,8 @@
  *   OF THE PROGRAM CONSTITUTES RECIPIENT'S ACCEPTANCE OF THIS AGREEMENT.
  */
 
+import { useTranslation } from "react-i18next";
+import { TranslatedText } from "../i18n/TranslatedText";
 import { useState } from "react";
 import { toast } from "sonner";
 import useJson from "../hooks/useJson";
@@ -51,6 +53,7 @@ const SORT_CONFIGS = [
 ];
 
 export default function CustomFieldsPage({ sessionState }: SessionPageProps) {
+  const { t } = useTranslation();
   const [refreshNonce, setRefreshNonce] = useState(0);
   const [deactivatingId, setDeactivatingId] = useState<string | null>(null);
   const customFieldsState = useJson<CustomFieldListResponse>(
@@ -94,13 +97,13 @@ export default function CustomFieldsPage({ sessionState }: SessionPageProps) {
         [],
         { headers: { "X-Billetsys-Client": "react" } },
       );
-      toast.success("Custom field deactivated.");
+      toast.success(t("Custom field deactivated."));
       setRefreshNonce((current) => current + 1);
     } catch (error: unknown) {
       toast.error(
         error instanceof Error
           ? error.message
-          : "Unable to deactivate custom field.",
+          : t("Unable to deactivate custom field."),
       );
     } finally {
       setDeactivatingId(null);
@@ -110,12 +113,12 @@ export default function CustomFieldsPage({ sessionState }: SessionPageProps) {
   return (
     <section className="w-full mt-4">
       <PageHeader
-        title="Custom fields"
+        title={t("Custom fields")}
         actions={
           customFieldsState.data?.canCreate ? (
             <Button asChild>
               <SmartLink href={customFieldsState.data.createPath}>
-                Create
+                <TranslatedText text="Create" />
               </SmartLink>
             </Button>
           ) : null
@@ -124,7 +127,7 @@ export default function CustomFieldsPage({ sessionState }: SessionPageProps) {
 
       <DataState
         state={customFieldsState}
-        emptyMessage="No custom fields are available yet."
+        emptyMessage={t("No custom fields are available yet.")}
       >
         <div className="flex items-center justify-between mb-4">
           <SortDropdown
@@ -152,18 +155,22 @@ export default function CustomFieldsPage({ sessionState }: SessionPageProps) {
                     variant="secondary"
                     className="whitespace-nowrap font-normal"
                   >
-                    {field.fieldType}
+                    {t(field.fieldType)}
                   </Badge>
                 </div>
 
                 <p className="text-sm text-muted-foreground mt-2 line-clamp-2">
-                  {field.description || "No description"}
+                  {field.description || t("No description")}
                 </p>
 
                 <div className="mt-3 flex flex-wrap gap-2">
-                  {field.required && <Badge>Required</Badge>}
+                  {field.required && (
+                    <Badge>
+                      <TranslatedText text="Required" />
+                    </Badge>
+                  )}
                   <Badge variant={field.active ? "default" : "secondary"}>
-                    {field.active ? "Active" : "Inactive"}
+                    {field.active ? t("Active") : t("Inactive")}
                   </Badge>
                   {field.fieldType === "SELECT" && (
                     <Badge variant="outline">
@@ -178,7 +185,7 @@ export default function CustomFieldsPage({ sessionState }: SessionPageProps) {
                     <SmartLink
                       href={field.editPath || `/custom-fields/${field.id}/edit`}
                     >
-                      Edit
+                      <TranslatedText text="Edit" />
                     </SmartLink>
                   </Button>
                   {field.active && (
@@ -191,28 +198,28 @@ export default function CustomFieldsPage({ sessionState }: SessionPageProps) {
                           disabled={deactivatingId === String(field.id)}
                         >
                           {deactivatingId === String(field.id)
-                            ? "Deactivating..."
-                            : "Deactivate"}
+                            ? t("Deactivating...")
+                            : t("Deactivate")}
                         </Button>
                       </AlertDialogTrigger>
                       <AlertDialogContent>
                         <AlertDialogHeader>
                           <AlertDialogTitle>
-                            Deactivate custom field?
+                            <TranslatedText text="Deactivate custom field?" />
                           </AlertDialogTitle>
                           <AlertDialogDescription>
-                            This field will disappear from create and edit
-                            forms. Existing ticket values stay visible in
-                            read-only mode.
+                            <TranslatedText text="This field will disappear from create and edit forms. Existing ticket values stay visible in read-only mode." />{" "}
                           </AlertDialogDescription>
                         </AlertDialogHeader>
                         <AlertDialogFooter>
-                          <AlertDialogCancel>Cancel</AlertDialogCancel>
+                          <AlertDialogCancel>
+                            <TranslatedText text="Cancel" />
+                          </AlertDialogCancel>
                           <AlertDialogAction
                             onClick={() => deactivate(field)}
                             className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
                           >
-                            Deactivate
+                            <TranslatedText text="Deactivate" />
                           </AlertDialogAction>
                         </AlertDialogFooter>
                       </AlertDialogContent>

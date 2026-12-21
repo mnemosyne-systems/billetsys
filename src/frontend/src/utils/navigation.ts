@@ -99,6 +99,7 @@ export function ticketLabelForRole(
   role: Role | undefined,
   assignedCount: number,
   openCount: number,
+  ticketsLabel = "Tickets",
 ): string {
   if (
     role === "support" ||
@@ -106,9 +107,9 @@ export function ticketLabelForRole(
     role === "tam" ||
     role === "user"
   ) {
-    return `Tickets (${assignedCount}/${openCount})`;
+    return `${ticketsLabel} (${assignedCount}/${openCount})`;
   }
-  return "Tickets";
+  return ticketsLabel;
 }
 
 export function isRoleTicketRoute(

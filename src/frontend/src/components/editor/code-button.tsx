@@ -6,6 +6,7 @@
  *   OF THE PROGRAM CONSTITUTES RECIPIENT'S ACCEPTANCE OF THIS AGREEMENT.
  */
 
+import { useTranslation } from "react-i18next";
 import { useCallback, useState } from "react";
 
 import { $isCodeNode } from "@lexical/code";
@@ -28,6 +29,7 @@ interface Props {
 }
 
 export function CopyButton({ editor, getCodeDOMNode }: Props) {
+  const { t } = useTranslation();
   const [isCopyCompleted, setCopyCompleted] = useState<boolean>(false);
 
   const clearCopyCompleted = useCallback(() => {
@@ -71,7 +73,7 @@ export function CopyButton({ editor, getCodeDOMNode }: Props) {
         "p-1 uppercase",
       )}
       onClick={handleClick}
-      aria-label="copy"
+      aria-label={t("copy")}
     >
       {isCopyCompleted ? (
         <CircleCheckIcon className="size-4" />

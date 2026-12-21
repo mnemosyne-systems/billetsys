@@ -1,1 +1,1 @@
-[{ticket.name}] {eventType} update
+[{ticket.name}] {update}

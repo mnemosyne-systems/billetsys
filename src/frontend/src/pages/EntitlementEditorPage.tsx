@@ -6,6 +6,8 @@
  *   OF THE PROGRAM CONSTITUTES RECIPIENT'S ACCEPTANCE OF THIS AGREEMENT.
  */
 
+import { useTranslation } from "react-i18next";
+import { TranslatedText } from "../i18n/TranslatedText";
 import type { FormEvent } from "react";
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
@@ -68,6 +70,7 @@ interface EntitlementFormBootstrap extends EntitlementRecord {
 export default function EntitlementEditorPage({
   mode,
 }: EntitlementFormPageProps) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
 
   const { id } = useParams();
@@ -213,10 +216,12 @@ export default function EntitlementEditorPage({
         error:
           error instanceof Error
             ? error.message
-            : "Unable to save entitlement.",
+            : t("Unable to save entitlement."),
       });
       toast.error(
-        error instanceof Error ? error.message : "Unable to save entitlement.",
+        error instanceof Error
+          ? error.message
+          : t("Unable to save entitlement."),
       );
       return;
     } finally {
@@ -232,7 +237,7 @@ export default function EntitlementEditorPage({
     try {
       setSaveState({ saving: true, error: "" });
       const response = await postForm(`/entitlements/${id}/delete`, []);
-      toast.success("Entitlement deleted.");
+      toast.success(t("Entitlement deleted."));
       navigate(await resolvePostRedirectPath(response, "/entitlements"));
     } catch (error: unknown) {
       setSaveState({
@@ -240,12 +245,12 @@ export default function EntitlementEditorPage({
         error:
           error instanceof Error
             ? error.message
-            : "Unable to delete entitlement.",
+            : t("Unable to delete entitlement."),
       });
       toast.error(
         error instanceof Error
           ? error.message
-          : "Unable to delete entitlement.",
+          : t("Unable to delete entitlement."),
       );
       return;
     } finally {
@@ -256,21 +261,25 @@ export default function EntitlementEditorPage({
 
   return (
     <section className="w-full mt-4">
-      <DataState state={entitlementState} emptyMessage="Entitlement not found.">
+      <DataState
+        state={entitlementState}
+        emptyMessage={t("Entitlement not found.")}
+      >
         {formState && entitlement && (
           <form className="space-y-6 pb-20" onSubmit={submit}>
             <PageHeader
               title={
                 isEdit && entitlement
-                  ? entitlement.name || "Edit"
-                  : "New entitlement"
+                  ? entitlement.name || t("Edit")
+                  : t("New entitlement")
               }
             />
             <div className="space-y-6">
               <div className="grid gap-6">
                 <Field>
                   <FieldLabel className="text-[var(--color-header-bg)]">
-                    Name <span className="text-destructive">*</span>
+                    <TranslatedText text="Name" />{" "}
+                    <span className="text-destructive">*</span>
                   </FieldLabel>
                   <Input
                     value={formState.name}
@@ -282,7 +291,8 @@ export default function EntitlementEditorPage({
                 </Field>
                 <Field>
                   <FieldLabel className="text-[var(--color-header-bg)]">
-                    Description <span className="text-destructive">*</span>
+                    <TranslatedText text="Description" />{" "}
+                    <span className="text-destructive">*</span>
                   </FieldLabel>
                   <LexicalEditor
                     value={formState.description}
@@ -295,19 +305,19 @@ export default function EntitlementEditorPage({
 
               <div className="space-y-3">
                 <div className="text-sm font-medium text-[var(--color-header-bg)]">
-                  Levels
+                  <TranslatedText text="Levels" />
                 </div>
                 <Table className="w-full table-fixed">
                   <TableHeader>
                     <TableRow>
                       <TableHead className="w-16 text-[var(--color-header-bg)]">
-                        Use
+                        <TranslatedText text="Use" />
                       </TableHead>
                       <TableHead className="w-[40%] text-[var(--color-header-bg)]">
-                        Level
+                        <TranslatedText text="Level" />
                       </TableHead>
                       <TableHead className="w-[60%] text-[var(--color-header-bg)]">
-                        Hours
+                        <TranslatedText text="Hours" />
                       </TableHead>
                     </TableRow>
                   </TableHeader>
@@ -337,7 +347,7 @@ export default function EntitlementEditorPage({
                 </Table>
                 {supportLevels.length === 0 && (
                   <p className="py-4 text-center text-sm italic text-muted-foreground">
-                    No levels available.
+                    <TranslatedText text="No levels available." />
                   </p>
                 )}
               </div>
@@ -345,7 +355,7 @@ export default function EntitlementEditorPage({
               <div className="space-y-3">
                 <div className="flex items-center justify-between gap-4">
                   <div className="text-sm font-medium text-[var(--color-header-bg)]">
-                    Versions
+                    <TranslatedText text="Versions" />
                   </div>
                 </div>
                 <Button
@@ -354,19 +364,19 @@ export default function EntitlementEditorPage({
                   size="sm"
                   onClick={addVersion}
                 >
-                  Add
+                  <TranslatedText text="Add" />
                 </Button>
                 <Table>
                   <TableHeader>
                     <TableRow>
                       <TableHead className="text-[var(--color-header-bg)]">
-                        Version
+                        <TranslatedText text="Version" />
                       </TableHead>
                       <TableHead className="text-[var(--color-header-bg)]">
-                        Date
+                        <TranslatedText text="Date" />
                       </TableHead>
                       <TableHead className="w-24 text-[var(--color-header-bg)]">
-                        Actions
+                        <TranslatedText text="Actions" />
                       </TableHead>
                     </TableRow>
                   </TableHeader>
@@ -376,7 +386,7 @@ export default function EntitlementEditorPage({
                         <TableCell>
                           <Field>
                             <FieldLabel className="sr-only">
-                              Version{" "}
+                              <TranslatedText text="Version" />{" "}
                               <span className="text-destructive">*</span>
                             </FieldLabel>
                             <Input
@@ -391,7 +401,8 @@ export default function EntitlementEditorPage({
                         <TableCell>
                           <Field>
                             <FieldLabel className="sr-only">
-                              Date <span className="text-destructive">*</span>
+                              <TranslatedText text="Date" />{" "}
+                              <span className="text-destructive">*</span>
                             </FieldLabel>
                             <Input
                               type="date"
@@ -410,7 +421,7 @@ export default function EntitlementEditorPage({
                             onClick={() => removeVersion(index)}
                             disabled={formState.versions.length === 1}
                           >
-                            Remove
+                            <TranslatedText text="Remove" />
                           </Button>
                         </TableCell>
                       </TableRow>
@@ -431,31 +442,38 @@ export default function EntitlementEditorPage({
                       disabled={saveState.saving}
                       className="mr-auto"
                     >
-                      Delete
+                      <TranslatedText text="Delete" />
                     </Button>
                   </AlertDialogTrigger>
                   <AlertDialogContent>
                     <AlertDialogHeader>
-                      <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                      <AlertDialogTitle>
+                        <TranslatedText text="Are you sure?" />
+                      </AlertDialogTitle>
                       <AlertDialogDescription>
-                        This action cannot be undone. This will permanently
-                        delete this entitlement.
+                        <TranslatedText text="This action cannot be undone. This will permanently delete this entitlement." />{" "}
                       </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>
-                      <AlertDialogCancel>Cancel</AlertDialogCancel>
+                      <AlertDialogCancel>
+                        <TranslatedText text="Cancel" />
+                      </AlertDialogCancel>
                       <AlertDialogAction
                         onClick={deleteEntitlement}
                         className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
                       >
-                        Delete
+                        <TranslatedText text="Delete" />
                       </AlertDialogAction>
                     </AlertDialogFooter>
                   </AlertDialogContent>
                 </AlertDialog>
               )}
               <Button type="submit" disabled={saveState.saving}>
-                {saveState.saving ? "Saving..." : isEdit ? "Save" : "Create"}
+                {saveState.saving
+                  ? t("Saving...")
+                  : isEdit
+                    ? t("Save")
+                    : t("Create")}
               </Button>
             </div>
           </form>

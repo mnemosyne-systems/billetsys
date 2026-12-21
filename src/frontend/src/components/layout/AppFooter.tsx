@@ -18,7 +18,8 @@ export default function AppFooter({ className }: AppFooterProps) {
         "mt-auto bg-[var(--header-bg)] text-[var(--header-text)] text-center py-2.5 px-5 font-semibold"
       }
     >
-      Copyright © {new Date().getFullYear()} Powered by{" "}
+      Copyright © {new Date().getFullYear()}{" "}
+      <TranslatedText text="Powered by" />{" "}
       <a
         href="https://github.com/mnemosyne-systems/billetsys"
         target="_blank"
@@ -30,3 +31,4 @@ export default function AppFooter({ className }: AppFooterProps) {
     </footer>
   );
 }
+import { TranslatedText } from "../../i18n/TranslatedText";

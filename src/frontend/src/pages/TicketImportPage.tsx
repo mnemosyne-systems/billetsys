@@ -6,6 +6,8 @@
  *   OF THE PROGRAM CONSTITUTES RECIPIENT'S ACCEPTANCE OF THIS AGREEMENT.
  */
 
+import { Trans, useTranslation } from "react-i18next";
+import { TranslatedText } from "../i18n/TranslatedText";
 import { FormEvent, useState } from "react";
 import { toast } from "sonner";
 import { FileSpreadsheet } from "lucide-react";
@@ -85,6 +87,7 @@ interface TicketImportSummary {
 const DEFAULT_FORMAT = "csv";
 
 export default function TicketImportPage() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const [formatId, setFormatId] = useState(DEFAULT_FORMAT);
   const [companyId, setCompanyId] = useState("");
@@ -160,14 +163,14 @@ export default function TicketImportPage() {
       }
       const contentType = response.headers.get("content-type") || "";
       if (!contentType.includes("application/json")) {
-        throw new Error("Import did not return a JSON summary.");
+        throw new Error(t("Import did not return a JSON summary."));
       }
       const nextSummary = (await response.json()) as TicketImportSummary;
       setSummary(nextSummary);
-      toast.success("Ticket import completed.");
+      toast.success(t("Ticket import completed."));
     } catch (error) {
       toast.error(
-        error instanceof Error ? error.message : "Unable to import tickets.",
+        error instanceof Error ? error.message : t("Unable to import tickets."),
       );
     } finally {
       setSubmitting(false);
@@ -176,21 +179,26 @@ export default function TicketImportPage() {
 
   return (
     <section className="w-full mt-4">
-      <PageHeader title="Import" />
+      <PageHeader title={t("Import")} />
 
-      <DataState state={bootstrapState} emptyMessage="Import is unavailable.">
+      <DataState
+        state={bootstrapState}
+        emptyMessage={t("Import is unavailable.")}
+      >
         <form onSubmit={submitImport} className="space-y-6 pb-20">
           <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
             <Card>
               <CardHeader>
-                <CardTitle>{selectedFormat?.label || "Import"}</CardTitle>
+                <CardTitle>{selectedFormat?.label || t("Import")}</CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
                 <Field>
-                  <FieldLabel>Format</FieldLabel>
+                  <FieldLabel>
+                    <TranslatedText text="Format" />
+                  </FieldLabel>
                   <Select value={formatId} onValueChange={changeFormat}>
                     <SelectTrigger className="w-full">
-                      <SelectValue placeholder="Select a format" />
+                      <SelectValue placeholder={t("Select a format")} />
                     </SelectTrigger>
                     <SelectContent>
                       {(bootstrap?.formats || []).map((format) => (
@@ -205,10 +213,12 @@ export default function TicketImportPage() {
                 {isBugzilla && (
                   <div className="grid gap-4 sm:grid-cols-2">
                     <Field>
-                      <FieldLabel>Company</FieldLabel>
+                      <FieldLabel>
+                        <TranslatedText text="Company" />
+                      </FieldLabel>
                       <Select value={companyId} onValueChange={changeCompany}>
                         <SelectTrigger className="w-full">
-                          <SelectValue placeholder="Select a company" />
+                          <SelectValue placeholder={t("Select a company")} />
                         </SelectTrigger>
                         <SelectContent>
                           {(bootstrap?.companies || []).map((company) => (
@@ -223,7 +233,9 @@ export default function TicketImportPage() {
                       </Select>
                     </Field>
                     <Field>
-                      <FieldLabel>Entitlement</FieldLabel>
+                      <FieldLabel>
+                        <TranslatedText text="Entitlement" />
+                      </FieldLabel>
                       <Select
                         value={companyEntitlementId}
                         onValueChange={setCompanyEntitlementId}
@@ -233,8 +245,8 @@ export default function TicketImportPage() {
                           <SelectValue
                             placeholder={
                               entitlementsLoading
-                                ? "Loading entitlements..."
-                                : "Select an entitlement"
+                                ? t("Loading entitlements...")
+                                : t("Select an entitlement")
                             }
                           />
                         </SelectTrigger>
@@ -256,13 +268,15 @@ export default function TicketImportPage() {
                       ) : null}
                     </Field>
                     <Field>
-                      <FieldLabel>Time zone</FieldLabel>
+                      <FieldLabel>
+                        <TranslatedText text="Time zone" />
+                      </FieldLabel>
                       <Select
                         value={effectiveTimezone}
                         onValueChange={setTimezone}
                       >
                         <SelectTrigger className="w-full">
-                          <SelectValue placeholder="Select a time zone" />
+                          <SelectValue placeholder={t("Select a time zone")} />
                         </SelectTrigger>
                         <SelectContent>
                           {(bootstrap?.timezones || []).map((zone) => (
@@ -274,7 +288,9 @@ export default function TicketImportPage() {
                       </Select>
                     </Field>
                     <Field>
-                      <FieldLabel>Bugzilla URL</FieldLabel>
+                      <FieldLabel>
+                        <TranslatedText text="Bugzilla URL" />
+                      </FieldLabel>
                       <Input
                         value={baseUrl}
                         onChange={(event) => setBaseUrl(event.target.value)}
@@ -289,15 +305,19 @@ export default function TicketImportPage() {
                     <FileSpreadsheet className="h-5 w-5" />
                   </span>
                   <div className="space-y-1 text-sm">
-                    <p className="font-medium text-foreground">Upload</p>
+                    <p className="font-medium text-foreground">
+                      <TranslatedText text="Upload" />
+                    </p>
                     <p className="leading-6 text-muted-foreground">
-                      Each row create one ticket and one initial message
+                      <TranslatedText text="Each row create one ticket and one initial message" />
                     </p>
                   </div>
                 </div>
 
                 <div className="space-y-2">
-                  <p className="text-sm font-medium text-foreground">File</p>
+                  <p className="text-sm font-medium text-foreground">
+                    <TranslatedText text="File" />
+                  </p>
                   <Input
                     key={formatId}
                     type="file"
@@ -316,11 +336,15 @@ export default function TicketImportPage() {
             {selectedFormat && (
               <Card>
                 <CardHeader>
-                  <CardTitle>Columns</CardTitle>
+                  <CardTitle>
+                    <TranslatedText text="Columns" />
+                  </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4 text-sm">
                   <div>
-                    <p className="mb-2 font-medium">Required</p>
+                    <p className="mb-2 font-medium">
+                      <TranslatedText text="Required" />
+                    </p>
                     <div className="flex flex-wrap gap-2">
                       {selectedFormat.requiredColumns.map((column) => (
                         <Badge key={column} variant="secondary">
@@ -330,7 +354,9 @@ export default function TicketImportPage() {
                     </div>
                   </div>
                   <div>
-                    <p className="mb-2 font-medium">Optional</p>
+                    <p className="mb-2 font-medium">
+                      <TranslatedText text="Optional" />
+                    </p>
                     <div className="flex flex-wrap gap-2">
                       {selectedFormat.optionalColumns.map((column) => (
                         <Badge key={column} variant="outline">
@@ -342,14 +368,17 @@ export default function TicketImportPage() {
                   {isBugzilla && (
                     <div className="space-y-2 border-t pt-4 leading-6 text-muted-foreground">
                       <p>
-                        Export with field names by removing{" "}
-                        <span className="font-medium text-foreground">
-                          human=1
-                        </span>{" "}
-                        from the Bugzilla URL.
+                        <Trans
+                          i18nKey="Export with field names by removing <parameter>human=1</parameter> from the Bugzilla URL."
+                          components={{
+                            parameter: (
+                              <span className="font-medium text-foreground" />
+                            ),
+                          }}
+                        />
                       </p>
                       <p>
-                        Descriptions, comments and attachments are not imported.
+                        <TranslatedText text="Descriptions, comments and attachments are not imported." />
                       </p>
                     </div>
                   )}
@@ -360,7 +389,7 @@ export default function TicketImportPage() {
 
           <div className="flex justify-end">
             <Button type="submit" disabled={!canSubmit}>
-              {submitting ? "Importing" : "Import"}
+              {submitting ? t("Importing") : t("Import")}
             </Button>
           </div>
 
@@ -376,11 +405,21 @@ export default function TicketImportPage() {
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead>Row</TableHead>
-                      <TableHead>Source</TableHead>
-                      <TableHead>Result</TableHead>
-                      <TableHead>Ticket</TableHead>
-                      <TableHead>Message</TableHead>
+                      <TableHead>
+                        <TranslatedText text="Row" />
+                      </TableHead>
+                      <TableHead>
+                        <TranslatedText text="Source" />
+                      </TableHead>
+                      <TableHead>
+                        <TranslatedText text="Result" />
+                      </TableHead>
+                      <TableHead>
+                        <TranslatedText text="Ticket" />
+                      </TableHead>
+                      <TableHead>
+                        <TranslatedText text="Message" />
+                      </TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>

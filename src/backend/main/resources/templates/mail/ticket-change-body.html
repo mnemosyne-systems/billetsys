@@ -8,19 +8,19 @@
 
 <html>
 <body>
-  <p><strong>Ticket:</strong> {ticket.name}</p>
-  <p><strong>Type:</strong> {eventType}</p>
-  <p><strong>Actor:</strong> {actorName}</p>
-  <p><strong>Status:</strong> {currentStatus}</p>
-  <p><strong>Previous status:</strong> {previousStatus}</p>
+  <p><strong>{labels.ticket}:</strong> {ticket.name}</p>
+  <p><strong>{labels.type}:</strong> {eventType}</p>
+  <p><strong>{labels.actor}:</strong> {actorName}</p>
+  <p><strong>{labels.status}:</strong> {currentStatus}</p>
+  <p><strong>{labels.previous}:</strong> {previousStatus}</p>
   {#if message != null}
-  <p><strong>Message:</strong></p>
+  <p><strong>{labels.message}:</strong></p>
   <div>{messageHtml}</div>
   {/if}
   <br>
   <hr style="border: 0; border-top: 1px solid #eaeaea; margin: 20px 0;">
   <p style="color: #666; font-size: 0.9em;">
-    <em>To add a comment or reply to this ticket, simply reply directly to this email.</em>
+    <em>{labels.reply}</em>
   </p>
 </body>
 </html>

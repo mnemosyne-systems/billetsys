@@ -6,6 +6,7 @@
  *   OF THE PROGRAM CONSTITUTES RECIPIENT'S ACCEPTANCE OF THIS AGREEMENT.
  */
 
+import { TranslatedText } from "../../i18n/TranslatedText";
 import { ImageIcon } from "lucide-react";
 
 import { useToolbarContext } from "@/components/editor/toolbar-context";
@@ -25,7 +26,10 @@ export function InsertImage() {
     >
       <div className="flex items-center gap-1">
         <ImageIcon className="size-4" />
-        <span>Image</span>
+        <span>
+          {" "}
+          <TranslatedText text="Image" />{" "}
+        </span>
       </div>
     </DropdownMenuItem>
   );

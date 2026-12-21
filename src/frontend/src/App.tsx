@@ -6,6 +6,7 @@
  *   OF THE PROGRAM CONSTITUTES RECIPIENT'S ACCEPTANCE OF THIS AGREEMENT.
  */
 
+import i18n from "./i18n";
 import { useEffect, useMemo } from "react";
 import type { CSSProperties } from "react";
 import { useLocation } from "react-router-dom";
@@ -108,6 +109,14 @@ function loginBackgroundStyle(
 function App() {
   const sessionState = useJson<Session>("/api/app/session");
   const session = sessionState.data;
+  useEffect(() => {
+    const language = session?.authenticated
+      ? session.preferredLanguage || "en"
+      : navigator.language;
+    void i18n.changeLanguage(
+      language.toLowerCase().split("-")[0] === "de" ? "de" : "en",
+    );
+  }, [session?.authenticated, session?.preferredLanguage]);
   const cachedBranding = useMemo(() => readCachedInstallationBranding(), []);
   const location = useLocation();
   const branding = {

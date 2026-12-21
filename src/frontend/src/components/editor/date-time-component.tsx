@@ -6,6 +6,9 @@
  *   OF THE PROGRAM CONSTITUTES RECIPIENT'S ACCEPTANCE OF THIS AGREEMENT.
  */
 
+import { useTranslation } from "react-i18next";
+import { de, enUS } from "date-fns/locale";
+import { TranslatedText } from "../../i18n/TranslatedText";
 import type { JSX } from "react";
 import * as React from "react";
 import { useState } from "react";
@@ -51,6 +54,8 @@ export default function DateTimeComponent({
   format: number;
   nodeKey: NodeKey;
 }): JSX.Element {
+  const { i18n } = useTranslation();
+  const locale = i18n.resolvedLanguage === "de" ? de : enUS;
   const [editor] = useLexicalComposerContext();
   const [selected, setSelected] = useState(dateTime);
   const [includeTime, setIncludeTime] = useState(() => {
@@ -126,7 +131,7 @@ export default function DateTimeComponent({
   };
 
   const displayLabel = dateTime
-    ? format(dateTime, includeTime ? "PPP p" : "PPP")
+    ? format(dateTime, includeTime ? "PPP p" : "PPP", { locale })
     : null;
 
   return (
@@ -149,11 +154,17 @@ export default function DateTimeComponent({
           )}
         >
           <CalendarIcon className="size-3.5" />
-          {displayLabel ?? <span>Pick a date</span>}
+          {displayLabel ?? (
+            <span>
+              {" "}
+              <TranslatedText text="Pick a date" />{" "}
+            </span>
+          )}
         </Button>
       </PopoverTrigger>
       <PopoverContent className="w-auto p-0" align="start">
         <Calendar
+          locale={locale}
           captionLayout="dropdown"
           mode="single"
           selected={selected}

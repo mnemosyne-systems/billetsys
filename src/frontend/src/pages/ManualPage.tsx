@@ -6,6 +6,7 @@
  *   OF THE PROGRAM CONSTITUTES RECIPIENT'S ACCEPTANCE OF THIS AGREEMENT.
  */
 
+import { TranslatedText } from "../i18n/TranslatedText";
 import { useEffect, useRef } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import useJson from "../hooks/useJson";
@@ -66,13 +67,13 @@ export default function ManualPage({ sessionState }: SessionPageProps) {
         <SidebarContent>
           <SidebarGroup className="py-6">
             <div className="mb-4 px-2 text-base font-semibold text-foreground">
-              Manual
+              <TranslatedText text="Manual" />
             </div>
             <SidebarMenu className="gap-2">
               {chaptersState.loading && (
                 <SidebarMenuItem>
                   <span className="px-2 text-sm text-muted-foreground">
-                    Loading...
+                    <TranslatedText text="Loading..." />
                   </span>
                 </SidebarMenuItem>
               )}
@@ -104,7 +105,9 @@ export default function ManualPage({ sessionState }: SessionPageProps) {
         >
           <div className="mx-auto w-full max-w-3xl px-6 py-8">
             {contentState.loading && (
-              <div className="text-sm text-muted-foreground">Loading...</div>
+              <div className="text-sm text-muted-foreground">
+                <TranslatedText text="Loading..." />
+              </div>
             )}
             {contentState.error && (
               <div className="text-sm text-destructive">

@@ -6,6 +6,8 @@
  *   OF THE PROGRAM CONSTITUTES RECIPIENT'S ACCEPTANCE OF THIS AGREEMENT.
  */
 
+import { useTranslation } from "react-i18next";
+import { TranslatedText } from "../i18n/TranslatedText";
 import type { FormEvent } from "react";
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
@@ -67,6 +69,7 @@ interface EntitlementFormBootstrap extends EntitlementRecord {
 export default function EntitlementFormPage({
   mode,
 }: EntitlementFormPageProps) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
 
   const { id } = useParams();
@@ -214,10 +217,12 @@ export default function EntitlementFormPage({
         error:
           error instanceof Error
             ? error.message
-            : "Unable to save entitlement.",
+            : t("Unable to save entitlement."),
       });
       toast.error(
-        error instanceof Error ? error.message : "Unable to save entitlement.",
+        error instanceof Error
+          ? error.message
+          : t("Unable to save entitlement."),
       );
       return;
     } finally {
@@ -233,7 +238,7 @@ export default function EntitlementFormPage({
     try {
       setSaveState({ saving: true, error: "" });
       const response = await postForm(`/entitlements/${id}/delete`, []);
-      toast.success("Entitlement deleted.");
+      toast.success(t("Entitlement deleted."));
       navigate(await resolvePostRedirectPath(response, "/entitlements"));
     } catch (error: unknown) {
       setSaveState({
@@ -241,12 +246,12 @@ export default function EntitlementFormPage({
         error:
           error instanceof Error
             ? error.message
-            : "Unable to delete entitlement.",
+            : t("Unable to delete entitlement."),
       });
       toast.error(
         error instanceof Error
           ? error.message
-          : "Unable to delete entitlement.",
+          : t("Unable to delete entitlement."),
       );
       return;
     } finally {
@@ -259,26 +264,34 @@ export default function EntitlementFormPage({
     <section className="w-full mt-4">
       <PageHeader
         title={
-          isEdit && entitlement ? entitlement.name || "Edit" : "New entitlement"
+          isEdit && entitlement
+            ? entitlement.name || t("Edit")
+            : t("New entitlement")
         }
       />
 
-      <DataState state={entitlementState} emptyMessage="Entitlement not found.">
+      <DataState
+        state={entitlementState}
+        emptyMessage={t("Entitlement not found.")}
+      >
         {formState && entitlement && (
           <form className="space-y-6 pb-20" onSubmit={submit}>
             {/* ENTITLEMENT DETAILS SECTION */}
             <Card>
               <CardHeader>
-                <CardTitle>Entitlement Details</CardTitle>
+                <CardTitle>
+                  <TranslatedText text="Entitlement Details" />
+                </CardTitle>
                 <p className="text-sm text-muted-foreground mt-1">
-                  Required fields are marked{" "}
+                  <TranslatedText text="Required fields are marked" />{" "}
                   <span className="text-destructive">*</span>.
                 </p>
               </CardHeader>
               <CardContent className="grid gap-6">
                 <Field>
                   <FieldLabel>
-                    Name <span className="text-destructive">*</span>
+                    <TranslatedText text="Name" />{" "}
+                    <span className="text-destructive">*</span>
                   </FieldLabel>
                   <Input
                     value={formState.name}
@@ -291,7 +304,8 @@ export default function EntitlementFormPage({
                 </Field>
                 <Field>
                   <FieldLabel>
-                    Description <span className="text-destructive">*</span>
+                    <TranslatedText text="Description" />{" "}
+                    <span className="text-destructive">*</span>
                   </FieldLabel>
                   <LexicalEditor
                     value={formState.description}
@@ -307,7 +321,9 @@ export default function EntitlementFormPage({
             {/* SUPPORT LEVELS SECTION */}
             <Card>
               <CardHeader>
-                <CardTitle>Levels</CardTitle>
+                <CardTitle>
+                  <TranslatedText text="Levels" />
+                </CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="grid gap-3 md:grid-cols-2">
@@ -335,7 +351,7 @@ export default function EntitlementFormPage({
                 </div>
                 {supportLevels.length === 0 && (
                   <p className="text-sm text-muted-foreground italic text-center py-4">
-                    No levels available.
+                    <TranslatedText text="No levels available." />
                   </p>
                 )}
               </CardContent>
@@ -345,7 +361,9 @@ export default function EntitlementFormPage({
             <Card>
               <CardHeader className="flex flex-row items-center justify-between">
                 <div>
-                  <CardTitle>Versions</CardTitle>
+                  <CardTitle>
+                    <TranslatedText text="Versions" />
+                  </CardTitle>
                 </div>
                 <Button
                   type="button"
@@ -353,7 +371,7 @@ export default function EntitlementFormPage({
                   size="sm"
                   onClick={addVersion}
                 >
-                  Add
+                  <TranslatedText text="Add" />
                 </Button>
               </CardHeader>
               <CardContent className="space-y-4">
@@ -365,7 +383,8 @@ export default function EntitlementFormPage({
                     <div className="grid gap-4 md:grid-cols-2 flex-grow">
                       <Field>
                         <FieldLabel>
-                          Version <span className="text-destructive">*</span>
+                          <TranslatedText text="Version" />{" "}
+                          <span className="text-destructive">*</span>
                         </FieldLabel>
                         <Input
                           value={version.name}
@@ -377,7 +396,8 @@ export default function EntitlementFormPage({
                       </Field>
                       <Field>
                         <FieldLabel>
-                          Date <span className="text-destructive">*</span>
+                          <TranslatedText text="Date" />{" "}
+                          <span className="text-destructive">*</span>
                         </FieldLabel>
                         <Input
                           type="date"
@@ -396,7 +416,7 @@ export default function EntitlementFormPage({
                         onClick={() => removeVersion(index)}
                         disabled={formState.versions.length === 1}
                       >
-                        Remove
+                        <TranslatedText text="Remove" />
                       </Button>
                     </div>
                   </div>
@@ -415,31 +435,38 @@ export default function EntitlementFormPage({
                       disabled={saveState.saving}
                       className="mr-auto"
                     >
-                      Delete
+                      <TranslatedText text="Delete" />
                     </Button>
                   </AlertDialogTrigger>
                   <AlertDialogContent>
                     <AlertDialogHeader>
-                      <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                      <AlertDialogTitle>
+                        <TranslatedText text="Are you sure?" />
+                      </AlertDialogTitle>
                       <AlertDialogDescription>
-                        This action cannot be undone. This will permanently
-                        delete this entitlement.
+                        <TranslatedText text="This action cannot be undone. This will permanently delete this entitlement." />{" "}
                       </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>
-                      <AlertDialogCancel>Cancel</AlertDialogCancel>
+                      <AlertDialogCancel>
+                        <TranslatedText text="Cancel" />
+                      </AlertDialogCancel>
                       <AlertDialogAction
                         onClick={deleteEntitlement}
                         className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
                       >
-                        Delete
+                        <TranslatedText text="Delete" />
                       </AlertDialogAction>
                     </AlertDialogFooter>
                   </AlertDialogContent>
                 </AlertDialog>
               )}
               <Button type="submit" disabled={saveState.saving}>
-                {saveState.saving ? "Saving..." : isEdit ? "Save" : "Create"}
+                {saveState.saving
+                  ? t("Saving...")
+                  : isEdit
+                    ? t("Save")
+                    : t("Create")}
               </Button>
             </div>
           </form>

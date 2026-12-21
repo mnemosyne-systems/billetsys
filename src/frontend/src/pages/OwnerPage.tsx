@@ -6,6 +6,8 @@
  *   OF THE PROGRAM CONSTITUTES RECIPIENT'S ACCEPTANCE OF THIS AGREEMENT.
  */
 
+import { Trans, useTranslation } from "react-i18next";
+import { TranslatedText } from "../i18n/TranslatedText";
 import type { ChangeEvent, FormEvent } from "react";
 import { useEffect, useRef, useState } from "react";
 import useJson from "../hooks/useJson";
@@ -91,22 +93,28 @@ function ClockFormatField({
   onCheckedChange?: (checked: boolean) => void;
   disabled?: boolean;
 }) {
+  const { t } = useTranslation();
   return (
     <div className="flex items-center justify-between gap-4 rounded-xl border border-border px-4 py-3">
       <div className="space-y-1">
         <div className="text-sm font-semibold text-[var(--color-section-header)]">
-          24-hour clock
+          <TranslatedText text="24-hour clock" />{" "}
         </div>
         <p className="text-sm text-muted-foreground">
-          Off shows <span className="font-medium text-foreground">2:43pm</span>.
-          On shows <span className="font-medium text-foreground">14:43</span>.
+          <Trans
+            i18nKey="Off shows <twelve>2:43pm</twelve>. On shows <twentyFour>14:43</twentyFour>."
+            components={{
+              twelve: <span className="font-medium text-foreground" />,
+              twentyFour: <span className="font-medium text-foreground" />,
+            }}
+          />
         </p>
       </div>
       <Switch
         checked={checked}
         onCheckedChange={onCheckedChange}
         disabled={disabled}
-        aria-label="Use 24-hour clock"
+        aria-label={t("Use 24-hour clock")}
       />
     </div>
   );
@@ -121,24 +129,17 @@ function AutoCloseDaysField({
   onChange?: (value: number) => void;
   disabled?: boolean;
 }) {
+  const { t } = useTranslation();
   return (
     <div className="flex items-center justify-between gap-4 rounded-xl border border-border px-4 py-3">
       <div className="space-y-1">
         <div className="text-sm font-semibold text-[var(--color-section-header)]">
-          Auto-close unrated tickets
+          <TranslatedText text="Auto-close unrated tickets" />
         </div>
         <p className="text-sm text-muted-foreground">
-          {value === 0 ? (
-            "Disabled — resolved tickets will not be auto-closed."
-          ) : (
-            <>
-              Resolved tickets without a rating are closed after{" "}
-              <span className="font-medium text-foreground">
-                {value} {value === 1 ? "day" : "days"}
-              </span>
-              .
-            </>
-          )}
+          {value === 0
+            ? t("Disabled — resolved tickets will not be auto-closed.")
+            : t("Unrated tickets close after {{count}} days", { count: value })}
         </p>
       </div>
       {!disabled && onChange && (
@@ -154,12 +155,12 @@ function AutoCloseDaysField({
             }
           }}
           className="w-20 text-center"
-          aria-label="Auto-close days"
+          aria-label={t("Auto-close days")}
         />
       )}
       {disabled && (
         <span className="text-sm font-medium tabular-nums">
-          {value === 0 ? "Off" : `${value} days`}
+          {value === 0 ? t("Off") : `${value} days`}
         </span>
       )}
     </div>
@@ -175,23 +176,24 @@ function TicketGroupingEscalateField({
   onCheckedChange?: (checked: boolean) => void;
   disabled?: boolean;
 }) {
+  const { t } = useTranslation();
   return (
     <div className="flex items-center justify-between gap-4 rounded-xl border border-border px-4 py-3">
       <div className="space-y-1">
         <div className="text-sm font-semibold text-[var(--color-section-header)]">
-          Escalate grouped stack traces
+          <TranslatedText text="Escalate grouped stack traces" />
         </div>
         <p className="text-sm text-muted-foreground">
-          Off keeps the existing ticket&apos;s support level when a matching
-          stack trace is grouped. On escalates it to the next higher level when
-          available.
+          {t(
+            "Off keeps the existing ticket's support level when a matching stack trace is grouped. On escalates it to the next higher level when available.",
+          )}
         </p>
       </div>
       <Switch
         checked={checked}
         onCheckedChange={onCheckedChange}
         disabled={disabled}
-        aria-label="Escalate grouped stack traces"
+        aria-label={t("Escalate grouped stack traces")}
       />
     </div>
   );
@@ -202,6 +204,7 @@ function BrandingColorTable({
 }: {
   colors: Record<BrandingColorKey, string | undefined>;
 }) {
+  const { t } = useTranslation();
   return (
     <div className="overflow-hidden rounded-xl border border-border">
       <table className="w-full table-fixed">
@@ -212,7 +215,7 @@ function BrandingColorTable({
                 key={column.key}
                 className="px-4 py-3 text-left text-sm font-semibold text-[var(--color-section-header)]"
               >
-                {column.label}
+                {t(column.label)}
               </th>
             ))}
           </tr>
@@ -223,7 +226,7 @@ function BrandingColorTable({
               <td key={column.key} className="px-4 py-4">
                 <div className="flex justify-start">
                   <div
-                    aria-label={column.label}
+                    aria-label={t(column.label)}
                     className="h-11 w-24 rounded-md border border-border"
                     style={{
                       backgroundColor:
@@ -247,6 +250,7 @@ function BrandingColorPickerTable({
   colors: Record<BrandingColorKey, string>;
   onChange: (field: BrandingColorKey, value: string) => void;
 }) {
+  const { t } = useTranslation();
   return (
     <div className="overflow-hidden rounded-xl border border-border">
       <table className="w-full table-fixed">
@@ -257,7 +261,7 @@ function BrandingColorPickerTable({
                 key={column.key}
                 className="px-4 py-3 text-left text-sm font-semibold text-[var(--color-section-header)]"
               >
-                {column.label}
+                {t(column.label)}
               </th>
             ))}
           </tr>
@@ -274,7 +278,7 @@ function BrandingColorPickerTable({
                       onChange(column.key, event.target.value)
                     }
                     className="h-11 w-24 cursor-pointer rounded-md p-1"
-                    aria-label={column.label}
+                    aria-label={t(column.label)}
                   />
                 </div>
               </td>
@@ -426,68 +430,72 @@ function RoleIconsPicker({
 }
 
 export function OwnerPage(props: SessionPageProps) {
+  const { t } = useTranslation();
   void props;
   const ownerState = useJson<OwnerCompany>("/api/owner");
   const owner = ownerState.data;
 
   return (
     <section className="w-full mt-4">
-      <DataState state={ownerState} emptyMessage="Owner company not found.">
+      <DataState
+        state={ownerState}
+        emptyMessage={t("Owner company not found.")}
+      >
         {owner && (
           <div className="space-y-6 pb-20">
-            <PageHeader title={owner.name || "Owner"} />
+            <PageHeader title={owner.name || t("Owner")} />
             <div className="grid gap-6 md:grid-cols-2">
               <Field>
                 <FieldLabel className="text-[var(--color-header-bg)]">
-                  Name
+                  <TranslatedText text="Name" />
                 </FieldLabel>
                 <Input value={owner.name || "—"} readOnly />
               </Field>
               <Field>
                 <FieldLabel className="text-[var(--color-header-bg)]">
-                  Phone
+                  <TranslatedText text="Phone" />
                 </FieldLabel>
                 <Input value={owner.phoneNumber || "—"} readOnly />
               </Field>
               <Field>
                 <FieldLabel className="text-[var(--color-header-bg)]">
-                  Country
+                  <TranslatedText text="Country" />
                 </FieldLabel>
                 <Input value={owner.countryName || "—"} readOnly />
               </Field>
               <Field>
                 <FieldLabel className="text-[var(--color-header-bg)]">
-                  Time zone
+                  <TranslatedText text="Time zone" />
                 </FieldLabel>
                 <Input value={owner.timezoneName || "—"} readOnly />
               </Field>
               <Field>
                 <FieldLabel className="text-[var(--color-header-bg)]">
-                  Address 1
+                  <TranslatedText text="Address 1" />
                 </FieldLabel>
                 <Input value={owner.address1 || "—"} readOnly />
               </Field>
               <Field>
                 <FieldLabel className="text-[var(--color-header-bg)]">
-                  Address 2
+                  <TranslatedText text="Address 2" />
                 </FieldLabel>
                 <Input value={owner.address2 || "—"} readOnly />
               </Field>
               <Field>
                 <FieldLabel className="text-[var(--color-header-bg)]">
-                  City
+                  <TranslatedText text="City" />
                 </FieldLabel>
                 <Input value={owner.city || "—"} readOnly />
               </Field>
               <Field>
                 <FieldLabel className="text-[var(--color-header-bg)]">
-                  State
+                  <TranslatedText text="State" />
                 </FieldLabel>
                 <Input value={owner.state || "—"} readOnly />
               </Field>
               <Field>
                 <FieldLabel className="text-[var(--color-header-bg)]">
-                  Zip
+                  <TranslatedText text="Zip" />
                 </FieldLabel>
                 <Input value={owner.zip || "—"} readOnly />
               </Field>
@@ -495,20 +503,20 @@ export function OwnerPage(props: SessionPageProps) {
               <div className="md:col-span-2 grid gap-6 md:grid-cols-2 pt-6 border-t mt-2">
                 <div className="space-y-4">
                   <FieldLabel className="mb-4 text-base text-[var(--color-header-bg)]">
-                    Support
+                    <TranslatedText text="Support" />
                   </FieldLabel>
                   <OwnerUserList users={owner.supportUsers} />
                 </div>
                 <div className="space-y-4">
                   <FieldLabel className="mb-4 text-base text-[var(--color-header-bg)]">
-                    TAMs
+                    <TranslatedText text="TAMs" />
                   </FieldLabel>
                   <OwnerUserList users={owner.tamUsers} />
                 </div>
               </div>
               <Field className="md:col-span-2">
                 <FieldLabel className="text-[var(--color-header-bg)]">
-                  Logo
+                  <TranslatedText text="Logo" />
                 </FieldLabel>
                 <div className="flex items-center gap-4">
                   {owner.logoBase64 ? (
@@ -518,13 +526,15 @@ export function OwnerPage(props: SessionPageProps) {
                       className="h-12 w-12 rounded-md object-contain"
                     />
                   ) : (
-                    <span className="text-sm text-muted-foreground">None</span>
+                    <span className="text-sm text-muted-foreground">
+                      <TranslatedText text="None" />
+                    </span>
                   )}
                 </div>
               </Field>
               <Field className="md:col-span-2">
                 <FieldLabel className="text-[var(--color-header-bg)]">
-                  Background
+                  <TranslatedText text="Background" />
                 </FieldLabel>
                 {owner.backgroundBase64 ? (
                   <div
@@ -534,12 +544,14 @@ export function OwnerPage(props: SessionPageProps) {
                     }}
                   />
                 ) : (
-                  <span className="text-sm text-muted-foreground">None</span>
+                  <span className="text-sm text-muted-foreground">
+                    <TranslatedText text="None" />
+                  </span>
                 )}
               </Field>
               <Field className="md:col-span-2">
                 <FieldLabel className="text-[var(--color-header-bg)]">
-                  Clock
+                  <TranslatedText text="Clock" />
                 </FieldLabel>
                 <ClockFormatField
                   checked={Boolean(owner.use24HourClock)}
@@ -548,7 +560,7 @@ export function OwnerPage(props: SessionPageProps) {
               </Field>
               <Field className="md:col-span-2">
                 <FieldLabel className="text-[var(--color-header-bg)]">
-                  Ticket auto-close
+                  <TranslatedText text="Ticket auto-close" />
                 </FieldLabel>
                 <AutoCloseDaysField
                   value={owner.ticketAutoCloseDays ?? 7}
@@ -557,7 +569,7 @@ export function OwnerPage(props: SessionPageProps) {
               </Field>
               <Field className="md:col-span-2">
                 <FieldLabel className="text-[var(--color-header-bg)]">
-                  Ticket grouping
+                  <TranslatedText text="Ticket grouping" />
                 </FieldLabel>
                 <TicketGroupingEscalateField
                   checked={Boolean(owner.ticketGroupingEscalate)}
@@ -565,7 +577,9 @@ export function OwnerPage(props: SessionPageProps) {
                 />
               </Field>
               <Field className="md:col-span-2">
-                <FieldLabel>Colors</FieldLabel>
+                <FieldLabel>
+                  <TranslatedText text="Colors" />
+                </FieldLabel>
                 <BrandingColorTable
                   colors={{
                     headerFooterColor: owner.headerFooterColor,
@@ -576,7 +590,7 @@ export function OwnerPage(props: SessionPageProps) {
               </Field>
               <Field className="md:col-span-2">
                 <FieldLabel className="text-[var(--color-header-bg)]">
-                  Role Badges (Tabler Icons)
+                  <TranslatedText text="Role Badges (Tabler Icons)" />
                 </FieldLabel>
                 <RoleIconsDisplay
                   icons={{
@@ -601,7 +615,9 @@ export function OwnerPage(props: SessionPageProps) {
 
             <div className="flex items-center justify-end space-x-3 pt-4">
               <Button asChild>
-                <SmartLink href="/owner/edit">Edit</SmartLink>
+                <SmartLink href="/owner/edit">
+                  <TranslatedText text="Edit" />
+                </SmartLink>
               </Button>
             </div>
           </div>
@@ -612,6 +628,7 @@ export function OwnerPage(props: SessionPageProps) {
 }
 
 export function OwnerEditPage(props: SessionPageProps) {
+  const { t } = useTranslation();
   void props;
   const ownerState = useJson<OwnerCompany>("/api/owner");
   const owner = ownerState.data;
@@ -792,12 +809,12 @@ export function OwnerEditPage(props: SessionPageProps) {
       });
 
       if (response.status === 401) {
-        throw new Error("You need to sign in again.");
+        throw new Error(t("You need to sign in again."));
       }
 
       if (!response.ok) {
         const text = await response.text();
-        throw new Error(text || "Unable to save owner details.");
+        throw new Error(text || t("Unable to save owner details."));
       }
 
       const updatedOwner = (await response.json()) as OwnerCompany;
@@ -810,7 +827,7 @@ export function OwnerEditPage(props: SessionPageProps) {
         error:
           error instanceof Error
             ? error.message
-            : "Unable to save owner details.",
+            : t("Unable to save owner details."),
       });
       return;
     }
@@ -818,14 +835,17 @@ export function OwnerEditPage(props: SessionPageProps) {
 
   return (
     <section className="w-full mt-4">
-      <DataState state={ownerState} emptyMessage="Owner company not found.">
+      <DataState
+        state={ownerState}
+        emptyMessage={t("Owner company not found.")}
+      >
         {formState && owner && (
           <form className="space-y-6 pb-20" onSubmit={submit}>
-            <PageHeader title={formState.name || owner.name || "Owner"} />
+            <PageHeader title={formState.name || owner.name || t("Owner")} />
             <div className="grid gap-6 md:grid-cols-2">
               <Field>
                 <FieldLabel className="text-[var(--color-header-bg)]">
-                  Name
+                  <TranslatedText text="Name" />
                 </FieldLabel>
                 <Input
                   value={formState.name}
@@ -835,7 +855,7 @@ export function OwnerEditPage(props: SessionPageProps) {
               </Field>
               <Field>
                 <FieldLabel className="text-[var(--color-header-bg)]">
-                  Phone
+                  <TranslatedText text="Phone" />
                 </FieldLabel>
                 <PhoneInput
                   defaultCountry="US"
@@ -845,7 +865,7 @@ export function OwnerEditPage(props: SessionPageProps) {
               </Field>
               <Field>
                 <FieldLabel className="text-[var(--color-header-bg)]">
-                  Country
+                  <TranslatedText text="Country" />
                 </FieldLabel>
                 <CountryDropdown
                   defaultValue={
@@ -883,14 +903,14 @@ export function OwnerEditPage(props: SessionPageProps) {
               </Field>
               <Field>
                 <FieldLabel className="text-[var(--color-header-bg)]">
-                  Time zone
+                  <TranslatedText text="Time zone" />
                 </FieldLabel>
                 <Select
                   value={formState.timezoneId || undefined}
                   onValueChange={(value) => updateField("timezoneId", value)}
                 >
                   <SelectTrigger className="w-full">
-                    <SelectValue placeholder="Select a time zone" />
+                    <SelectValue placeholder={t("Select a time zone")} />
                   </SelectTrigger>
                   <SelectContent>
                     {availableTimezones.map((timezone) => (
@@ -903,7 +923,7 @@ export function OwnerEditPage(props: SessionPageProps) {
               </Field>
               <Field>
                 <FieldLabel className="text-[var(--color-header-bg)]">
-                  Address 1
+                  <TranslatedText text="Address 1" />
                 </FieldLabel>
                 <Input
                   value={formState.address1}
@@ -914,7 +934,7 @@ export function OwnerEditPage(props: SessionPageProps) {
               </Field>
               <Field>
                 <FieldLabel className="text-[var(--color-header-bg)]">
-                  Address 2
+                  <TranslatedText text="Address 2" />
                 </FieldLabel>
                 <Input
                   value={formState.address2}
@@ -925,7 +945,7 @@ export function OwnerEditPage(props: SessionPageProps) {
               </Field>
               <Field>
                 <FieldLabel className="text-[var(--color-header-bg)]">
-                  City
+                  <TranslatedText text="City" />
                 </FieldLabel>
                 <Input
                   value={formState.city}
@@ -934,7 +954,7 @@ export function OwnerEditPage(props: SessionPageProps) {
               </Field>
               <Field>
                 <FieldLabel className="text-[var(--color-header-bg)]">
-                  State
+                  <TranslatedText text="State" />
                 </FieldLabel>
                 <Input
                   value={formState.state}
@@ -943,7 +963,7 @@ export function OwnerEditPage(props: SessionPageProps) {
               </Field>
               <Field>
                 <FieldLabel className="text-[var(--color-header-bg)]">
-                  Zip
+                  <TranslatedText text="Zip" />
                 </FieldLabel>
                 <Input
                   value={formState.zip}
@@ -955,7 +975,7 @@ export function OwnerEditPage(props: SessionPageProps) {
                 <div className="space-y-4">
                   <FieldLabel className="mb-4 text-base text-[var(--color-header-bg)] flex items-center gap-2">
                     <UserRoleBadge type="support" className="text-xl" />
-                    Support
+                    <TranslatedText text="Support" />
                   </FieldLabel>
                   <div className="mt-2">
                     <OwnerSelector
@@ -971,7 +991,7 @@ export function OwnerEditPage(props: SessionPageProps) {
                 <div className="space-y-4">
                   <FieldLabel className="mb-4 text-base text-[var(--color-header-bg)] flex items-center gap-2">
                     <UserRoleBadge type="tam" className="text-xl" />
-                    TAMs
+                    <TranslatedText text="TAMs" />
                   </FieldLabel>
                   <div className="mt-2">
                     <OwnerSelector
@@ -987,7 +1007,7 @@ export function OwnerEditPage(props: SessionPageProps) {
               </div>
               <Field className="md:col-span-2">
                 <FieldLabel className="text-[var(--color-header-bg)]">
-                  Logo
+                  <TranslatedText text="Logo" />
                 </FieldLabel>
                 <div className="flex items-center gap-6">
                   <UserLogoPreview
@@ -1009,14 +1029,14 @@ export function OwnerEditPage(props: SessionPageProps) {
                       variant="outline"
                       onClick={openLogoPicker}
                     >
-                      Upload
+                      <TranslatedText text="Upload" />
                     </Button>
                   </div>
                 </div>
               </Field>
               <Field className="md:col-span-2">
                 <FieldLabel className="text-[var(--color-header-bg)]">
-                  Background
+                  <TranslatedText text="Background" />
                 </FieldLabel>
                 <div className="space-y-4">
                   {formState.backgroundBase64 ? (
@@ -1028,7 +1048,7 @@ export function OwnerEditPage(props: SessionPageProps) {
                     />
                   ) : (
                     <div className="flex h-24 items-center justify-center rounded-xl border border-dashed border-border text-sm text-muted-foreground">
-                      None
+                      <TranslatedText text="None" />
                     </div>
                   )}
                   <div className="flex items-center gap-3">
@@ -1044,7 +1064,7 @@ export function OwnerEditPage(props: SessionPageProps) {
                       variant="outline"
                       onClick={openBackgroundPicker}
                     >
-                      Upload
+                      <TranslatedText text="Upload" />
                     </Button>
                     {formState.backgroundBase64 ? (
                       <Button
@@ -1052,7 +1072,7 @@ export function OwnerEditPage(props: SessionPageProps) {
                         variant="outline"
                         onClick={clearBackground}
                       >
-                        Remove
+                        <TranslatedText text="Remove" />
                       </Button>
                     ) : null}
                   </div>
@@ -1060,7 +1080,7 @@ export function OwnerEditPage(props: SessionPageProps) {
               </Field>
               <Field className="md:col-span-2">
                 <FieldLabel className="text-[var(--color-header-bg)]">
-                  Clock
+                  <TranslatedText text="Clock" />
                 </FieldLabel>
                 <ClockFormatField
                   checked={formState.use24HourClock}
@@ -1071,7 +1091,7 @@ export function OwnerEditPage(props: SessionPageProps) {
               </Field>
               <Field className="md:col-span-2">
                 <FieldLabel className="text-[var(--color-header-bg)]">
-                  Ticket auto-close
+                  <TranslatedText text="Ticket auto-close" />
                 </FieldLabel>
                 <AutoCloseDaysField
                   value={formState.ticketAutoCloseDays}
@@ -1082,7 +1102,7 @@ export function OwnerEditPage(props: SessionPageProps) {
               </Field>
               <Field className="md:col-span-2">
                 <FieldLabel className="text-[var(--color-header-bg)]">
-                  Ticket grouping
+                  <TranslatedText text="Ticket grouping" />
                 </FieldLabel>
                 <TicketGroupingEscalateField
                   checked={formState.ticketGroupingEscalate}
@@ -1092,7 +1112,9 @@ export function OwnerEditPage(props: SessionPageProps) {
                 />
               </Field>
               <Field className="md:col-span-2">
-                <FieldLabel>Colors</FieldLabel>
+                <FieldLabel>
+                  <TranslatedText text="Colors" />
+                </FieldLabel>
                 <BrandingColorPickerTable
                   colors={{
                     headerFooterColor: formState.headerFooterColor,
@@ -1104,7 +1126,7 @@ export function OwnerEditPage(props: SessionPageProps) {
               </Field>
               <Field className="md:col-span-2">
                 <FieldLabel className="text-[var(--color-header-bg)]">
-                  Role Badges (Tabler Icons)
+                  <TranslatedText text="Role Badges (Tabler Icons)" />
                 </FieldLabel>
                 <RoleIconsPicker
                   icons={{
@@ -1136,7 +1158,7 @@ export function OwnerEditPage(props: SessionPageProps) {
 
             <div className="flex items-center justify-end space-x-3 pt-4">
               <Button type="submit" disabled={saveState.saving}>
-                {saveState.saving ? "Saving..." : "Save"}
+                {saveState.saving ? t("Saving...") : t("Save")}
               </Button>
             </div>
           </form>

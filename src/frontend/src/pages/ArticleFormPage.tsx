@@ -6,6 +6,8 @@
  *   OF THE PROGRAM CONSTITUTES RECIPIENT'S ACCEPTANCE OF THIS AGREEMENT.
  */
 
+import { useTranslation } from "react-i18next";
+import { TranslatedText } from "../i18n/TranslatedText";
 import type { FormEvent } from "react";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
@@ -37,6 +39,7 @@ interface ArticleFormPageProps extends SessionPageProps {
 }
 
 export default function ArticleFormPage({ mode }: ArticleFormPageProps) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
 
   const { id } = useParams();
@@ -108,10 +111,10 @@ export default function ArticleFormPage({ mode }: ArticleFormPageProps) {
       setSaveState({
         saving: false,
         error:
-          error instanceof Error ? error.message : "Unable to save article.",
+          error instanceof Error ? error.message : t("Unable to save article."),
       });
       toast.error(
-        error instanceof Error ? error.message : "Unable to save article.",
+        error instanceof Error ? error.message : t("Unable to save article."),
       );
       return;
     } finally {
@@ -122,18 +125,18 @@ export default function ArticleFormPage({ mode }: ArticleFormPageProps) {
 
   return (
     <section className="w-full mt-4">
-      <DataState state={articleState} emptyMessage="Article unavailable.">
+      <DataState state={articleState} emptyMessage={t("Article unavailable.")}>
         {formState && article && article.canEdit && (
           <>
             <PageHeader
-              title={isEdit ? formState.title || "Edit" : "New article"}
+              title={isEdit ? formState.title || t("Edit") : t("New article")}
             />
             <div className="w-full">
               <form onSubmit={submit}>
                 <div className="grid gap-6 md:grid-cols-2 pb-6 pt-2">
                   <Field>
                     <FieldLabel className="text-muted-foreground">
-                      Title
+                      <TranslatedText text="Title" />
                     </FieldLabel>
                     <Input
                       value={formState.title}
@@ -145,12 +148,12 @@ export default function ArticleFormPage({ mode }: ArticleFormPageProps) {
                       data-shortcut-index="1"
                     />
                     <p className="mt-1 text-xs text-muted-foreground">
-                      Article titles must be unique.
+                      <TranslatedText text="Article titles must be unique." />
                     </p>
                   </Field>
                   <Field>
                     <FieldLabel className="text-muted-foreground">
-                      Tags
+                      <TranslatedText text="Tags" />
                     </FieldLabel>
                     <Input
                       value={formState.tags}
@@ -163,7 +166,7 @@ export default function ArticleFormPage({ mode }: ArticleFormPageProps) {
                   </Field>
                   <Field className="md:col-span-2 mt-2">
                     <FieldLabel className="text-muted-foreground">
-                      Body
+                      <TranslatedText text="Body" />
                     </FieldLabel>
                     <div className="mt-2">
                       <LexicalEditor
@@ -207,10 +210,10 @@ export default function ArticleFormPage({ mode }: ArticleFormPageProps) {
                     className="px-8"
                   >
                     {saveState.saving
-                      ? "Saving..."
+                      ? t("Saving...")
                       : isEdit
-                        ? "Save"
-                        : "Create"}
+                        ? t("Save")
+                        : t("Create")}
                   </Button>
                 </div>
               </form>

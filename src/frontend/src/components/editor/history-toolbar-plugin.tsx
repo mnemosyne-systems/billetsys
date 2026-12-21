@@ -6,6 +6,7 @@
  *   OF THE PROGRAM CONSTITUTES RECIPIENT'S ACCEPTANCE OF THIS AGREEMENT.
  */
 
+import { useTranslation } from "react-i18next";
 import { useEffect, useState } from "react";
 
 import { useLexicalComposerContext } from "@lexical/react/LexicalComposerContext";
@@ -25,6 +26,7 @@ import { Button } from "@/components/ui/button";
 import { ButtonGroup } from "@/components/ui/button-group";
 
 export function HistoryToolbarPlugin() {
+  const { t } = useTranslation();
   const [editor] = useLexicalComposerContext();
   const { activeEditor, $updateToolbar } = useToolbarContext();
   const [isEditable, setIsEditable] = useState(editor.isEditable());
@@ -69,7 +71,7 @@ export function HistoryToolbarPlugin() {
         }}
         title={IS_APPLE ? "Undo (⌘Z)" : "Undo (Ctrl+Z)"}
         type="button"
-        aria-label="Undo"
+        aria-label={t("Undo")}
         size="icon-sm"
         variant={"outline"}
       >
@@ -82,7 +84,7 @@ export function HistoryToolbarPlugin() {
         }}
         title={IS_APPLE ? "Redo (⇧⌘Z)" : "Redo (Ctrl+Y)"}
         type="button"
-        aria-label="Redo"
+        aria-label={t("Redo")}
         variant={"outline"}
         size="icon-sm"
       >

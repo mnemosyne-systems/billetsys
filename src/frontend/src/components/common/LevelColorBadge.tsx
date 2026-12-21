@@ -6,6 +6,7 @@
  *   OF THE PROGRAM CONSTITUTES RECIPIENT'S ACCEPTANCE OF THIS AGREEMENT.
  */
 
+import { useTranslation } from "react-i18next";
 import { Badge } from "../ui/badge";
 
 interface LevelColorProps {
@@ -14,6 +15,7 @@ interface LevelColorProps {
 }
 
 export function LevelColorBadge({ color, display }: LevelColorProps) {
+  const { t } = useTranslation();
   return (
     <Badge
       variant="outline"
@@ -24,7 +26,7 @@ export function LevelColorBadge({ color, display }: LevelColorProps) {
         style={{ backgroundColor: color || "transparent" }}
         aria-hidden="true"
       />
-      <span>{display || "No color"}</span>
+      <span>{display || t("No color")}</span>
     </Badge>
   );
 }

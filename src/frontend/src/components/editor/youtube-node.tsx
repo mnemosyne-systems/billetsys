@@ -6,6 +6,7 @@
  *   OF THE PROGRAM CONSTITUTES RECIPIENT'S ACCEPTANCE OF THIS AGREEMENT.
  */
 
+import { useTranslation } from "react-i18next";
 import type { JSX } from "react";
 
 import { BlockWithAlignableContents } from "@lexical/react/LexicalBlockWithAlignableContents";
@@ -41,6 +42,7 @@ function YouTubeComponent({
   nodeKey,
   videoID,
 }: YouTubeComponentProps) {
+  const { t } = useTranslation();
   return (
     <BlockWithAlignableContents
       className={className}
@@ -54,7 +56,7 @@ function YouTubeComponent({
         frameBorder="0"
         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
         allowFullScreen={true}
-        title="YouTube video"
+        title={t("YouTube video")}
       />
     </BlockWithAlignableContents>
   );

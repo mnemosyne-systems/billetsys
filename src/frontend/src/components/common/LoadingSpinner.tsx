@@ -6,6 +6,7 @@
  *   OF THE PROGRAM CONSTITUTES RECIPIENT'S ACCEPTANCE OF THIS AGREEMENT.
  */
 
+import { useTranslation } from "react-i18next";
 import { Spinner } from "../ui/spinner";
 
 interface LoadingSpinnerProps {
@@ -15,6 +16,7 @@ interface LoadingSpinnerProps {
 export default function LoadingSpinner({
   label = "Loading...",
 }: LoadingSpinnerProps) {
+  const { t } = useTranslation();
   return (
     <div
       className="flex items-center gap-2 text-muted-foreground"
@@ -22,7 +24,7 @@ export default function LoadingSpinner({
       aria-live="polite"
     >
       <Spinner className="size-4" />
-      {label ? <span className="text-sm font-medium">{label}</span> : null}
+      {label ? <span className="text-sm font-medium">{t(label)}</span> : null}
     </div>
   );
 }

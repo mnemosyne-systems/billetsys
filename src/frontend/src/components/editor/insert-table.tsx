@@ -6,6 +6,7 @@
  *   OF THE PROGRAM CONSTITUTES RECIPIENT'S ACCEPTANCE OF THIS AGREEMENT.
  */
 
+import { TranslatedText } from "../../i18n/TranslatedText";
 import { TableIcon } from "lucide-react";
 
 import { useToolbarContext } from "@/components/editor/toolbar-context";
@@ -25,7 +26,10 @@ export function InsertTable() {
     >
       <div className="flex items-center gap-1">
         <TableIcon className="size-4" />
-        <span>Table</span>
+        <span>
+          {" "}
+          <TranslatedText text="Table" />{" "}
+        </span>
       </div>
     </DropdownMenuItem>
   );

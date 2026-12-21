@@ -6,6 +6,8 @@
  *   OF THE PROGRAM CONSTITUTES RECIPIENT'S ACCEPTANCE OF THIS AGREEMENT.
  */
 
+import { TranslatedText } from "../../i18n/TranslatedText";
+import { useTranslation } from "react-i18next";
 import { useState, useMemo } from "react";
 import { toast } from "sonner";
 import { postForm } from "../../utils/api";
@@ -37,6 +39,7 @@ export function ExternalUserPicker({
   onUpdate,
   endpointSuffix = "externals",
 }: ExternalUserPickerProps) {
+  const { t } = useTranslation();
   const availableUsersState = useJson<DirectoryUsersResponse>(
     `/api/${role}/externals`,
   );
@@ -63,12 +66,12 @@ export function ExternalUserPicker({
       ]);
       setSelectedEmail("");
       onUpdate();
-      toast.success("User added.");
+      toast.success(t("User added."));
     } catch (error) {
       toast.error(
         error instanceof Error
           ? error.message
-          : "Failed to add external contributor",
+          : t("Failed to add external contributor"),
       );
     } finally {
       setAdding(false);
@@ -83,12 +86,12 @@ export function ExternalUserPicker({
         [],
       );
       onUpdate();
-      toast.success("User removed.");
+      toast.success(t("User removed."));
     } catch (error) {
       toast.error(
         error instanceof Error
           ? error.message
-          : "Failed to remove external contributor",
+          : t("Failed to remove external contributor"),
       );
     } finally {
       setRemovingId(null);
@@ -105,7 +108,7 @@ export function ExternalUserPicker({
             disabled={adding}
           >
             <SelectTrigger className="h-8 flex-1">
-              <SelectValue placeholder="Select an external contributor" />
+              <SelectValue placeholder={t("Select an external contributor")} />
             </SelectTrigger>
             <SelectContent>
               {availableUsers.map((user) => (
@@ -115,8 +118,7 @@ export function ExternalUserPicker({
               ))}
               {availableUsers.length === 0 && (
                 <div className="px-2 py-2 text-sm text-muted-foreground">
-                  No external contributors available. Create one in the
-                  Directory.
+                  <TranslatedText text="No external contributors available. Create one in the Directory." />{" "}
                 </div>
               )}
             </SelectContent>
@@ -126,10 +128,13 @@ export function ExternalUserPicker({
             className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-emerald-600 text-white hover:bg-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 disabled:opacity-50"
             onClick={handleAdd}
             disabled={adding || !selectedEmail}
-            title="Add"
+            title={t("Add")}
           >
             <Plus className="h-4 w-4" />
-            <span className="sr-only">Add</span>
+            <span className="sr-only">
+              {" "}
+              <TranslatedText text="Add" />{" "}
+            </span>
           </button>
         </div>
       )}
@@ -148,10 +153,13 @@ export function ExternalUserPicker({
                 className="text-destructive hover:text-destructive/80 disabled:opacity-50 shrink-0"
                 onClick={() => handleRemove(user.id)}
                 disabled={removingId === user.id}
-                title="Remove"
+                title={t("Remove")}
               >
                 <X className="h-4 w-4" />
-                <span className="sr-only">Remove</span>
+                <span className="sr-only">
+                  {" "}
+                  <TranslatedText text="Remove" />{" "}
+                </span>
               </button>
             )}
           </div>

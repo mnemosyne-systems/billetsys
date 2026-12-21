@@ -8,6 +8,7 @@
 
 "use client";
 
+import { TranslatedText } from "../../i18n/TranslatedText";
 import * as React from "react";
 import { Dialog as DialogPrimitive } from "radix-ui";
 
@@ -83,7 +84,10 @@ function DialogContent({
               size="icon-sm"
             >
               <XIcon className="text-[var(--color-header-bg)]" />
-              <span className="sr-only">Close</span>
+              <span className="sr-only">
+                {" "}
+                <TranslatedText text="Close" />{" "}
+              </span>
             </Button>
           </DialogPrimitive.Close>
         )}
@@ -122,7 +126,10 @@ function DialogFooter({
       {children}
       {showCloseButton && (
         <DialogPrimitive.Close asChild>
-          <Button variant="outline">Close</Button>
+          <Button variant="outline">
+            {" "}
+            <TranslatedText text="Close" />{" "}
+          </Button>
         </DialogPrimitive.Close>
       )}
     </div>

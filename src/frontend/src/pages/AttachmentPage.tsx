@@ -6,6 +6,8 @@
  *   OF THE PROGRAM CONSTITUTES RECIPIENT'S ACCEPTANCE OF THIS AGREEMENT.
  */
 
+import { useTranslation } from "react-i18next";
+import { TranslatedText } from "../i18n/TranslatedText";
 import { useParams } from "react-router-dom";
 import DataState from "../components/common/DataState";
 import useJson from "../hooks/useJson";
@@ -34,6 +36,7 @@ function isPdf(mimeType?: string, name?: string): boolean {
 }
 
 export default function AttachmentPage(props: SessionPageProps) {
+  const { t } = useTranslation();
   void props;
   const { id } = useParams();
   const attachmentState = useJson<AttachmentDetail>(
@@ -57,12 +60,17 @@ export default function AttachmentPage(props: SessionPageProps) {
     <section className="w-full mt-4">
       <PageHeader title={attachmentTitle} titleClassName="text-3xl font-bold" />
 
-      <DataState state={attachmentState} emptyMessage="Attachment not found.">
+      <DataState
+        state={attachmentState}
+        emptyMessage={t("Attachment not found.")}
+      >
         {attachment && (
           <div className="space-y-6">
             {previewed && !file.url ? (
               <p className="text-sm text-muted-foreground">
-                {file.error ? "Preview unavailable." : "Loading preview..."}
+                {file.error
+                  ? t("Preview unavailable.")
+                  : t("Loading preview...")}
               </p>
             ) : attachment.image && file.url ? (
               <Card>
@@ -107,7 +115,7 @@ export default function AttachmentPage(props: SessionPageProps) {
 
             <div className="text-sm text-muted-foreground flex items-center space-x-2">
               <span className="font-medium bg-muted px-2 py-0.5 rounded-md text-xs border">
-                {attachment.mimeType || "Unknown Type"}
+                {attachment.mimeType || t("Unknown Type")}
               </span>
               {attachment.sizeLabel && <span>{attachment.sizeLabel}</span>}
             </div>
@@ -119,7 +127,7 @@ export default function AttachmentPage(props: SessionPageProps) {
                     href={dataPath}
                     onClick={downloadOnClick(dataPath, attachment.name)}
                   >
-                    Download
+                    <TranslatedText text="Download" />
                   </a>
                 </Button>
               </div>

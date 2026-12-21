@@ -79,6 +79,9 @@ public class User extends PanacheEntityBase {
     @Column(name = "email_format")
     public String emailFormat;
 
+    @Column(name = "preferred_language", length = 2)
+    public String preferredLanguage;
+
     @Column(name = "page_size")
     public Integer pageSize;
 

@@ -14,6 +14,7 @@ import ai.mnemosyne_systems.model.Ticket;
 import ai.mnemosyne_systems.model.User;
 import ai.mnemosyne_systems.util.MessageAudienceSupport;
 import ai.mnemosyne_systems.util.TicketStatusSupport;
+import io.quarkus.runtime.annotations.RegisterResourceBundle;
 import io.quarkus.mailer.Mail;
 import io.quarkus.qute.RawString;
 import io.quarkus.mailer.Mailer;
@@ -25,9 +26,14 @@ import org.eclipse.microprofile.config.inject.ConfigProperty;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.HashMap;
+import java.util.Locale;
+import java.util.Map;
+import java.util.ResourceBundle;
 import java.util.Set;
 
 @ApplicationScoped
+@RegisterResourceBundle(bundleName = "mail.Ticket")
 public class TicketEmailService {
 
     @Inject
@@ -64,23 +70,37 @@ public class TicketEmailService {
         if (recipientUsers.isEmpty()) {
             return;
         }
-        String actorName = actor == null ? "System" : actor.name;
+        String actorName = actor == null ? null : actor.name;
         String currentStatus = computeEffectiveStatus(ticket, ticket.status);
         String customerPrevious = TicketStatusSupport.forCustomer(previousStatus);
         String customerCurrent = TicketStatusSupport.forCustomer(currentStatus);
         boolean customerSeesChange = !"Status".equals(eventType) || !customerCurrent.equalsIgnoreCase(customerPrevious);
-        String subject = subjectTemplate.data("ticket", ticket).data("eventType", eventType).render().strip();
-        String staffText = renderText(ticket, message, eventType, previousStatus, currentStatus, actorName);
-        String staffHtml = renderHtml(ticket, message, eventType, previousStatus, currentStatus, actorName);
-        String customerText = renderText(ticket, message, eventType, customerPrevious, customerCurrent, actorName);
-        String customerHtml = renderHtml(ticket, message, eventType, customerPrevious, customerCurrent, actorName);
+        record Audience(String language, boolean staff) {
+        }
+        record Content(String subject, String text, String html) {
+        }
+        Map<Audience, Content> rendered = new HashMap<>();
         for (User recipient : recipientUsers) {
             boolean staff = TicketStatusSupport.seesInternalStatus(recipient);
             if (!staff && !customerSeesChange) {
                 continue;
             }
-            Mail mail = createMail(recipient, subject, staff ? staffText : customerText,
-                    staff ? staffHtml : customerHtml);
+            Audience audience = new Audience("de".equals(recipient.preferredLanguage) ? "de" : "en", staff);
+            Content content = rendered.computeIfAbsent(audience, key -> {
+                ResourceBundle labels = ResourceBundle.getBundle("mail.Ticket",
+                        key.language().equals("de") ? Locale.GERMAN : Locale.ROOT,
+                        ResourceBundle.Control.getNoFallbackControl(ResourceBundle.Control.FORMAT_PROPERTIES));
+                String previous = localizedStatus(labels, key.staff() ? previousStatus : customerPrevious);
+                String current = localizedStatus(labels, key.staff() ? currentStatus : customerCurrent);
+                String event = labels.getString(eventType);
+                String localizedActor = actorName == null ? labels.getString("system") : actorName;
+                String subject = subjectTemplate.data("ticket", ticket)
+                        .data("update", labels.getString(eventType + "Update")).render().strip();
+                return new Content(subject,
+                        renderText(ticket, message, event, previous, current, localizedActor, labels),
+                        renderHtml(ticket, message, event, previous, current, localizedActor, labels));
+            });
+            Mail mail = createMail(recipient, content.subject(), content.text(), content.html());
             addAttachments(mail, message);
             mailer.send(mail);
         }
@@ -139,18 +159,31 @@ public class TicketEmailService {
         return MessageAudienceSupport.audienceFor(message.author);
     }
 
+    private Map<String, String> templateLabels(ResourceBundle labels) {
+        Map<String, String> values = new HashMap<>();
+        for (String key : labels.keySet()) {
+            values.put(key, labels.getString(key));
+        }
+        return values;
+    }
+
+    private String localizedStatus(ResourceBundle labels, String status) {
+        String key = status == null ? "" : "status." + status.toLowerCase(Locale.ROOT).replace(" ", "_");
+        return labels.containsKey(key) ? labels.getString(key) : status;
+    }
+
     private String renderText(Ticket ticket, Message message, String eventType, String previousStatus,
-            String currentStatus, String actorName) {
+            String currentStatus, String actorName, ResourceBundle labels) {
         return bodyTextTemplate.data("ticket", ticket).data("message", message).data("eventType", eventType)
                 .data("previousStatus", previousStatus).data("currentStatus", currentStatus)
-                .data("actorName", actorName).render();
+                .data("actorName", actorName).data("labels", templateLabels(labels)).render();
     }
 
     private String renderHtml(Ticket ticket, Message message, String eventType, String previousStatus,
-            String currentStatus, String actorName) {
+            String currentStatus, String actorName, ResourceBundle labels) {
         return bodyHtmlTemplate.data("ticket", ticket).data("message", message).data("eventType", eventType)
                 .data("previousStatus", previousStatus).data("currentStatus", currentStatus)
-                .data("actorName", actorName)
+                .data("actorName", actorName).data("labels", templateLabels(labels))
                 .data("messageHtml",
                         message == null ? new RawString("") : new RawString(markdownService.renderHtml(message.body)))
                 .render();

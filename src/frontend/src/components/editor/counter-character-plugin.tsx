@@ -6,6 +6,7 @@
  *   OF THE PROGRAM CONSTITUTES RECIPIENT'S ACCEPTANCE OF THIS AGREEMENT.
  */
 
+import { TranslatedText } from "../../i18n/TranslatedText";
 import { useEffect, useState } from "react";
 
 import { useLexicalComposerContext } from "@lexical/react/LexicalComposerContext";
@@ -76,7 +77,13 @@ export function CounterCharacterPlugin({
 
   return (
     <div className="flex gap-2 text-xs whitespace-nowrap text-gray-500">
-      <p>{stats.characters} characters</p>|<p>{stats.words} words</p>
+      <p>
+        {stats.characters} <TranslatedText text="characters" />{" "}
+      </p>
+      |
+      <p>
+        {stats.words} <TranslatedText text="words" />{" "}
+      </p>
     </div>
   );
 }

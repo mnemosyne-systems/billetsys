@@ -6,6 +6,8 @@
  *   OF THE PROGRAM CONSTITUTES RECIPIENT'S ACCEPTANCE OF THIS AGREEMENT.
  */
 
+import { useTranslation } from "react-i18next";
+import { TranslatedText } from "../i18n/TranslatedText";
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import DataState from "../components/common/DataState";
@@ -73,6 +75,7 @@ export default function DirectoryUserDetailPage({
   backFallback,
   sessionState,
 }: DirectoryUserDetailPageProps) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { id } = useParams();
   const [reloadKey, setReloadKey] = useState(0);
@@ -115,7 +118,7 @@ export default function DirectoryUserDetailPage({
       setReloadKey((key) => key + 1);
     } catch (error: unknown) {
       toast.error(
-        error instanceof Error ? error.message : "Unable to update status.",
+        error instanceof Error ? error.message : t("Unable to update status."),
       );
     } finally {
       submissionGuard.exit();
@@ -128,7 +131,7 @@ export default function DirectoryUserDetailPage({
     }
     try {
       const response = await postForm(detail.deletePath, []);
-      toast.success("User deleted.");
+      toast.success(t("User deleted."));
       navigate(
         await resolvePostRedirectPath(
           response,
@@ -137,7 +140,7 @@ export default function DirectoryUserDetailPage({
       );
     } catch (error: unknown) {
       toast.error(
-        error instanceof Error ? error.message : "Unable to delete user.",
+        error instanceof Error ? error.message : t("Unable to delete user."),
       );
     } finally {
       submissionGuard.exit();
@@ -152,7 +155,7 @@ export default function DirectoryUserDetailPage({
             {detail?.displayName ||
               detail?.fullName ||
               detail?.username ||
-              "User"}
+              t("User")}
             {detail?.type && (
               <UserRoleBadge
                 type={detail.type}
@@ -163,7 +166,7 @@ export default function DirectoryUserDetailPage({
         }
       />
 
-      <DataState state={detailState} emptyMessage="User not found.">
+      <DataState state={detailState} emptyMessage={t("User not found.")}>
         {detail && (
           <UserDetailCard
             user={{
@@ -191,24 +194,27 @@ export default function DirectoryUserDetailPage({
                         variant="destructive"
                         className="mr-auto"
                       >
-                        Delete
+                        <TranslatedText text="Delete" />
                       </Button>
                     </AlertDialogTrigger>
                     <AlertDialogContent>
                       <AlertDialogHeader>
-                        <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                        <AlertDialogTitle>
+                          <TranslatedText text="Are you sure?" />
+                        </AlertDialogTitle>
                         <AlertDialogDescription>
-                          This action cannot be undone. This will permanently
-                          delete this user.
+                          <TranslatedText text="This action cannot be undone. This will permanently delete this user." />{" "}
                         </AlertDialogDescription>
                       </AlertDialogHeader>
                       <AlertDialogFooter>
-                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                        <AlertDialogCancel>
+                          <TranslatedText text="Cancel" />
+                        </AlertDialogCancel>
                         <AlertDialogAction
                           onClick={deleteUser}
                           className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
                         >
-                          Delete
+                          <TranslatedText text="Delete" />
                         </AlertDialogAction>
                       </AlertDialogFooter>
                     </AlertDialogContent>
@@ -221,12 +227,14 @@ export default function DirectoryUserDetailPage({
                     className={detail.deletePath ? undefined : "ml-auto"}
                     onClick={toggleActive}
                   >
-                    {detail.active ? "Deactivate" : "Activate"}
+                    {detail.active ? t("Deactivate") : t("Activate")}
                   </Button>
                 )}
                 {detail.editPath && (
                   <Button asChild>
-                    <SmartLink href={detail.editPath}>Edit</SmartLink>
+                    <SmartLink href={detail.editPath}>
+                      <TranslatedText text="Edit" />
+                    </SmartLink>
                   </Button>
                 )}
               </>

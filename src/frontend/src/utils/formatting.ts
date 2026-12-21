@@ -48,8 +48,9 @@ export function formatPhone(
 export function formatInstallationClock(
   value: Date,
   use24HourClock = false,
+  locale?: string,
 ): string {
-  return new Intl.DateTimeFormat(undefined, {
+  return new Intl.DateTimeFormat(locale, {
     hour: use24HourClock ? "2-digit" : "numeric",
     minute: "2-digit",
     hour12: !use24HourClock,

@@ -6,6 +6,8 @@
  *   OF THE PROGRAM CONSTITUTES RECIPIENT'S ACCEPTANCE OF THIS AGREEMENT.
  */
 
+import { useTranslation } from "react-i18next";
+import { TranslatedText } from "../i18n/TranslatedText";
 import type { ReactNode } from "react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import useJson from "../hooks/useJson";
@@ -147,6 +149,7 @@ function ReportChartCanvas({
   integerScale = false,
   fill = false,
 }: ReportChartCanvasProps) {
+  const { t, i18n } = useTranslation();
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const chartRef = useRef<ChartInstance | null>(null);
   const normalizedItems = useMemo(
@@ -179,6 +182,7 @@ function ReportChartCanvas({
       ? normalizedStatItems.map((item) => item.label)
       : normalizedItems.map((item) => item.label);
     const options: Record<string, unknown> = {
+      locale: i18n.resolvedLanguage,
       responsive: true,
       maintainAspectRatio: false,
       plugins: {
@@ -200,19 +204,19 @@ function ReportChartCanvas({
     const datasets = isStatChart
       ? [
           {
-            label: "Min",
+            label: t("Min"),
             data: normalizedStatItems.map((item) => item.min),
             backgroundColor: labels.map(() => "#4285f4"),
             borderWidth: 0,
           },
           {
-            label: "Avg",
+            label: t("Avg"),
             data: normalizedStatItems.map((item) => item.avg),
             backgroundColor: labels.map(() => "#fbbc04"),
             borderWidth: 0,
           },
           {
-            label: "Max",
+            label: t("Max"),
             data: normalizedStatItems.map((item) => item.max),
             backgroundColor: labels.map(() => "#34a853"),
             borderWidth: 0,
@@ -222,10 +226,10 @@ function ReportChartCanvas({
           {
             label:
               type === "line"
-                ? "Tickets created"
+                ? t("Tickets created")
                 : type === "pie"
                   ? undefined
-                  : "Tickets",
+                  : t("Tickets"),
             data: normalizedItems.map((item) => item.value),
             backgroundColor: reportColorsForLabels(labels, colorMap),
             borderColor: type === "line" ? "#b00020" : undefined,
@@ -239,7 +243,8 @@ function ReportChartCanvas({
     chartRef.current = new ChartCtor(canvasRef.current, {
       type,
       data: {
-        labels,
+        labels:
+          chartKey === "statusChart" ? labels.map((label) => t(label)) : labels,
         datasets,
       },
       options,
@@ -259,6 +264,8 @@ function ReportChartCanvas({
     colorMap,
     fill,
     integerScale,
+    i18n.resolvedLanguage,
+    t,
     isStatChart,
     normalizedItems,
     normalizedStatItems,
@@ -270,21 +277,21 @@ function ReportChartCanvas({
   if (scriptError) {
     return (
       <div className="flex h-[300px] w-full items-center justify-center text-sm text-destructive">
-        Unable to load diagrams.
+        <TranslatedText text="Unable to load diagrams." />
       </div>
     );
   }
   if (!scriptReady) {
     return (
       <div className="flex h-[300px] w-full items-center justify-center text-sm text-muted-foreground animate-pulse">
-        Loading diagrams...
+        <TranslatedText text="Loading diagrams..." />
       </div>
     );
   }
   if (normalizedItems.length === 0 && normalizedStatItems.length === 0) {
     return (
       <div className="flex h-[300px] w-full items-center justify-center text-sm text-muted-foreground italic">
-        No data available
+        <TranslatedText text="No data available" />
       </div>
     );
   }
@@ -317,6 +324,7 @@ function ReportChartCard({
 }
 
 export default function ReportsPage({ sessionState }: SessionPageProps) {
+  const { t } = useTranslation();
   const session = sessionState.data;
   const role = session?.role;
   const supportsReports = ["admin", "tam", "superuser"].includes(role || "");
@@ -405,8 +413,10 @@ export default function ReportsPage({ sessionState }: SessionPageProps) {
     return (
       <section className="w-full mt-4">
         <PageHeader
-          title="Reports"
-          subtitle="Reports are available for admin, TAM, and superuser roles."
+          title={t("Reports")}
+          subtitle={t(
+            "Reports are available for admin, TAM, and superuser roles.",
+          )}
         />
       </section>
     );
@@ -414,15 +424,20 @@ export default function ReportsPage({ sessionState }: SessionPageProps) {
 
   return (
     <section className="w-full mt-4">
-      <PageHeader title="Reports" />
+      <PageHeader title={t("Reports")} />
 
-      <DataState state={reportsState} emptyMessage="No report data available.">
+      <DataState
+        state={reportsState}
+        emptyMessage={t("No report data available.")}
+      >
         {reports && (
           <div className="space-y-8 pb-20">
             <div className="flex flex-col md:flex-row md:items-center justify-between space-y-4 md:space-y-0">
               {reports.showCompanyFilter ? (
                 <div className="flex items-center space-x-3">
-                  <span className="text-sm font-medium">Company</span>
+                  <span className="text-sm font-medium">
+                    <TranslatedText text="Company" />
+                  </span>
                   <Select
                     value={selectedCompanyId || "all"}
                     onValueChange={(value) =>
@@ -433,10 +448,12 @@ export default function ReportsPage({ sessionState }: SessionPageProps) {
                     }
                   >
                     <SelectTrigger className="w-fit min-w-[200px]">
-                      <SelectValue placeholder="All companies" />
+                      <SelectValue placeholder={t("All companies")} />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="all">All companies</SelectItem>
+                      <SelectItem value="all">
+                        <TranslatedText text="All companies" />
+                      </SelectItem>
                       {(reports.companies || []).map((company: NamedEntity) => (
                         <SelectItem key={company.id} value={String(company.id)}>
                           {company.name}
@@ -447,12 +464,14 @@ export default function ReportsPage({ sessionState }: SessionPageProps) {
                 </div>
               ) : (
                 <p className="text-sm">
-                  <strong className="font-medium">Company:</strong>{" "}
+                  <strong className="font-medium">
+                    <TranslatedText text="Company:" />
+                  </strong>{" "}
                   {reports.companyName}
                 </p>
               )}
               <p className="text-sm">
-                Total tickets:{" "}
+                <TranslatedText text="Total tickets:" />{" "}
                 <strong className="font-medium text-lg">
                   {reports.totalTickets}
                 </strong>
@@ -462,7 +481,7 @@ export default function ReportsPage({ sessionState }: SessionPageProps) {
             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-2">
               <ReportChartCard
                 chartKey="statusChart"
-                title="Tickets by Status"
+                title={t("Tickets by Status")}
                 type="pie"
                 items={reports.status}
                 scriptReady={chartScriptState.loaded}
@@ -472,7 +491,7 @@ export default function ReportsPage({ sessionState }: SessionPageProps) {
               />
               <ReportChartCard
                 chartKey="categoryChart"
-                title="Tickets by Category"
+                title={t("Tickets by Category")}
                 type="bar"
                 items={reports.category}
                 scriptReady={chartScriptState.loaded}
@@ -483,7 +502,7 @@ export default function ReportsPage({ sessionState }: SessionPageProps) {
               {reports.showCompanyChart && (
                 <ReportChartCard
                   chartKey="companyChart"
-                  title="Tickets by Company"
+                  title={t("Tickets by Company")}
                   type="bar"
                   items={reports.company}
                   scriptReady={chartScriptState.loaded}
@@ -494,7 +513,7 @@ export default function ReportsPage({ sessionState }: SessionPageProps) {
               )}
               <ReportChartCard
                 chartKey="timeChart"
-                title="Ticket Volume Over Time"
+                title={t("Ticket Volume Over Time")}
                 type="line"
                 items={reports.timeline}
                 scriptReady={chartScriptState.loaded}
@@ -504,7 +523,9 @@ export default function ReportsPage({ sessionState }: SessionPageProps) {
                 onChartReady={onChartReady}
               >
                 <div className="flex items-center space-x-2 text-sm font-normal">
-                  <span className="text-muted-foreground">Period</span>
+                  <span className="text-muted-foreground">
+                    <TranslatedText text="Period" />
+                  </span>
                   <Select
                     value={filters.period || "all"}
                     onValueChange={(value) =>
@@ -515,19 +536,25 @@ export default function ReportsPage({ sessionState }: SessionPageProps) {
                     }
                   >
                     <SelectTrigger className="h-8 min-w-[100px]">
-                      <SelectValue placeholder="Period" />
+                      <SelectValue placeholder={t("Period")} />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="all">All</SelectItem>
-                      <SelectItem value="year">Year</SelectItem>
-                      <SelectItem value="month">Month</SelectItem>
+                      <SelectItem value="all">
+                        <TranslatedText text="All" />
+                      </SelectItem>
+                      <SelectItem value="year">
+                        <TranslatedText text="Year" />
+                      </SelectItem>
+                      <SelectItem value="month">
+                        <TranslatedText text="Month" />
+                      </SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
               </ReportChartCard>
               <ReportChartCard
                 chartKey="responseTimeChart"
-                title="First Response Time (hours)"
+                title={t("First Response Time (hours)")}
                 type="bar"
                 statItems={reports.firstResponse}
                 scriptReady={chartScriptState.loaded}
@@ -536,7 +563,7 @@ export default function ReportsPage({ sessionState }: SessionPageProps) {
               />
               <ReportChartCard
                 chartKey="pickupTimeChart"
-                title="Pickup Time (hours)"
+                title={t("Pickup Time (hours)")}
                 type="bar"
                 statItems={reports.pickupTime}
                 scriptReady={chartScriptState.loaded}
@@ -545,7 +572,7 @@ export default function ReportsPage({ sessionState }: SessionPageProps) {
               />
               <ReportChartCard
                 chartKey="resolutionTimeChart"
-                title="Resolution Time (hours)"
+                title={t("Resolution Time (hours)")}
                 type="bar"
                 statItems={reports.resolutionTime}
                 scriptReady={chartScriptState.loaded}
@@ -557,7 +584,7 @@ export default function ReportsPage({ sessionState }: SessionPageProps) {
             <Card className="overflow-hidden">
               <CardHeader className="bg-muted/30 pb-4 border-b">
                 <CardTitle className="text-base font-medium">
-                  Resolution Time
+                  <TranslatedText text="Resolution Time" />
                 </CardTitle>
               </CardHeader>
               <CardContent className="p-4 grid gap-8 lg:grid-cols-2">
@@ -581,9 +608,15 @@ export default function ReportsPage({ sessionState }: SessionPageProps) {
                   <Table className="text-sm">
                     <TableHeader>
                       <TableRow className="bg-muted/50 hover:bg-muted/50">
-                        <TableHead>Duration</TableHead>
-                        <TableHead className="text-right">Count</TableHead>
-                        <TableHead>Tickets</TableHead>
+                        <TableHead>
+                          <TranslatedText text="Duration" />
+                        </TableHead>
+                        <TableHead className="text-right">
+                          <TranslatedText text="Count" />
+                        </TableHead>
+                        <TableHead>
+                          <TranslatedText text="Tickets" />
+                        </TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -633,7 +666,7 @@ export default function ReportsPage({ sessionState }: SessionPageProps) {
                 onClick={exportReport}
                 disabled={!chartScriptState.loaded || exporting}
               >
-                {exporting ? "Exporting…" : "Export"}
+                {exporting ? t("Exporting…") : t("Export")}
               </Button>
             </div>
           </div>

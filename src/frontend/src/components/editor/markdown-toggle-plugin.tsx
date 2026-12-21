@@ -6,6 +6,7 @@
  *   OF THE PROGRAM CONSTITUTES RECIPIENT'S ACCEPTANCE OF THIS AGREEMENT.
  */
 
+import { useTranslation } from "react-i18next";
 import { useCallback } from "react";
 
 import { $createCodeNode, $isCodeNode } from "@lexical/code";
@@ -28,6 +29,7 @@ export function MarkdownTogglePlugin({
   shouldPreserveNewLinesInMarkdown: boolean;
   transformers: Array<Transformer>;
 }) {
+  const { t } = useTranslation();
   const [editor] = useLexicalComposerContext();
 
   const handleMarkdownToggle = useCallback(() => {
@@ -62,8 +64,8 @@ export function MarkdownTogglePlugin({
     <Button
       variant={"ghost"}
       onClick={handleMarkdownToggle}
-      title="Convert From Markdown"
-      aria-label="Convert from markdown"
+      title={t("Convert From Markdown")}
+      aria-label={t("Convert from markdown")}
       size={"sm"}
       className="p-2"
     >

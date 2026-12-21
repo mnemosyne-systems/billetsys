@@ -6,6 +6,8 @@
  *   OF THE PROGRAM CONSTITUTES RECIPIENT'S ACCEPTANCE OF THIS AGREEMENT.
  */
 
+import { useTranslation } from "react-i18next";
+import { TranslatedText } from "../i18n/TranslatedText";
 import { Link } from "react-router-dom";
 import useJson from "../hooks/useJson";
 import useClientPagination from "../hooks/useClientPagination";
@@ -34,6 +36,7 @@ const SORT_CONFIGS = [
 ];
 
 export default function CategoriesPage({ sessionState }: SessionPageProps) {
+  const { t } = useTranslation();
   const categoriesState =
     useJson<CollectionResponse<CategoryRecord>>("/api/categories");
 
@@ -66,12 +69,12 @@ export default function CategoriesPage({ sessionState }: SessionPageProps) {
   return (
     <section className="w-full mt-4">
       <PageHeader
-        title="Categories"
+        title={t("Categories")}
         actions={
           categoriesState.data?.canCreate ? (
             <Button asChild>
               <SmartLink href={categoriesState.data.createPath}>
-                Create
+                <TranslatedText text="Create" />
               </SmartLink>
             </Button>
           ) : null
@@ -80,7 +83,7 @@ export default function CategoriesPage({ sessionState }: SessionPageProps) {
 
       <DataState
         state={categoriesState}
-        emptyMessage="No categories are available yet."
+        emptyMessage={t("No categories are available yet.")}
       >
         <div className="flex items-center justify-between mb-4">
           <SortDropdown
@@ -112,12 +115,12 @@ export default function CategoriesPage({ sessionState }: SessionPageProps) {
                       variant="secondary"
                       className="whitespace-nowrap font-normal"
                     >
-                      Default
+                      <TranslatedText text="Default" />
                     </Badge>
                   )}
                 </div>
                 <p className="text-sm text-muted-foreground mt-2 line-clamp-2">
-                  {category.descriptionPreview || "No description"}
+                  {category.descriptionPreview || t("No description")}
                 </p>
               </CardHeader>
             </Card>
