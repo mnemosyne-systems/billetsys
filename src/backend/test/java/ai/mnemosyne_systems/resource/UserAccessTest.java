@@ -180,19 +180,19 @@ class UserAccessTest extends AccessTestSupport {
         ensureTimedMessage(ticket, "Initial requester message", "user@mnemosyne-systems.ai",
                 java.time.LocalDateTime.now().minusMinutes(10));
 
-        RestAssured.given().get("/api/user/tickets").then().statusCode(200)
+        RestAssured.given().queryParam("pageSize", 100).get("/api/user/tickets").then().statusCode(200)
                 .body("items.find { it.id == " + ticket.id + " }.slaColor", Matchers.equalTo("Red"));
 
         RestAssured.given().redirects().follow(false).multiPart("body", "Follow-up from requester")
                 .post("/user/tickets/" + ticket.id + "/messages").then().statusCode(303);
 
-        RestAssured.given().get("/api/user/tickets").then().statusCode(200)
+        RestAssured.given().queryParam("pageSize", 100).get("/api/user/tickets").then().statusCode(200)
                 .body("items.find { it.id == " + ticket.id + " }.slaColor", Matchers.equalTo("White"));
 
         ensureTimedMessage(ticket, "Support follow-up", "support1@mnemosyne-systems.ai",
                 java.time.LocalDateTime.now().minusMinutes(1));
 
-        RestAssured.given().get("/api/user/tickets").then().statusCode(200)
+        RestAssured.given().queryParam("pageSize", 100).get("/api/user/tickets").then().statusCode(200)
                 .body("items.find { it.id == " + ticket.id + " }.slaColor", Matchers.equalTo("White"));
     }
 

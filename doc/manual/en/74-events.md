@@ -26,6 +26,10 @@ The new status value (e.g., `OPEN`, `ASSIGNED`, `IN PROGRESS`, `RESOLVED`, `CLOS
 A category event is recorded when the **category of a ticket changes**.
 The new category name (e.g., `BUG`, `FEATURE`, `QUESTION`) is stored in the `event_value` payload field of the event.
 
+### TICKET_TIER_ESCALATED (18L), TICKET_TIER_DEESCALATED (19L) and TICKET_ENGINEERING_NOTIFIED (20L)
+
+Recorded when a ticket moves between the support tiers, or when Engineering is notified about a ticket at tier 3. Customers do not see these events. `TICKET_ESCALATED (16L)` is different: it is recorded when grouping raises the service level of a ticket.
+
 ---
 
 ## How It Works

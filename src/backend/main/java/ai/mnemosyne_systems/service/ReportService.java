@@ -12,6 +12,7 @@ import ai.mnemosyne_systems.model.Company;
 import ai.mnemosyne_systems.model.HistogramTicket;
 import ai.mnemosyne_systems.model.PickupTimeStat;
 import ai.mnemosyne_systems.model.ReportData;
+import ai.mnemosyne_systems.model.TicketEscalation;
 import ai.mnemosyne_systems.model.TimeStat;
 import ai.mnemosyne_systems.model.User;
 import ai.mnemosyne_systems.util.TicketStatusSupport;
@@ -25,6 +26,8 @@ import java.time.Duration;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.DoubleSummaryStatistics;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -111,6 +114,8 @@ public class ReportService {
         data.resolutionTimeStats = new LinkedHashMap<>();
         data.pickupTimeStats = new LinkedHashMap<>();
         data.resolutionHistogram = new LinkedHashMap<>();
+        data.escalations = new LinkedHashMap<>();
+        data.escalationTimeStats = new LinkedHashMap<>();
         return data;
     }
 
@@ -127,6 +132,10 @@ public class ReportService {
         copy.firstResponseTimeStats = data.firstResponseTimeStats;
         copy.resolutionTimeStats = data.resolutionTimeStats;
         copy.pickupTimeStats = data.pickupTimeStats;
+        if (viewer != null && User.TYPE_TAM.equalsIgnoreCase(viewer.type)) {
+            copy.escalations = data.escalations;
+            copy.escalationTimeStats = data.escalationTimeStats;
+        }
         if (data.ticketsByStatus != null) {
             copy.ticketsByStatus = new LinkedHashMap<>();
             data.ticketsByStatus.forEach((status, count) -> copy.ticketsByStatus
@@ -160,7 +169,46 @@ public class ReportService {
         data.resolutionTimeStats = buildResolutionTimeStats(resolutionRowList);
         data.pickupTimeStats = buildPickupTimeStats(reportQueryService.pickupRows(companyIds));
         data.resolutionHistogram = buildResolutionHistogram(resolutionRowList);
+        List<ReportQueryService.EscalationRow> escalationRows = reportQueryService.escalationRows(companyIds);
+        data.escalations = buildEscalations(escalationRows);
+        data.escalationTimeStats = buildEscalationTimeStats(escalationRows);
         return data;
+    }
+
+    private Map<String, Long> buildEscalations(List<ReportQueryService.EscalationRow> rows) {
+        Map<String, Long> result = new LinkedHashMap<>();
+        rows.stream()
+                .sorted(Comparator.comparing((ReportQueryService.EscalationRow row) -> row.toTier() < row.fromTier())
+                        .thenComparing(ReportQueryService.EscalationRow::fromTier))
+                .forEachOrdered(row -> result.merge(escalationLabel(row), 1L, Long::sum));
+        return result;
+    }
+
+    /** Hours a ticket spent at a tier before it was escalated, counted from when it got there. */
+    private Map<String, TimeStat> buildEscalationTimeStats(List<ReportQueryService.EscalationRow> rows) {
+        Map<String, DoubleSummaryStatistics> hours = new TreeMap<>();
+        Long ticketId = null;
+        LocalDateTime since = null;
+        for (ReportQueryService.EscalationRow row : rows) {
+            if (!row.ticketId().equals(ticketId)) {
+                ticketId = row.ticketId();
+                since = row.openedAt();
+            }
+            if (row.toTier() > row.fromTier() && since != null) {
+                hours.computeIfAbsent(escalationLabel(row), ignored -> new DoubleSummaryStatistics())
+                        .accept(TicketTimeSupport.elapsedMinutes(since, row.createdAt()) / 60.0);
+            }
+            since = row.createdAt();
+        }
+        Map<String, TimeStat> result = new LinkedHashMap<>();
+        hours.forEach((label, stats) -> result.put(label, new TimeStat(Math.round(stats.getMin() * 10.0) / 10.0,
+                Math.round(stats.getAverage() * 10.0) / 10.0, Math.round(stats.getMax() * 10.0) / 10.0)));
+        return result;
+    }
+
+    private static String escalationLabel(ReportQueryService.EscalationRow row) {
+        return "Tier " + row.fromTier() + " to "
+                + (row.toTier() == TicketEscalation.ENGINEERING ? "Engineering" : "tier " + row.toTier());
     }
 
     private Map<String, Long> buildTicketsByStatus(List<ReportQueryService.StatusCount> rows) {

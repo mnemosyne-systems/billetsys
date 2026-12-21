@@ -90,7 +90,9 @@ public class ReportApiResource {
                 period, data.totalTickets, toPoints(data.ticketsByStatus), toPoints(data.ticketsByCategory),
                 toPoints(data.ticketsByCompany), toPoints(data.ticketsOverTime),
                 toTimeStatPoints(data.firstResponseTimeStats), toTimeStatPoints(data.resolutionTimeStats),
-                toStatPoints(data.pickupTimeStats), toHistogram(data.resolutionHistogram));
+                toStatPoints(data.pickupTimeStats), toHistogram(data.resolutionHistogram), data.escalations != null,
+                data.escalations == null ? List.of() : toPoints(data.escalations),
+                data.escalationTimeStats == null ? List.of() : toTimeStatPoints(data.escalationTimeStats));
     }
 
     private List<MetricPoint> toPoints(Map<String, Long> values) {
@@ -122,7 +124,8 @@ public class ReportApiResource {
             boolean showCompanyFilter, boolean showCompanyChart, String exportPath, String period, int totalTickets,
             List<MetricPoint> status, List<MetricPoint> category, List<MetricPoint> company, List<MetricPoint> timeline,
             List<StatMetricPoint> firstResponse, List<StatMetricPoint> resolutionTime, List<StatMetricPoint> pickupTime,
-            List<HistogramBucket> histogram) {
+            List<HistogramBucket> histogram, boolean showEscalations, List<MetricPoint> escalations,
+            List<StatMetricPoint> escalationTime) {
     }
 
     public record CompanyOption(Long id, String name) {

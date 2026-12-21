@@ -27,6 +27,7 @@ export interface DirectoryUserFormState {
   password: string;
   verifyPassword: string;
   active: boolean;
+  supportTiers: number[];
 }
 
 export function appendFormValue(
@@ -97,5 +98,6 @@ export function createDirectoryUserFormState(
     password: "",
     verifyPassword: "",
     active: bootstrap?.user?.active !== false,
+    supportTiers: bootstrap?.user?.supportTiers || [],
   };
 }

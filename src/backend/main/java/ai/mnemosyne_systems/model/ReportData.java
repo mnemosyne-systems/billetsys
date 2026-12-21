@@ -21,4 +21,7 @@ public class ReportData {
     public Map<String, TimeStat> resolutionTimeStats;
     public Map<String, PickupTimeStat> pickupTimeStats;
     public Map<String, List<HistogramTicket>> resolutionHistogram;
+    /** Moves between support tiers. Both are null in reports for customers. */
+    public Map<String, Long> escalations;
+    public Map<String, TimeStat> escalationTimeStats;
 }

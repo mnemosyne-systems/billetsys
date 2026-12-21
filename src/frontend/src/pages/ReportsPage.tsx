@@ -364,6 +364,8 @@ export default function ReportsPage({ sessionState }: SessionPageProps) {
         resolutionTimeChart: chartInstancesRef.current.resolutionTimeChart,
         pickupTimeChart: chartInstancesRef.current.pickupTimeChart,
         histogramChart: chartInstancesRef.current.histogramChart,
+        escalationChart: chartInstancesRef.current.escalationChart,
+        escalationTimeChart: chartInstancesRef.current.escalationTimeChart,
       };
       const body = new URLSearchParams();
       Object.entries(imageFields).forEach(([name, chart]) => {
@@ -552,6 +554,29 @@ export default function ReportsPage({ sessionState }: SessionPageProps) {
                 scriptError={chartScriptState.error}
                 onChartReady={onChartReady}
               />
+              {reports.showEscalations && (
+                <>
+                  <ReportChartCard
+                    chartKey="escalationChart"
+                    title="Escalations"
+                    type="bar"
+                    items={reports.escalations}
+                    scriptReady={chartScriptState.loaded}
+                    scriptError={chartScriptState.error}
+                    integerScale
+                    onChartReady={onChartReady}
+                  />
+                  <ReportChartCard
+                    chartKey="escalationTimeChart"
+                    title="Time to Escalation (hours)"
+                    type="bar"
+                    statItems={reports.escalationTime}
+                    scriptReady={chartScriptState.loaded}
+                    scriptError={chartScriptState.error}
+                    onChartReady={onChartReady}
+                  />
+                </>
+              )}
             </div>
 
             <Card className="overflow-hidden">

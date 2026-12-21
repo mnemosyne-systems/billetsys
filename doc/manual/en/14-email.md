@@ -19,6 +19,8 @@ Typical examples include:
 * New messages on a ticket
 * Status changes
 * Updates that affect the people following the case
+* Escalations and de-escalations, sent to the support user who gets the ticket
+* Escalations from tier 3, sent to the Engineering email of the installation
 
 This helps requesters, support users, and other involved roles stay informed without needing to constantly refresh the application.
 

@@ -79,6 +79,10 @@ public class Ticket extends PanacheEntityBase {
     @Column(name = "resolved_at")
     public java.time.LocalDateTime resolvedAt;
 
+    /** Support tier that handles the ticket, not its service level. Null on tickets from before tiers existed. */
+    @Column(name = "support_tier")
+    public Integer supportTier;
+
     @OneToMany(mappedBy = "ticket", cascade = CascadeType.ALL, orphanRemoval = true)
     public List<Message> messages = new ArrayList<>();
 
@@ -87,6 +91,9 @@ public class Ticket extends PanacheEntityBase {
 
     @OneToMany(mappedBy = "ticket", cascade = CascadeType.ALL, orphanRemoval = true)
     public List<TicketStackTrace> stackTraces = new ArrayList<>();
+
+    @OneToMany(mappedBy = "ticket", cascade = CascadeType.ALL, orphanRemoval = true)
+    public List<TicketEscalation> escalations = new ArrayList<>();
 
     @ManyToMany
     @JoinTable(name = "ticket_supports", joinColumns = @JoinColumn(name = "ticket_id"), inverseJoinColumns = @JoinColumn(name = "user_id"))
@@ -146,6 +153,10 @@ public class Ticket extends PanacheEntityBase {
         }
         String normalized = title.trim().replaceAll("\\s+", " ");
         return normalized.isBlank() ? null : normalized;
+    }
+
+    public int currentSupportTier() {
+        return supportTier == null ? User.MIN_SUPPORT_TIER : supportTier;
     }
 
     public String displayTitle() {

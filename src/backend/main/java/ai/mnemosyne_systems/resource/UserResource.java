@@ -521,7 +521,8 @@ public class UserResource {
             @FormParam("social") String social, @FormParam("phoneNumber") String phoneNumber,
             @FormParam("phoneExtension") String phoneExtension, @FormParam("timezoneId") Long timezoneId,
             @FormParam("countryId") Long countryId, @FormParam("type") String type,
-            @FormParam("password") String password, @FormParam("companyId") Long companyId) {
+            @FormParam("password") String password, @FormParam("companyId") Long companyId,
+            @FormParam("supportTiers") List<Integer> supportTiers) {
         requireAdmin();
         validateUserFields(name, email, type, true, password);
         User newUser = new User();
@@ -541,6 +542,7 @@ public class UserResource {
         } else if (User.TYPE_EXTERNAL.equalsIgnoreCase(type)) {
             newUser.passwordHash = User.DISABLED_PASSWORD_HASH;
         }
+        applySupportTiers(newUser, supportTiers);
         newUser.persist();
         // Resolve the company BEFORE recording the event so invalidateUserEverywhere sees the membership via
         // the event's companyId (same pattern as the support-create path); recording with null first would
@@ -563,7 +565,7 @@ public class UserResource {
             @FormParam("phoneExtension") String phoneExtension, @FormParam("timezoneId") Long timezoneId,
             @FormParam("countryId") Long countryId, @FormParam("type") String type,
             @FormParam("password") String password, @FormParam("companyId") Long companyId,
-            @FormParam("active") Boolean active) {
+            @FormParam("active") Boolean active, @FormParam("supportTiers") List<Integer> supportTiers) {
         User adminUser = requireAdmin();
         User editUser = User.findById(id);
         if (editUser == null) {
@@ -590,6 +592,7 @@ public class UserResource {
         if (password != null && !password.isBlank()) {
             editUser.passwordHash = BcryptUtil.bcryptHash(password);
         }
+        applySupportTiers(editUser, supportTiers);
         boolean activeChanged = active != null && active != editUser.active;
         if (active != null) {
             editUser.active = active;
@@ -626,6 +629,21 @@ public class UserResource {
             return null;
         }
         return value.trim();
+    }
+
+    private void applySupportTiers(User user, List<Integer> tiers) {
+        Set<Integer> selected = new java.util.HashSet<>();
+        if (tiers != null && User.TYPE_SUPPORT.equalsIgnoreCase(user.type)) {
+            for (Integer tier : tiers) {
+                if (tier == null || tier < User.MIN_SUPPORT_TIER || tier > User.MAX_SUPPORT_TIER) {
+                    throw new BadRequestException(
+                            "Support tier must be between " + User.MIN_SUPPORT_TIER + " and " + User.MAX_SUPPORT_TIER);
+                }
+                selected.add(tier);
+            }
+        }
+        user.supportTiers.retainAll(selected);
+        user.supportTiers.addAll(selected);
     }
 
     @POST

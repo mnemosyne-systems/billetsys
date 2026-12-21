@@ -58,15 +58,22 @@ public class EventService {
         return Event.find("key = :key", Sort.by("createdAt").ascending(), Map.of("key", key)).list();
     }
 
-    /** Ticket events the viewer may see; a status change that looks like no change to them is left out. */
+    /**
+     * Ticket events the viewer may see; a status change that looks like no change to them is left out, and customers do
+     * not see the support tiers.
+     */
     public List<Event> getTicketTimeline(Long ticketId, User viewer) {
         List<Event> events = getAllChangesToKey(ticketId);
         if (TicketStatusSupport.seesInternalStatus(viewer)) {
             return events;
         }
+        boolean seesTiers = viewer != null && User.TYPE_TAM.equalsIgnoreCase(viewer.type);
         List<Event> visible = new ArrayList<>();
         String lastStatus = null;
         for (Event event : events) {
+            if (!seesTiers && isTierChange(event)) {
+                continue;
+            }
             if (isStatusChange(event)) {
                 String status = TicketStatusSupport.forCustomer(event.eventValue);
                 if (status != null && status.equalsIgnoreCase(lastStatus)) {
@@ -85,6 +92,18 @@ public class EventService {
 
     private static boolean isStatusChange(Event event) {
         return event.eventType != null && event.eventType == EventConstants.TICKET_STATUS_CHANGED;
+    }
+
+    private static boolean isTierChange(Event event) {
+        return event.eventType != null && (event.eventType == EventConstants.TICKET_TIER_ESCALATED
+                || event.eventType == EventConstants.TICKET_TIER_DEESCALATED
+                || event.eventType == EventConstants.TICKET_ENGINEERING_NOTIFIED);
+    }
+
+    public void recordTicketEvent(Ticket ticket, User actor, long eventType, String value) {
+        record(ticket.id, eventType, ticket.company == null ? null : ticket.company.id, actor == null ? null : actor.id,
+                value);
+        reportService.invalidateAll();
     }
 
     public void recordMessageCreated(Message message) {

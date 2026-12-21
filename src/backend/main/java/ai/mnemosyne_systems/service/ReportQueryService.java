@@ -58,6 +58,10 @@ public class ReportQueryService {
     public record CompanyCount(String companyName, long count) {
     }
 
+    public record EscalationRow(Long ticketId, int fromTier, int toTier, LocalDateTime createdAt,
+            LocalDateTime openedAt) {
+    }
+
     public record TimelineRow(Long ticketId, LocalDateTime firstAt) {
     }
 
@@ -203,6 +207,25 @@ public class ReportQueryService {
         List<TimelineRow> result = new ArrayList<>(rows.size());
         for (Object[] row : rows) {
             result.add(new TimelineRow(toLong(row[0]), toDateTime(row[1])));
+        }
+        return result;
+    }
+
+    /** One row per tier change, in order for each ticket, with the time the ticket was opened. */
+    public List<EscalationRow> escalationRows(List<Long> companyIds) {
+        // A ticket without an opened event gets one at its next change, so an earlier first message wins.
+        String opened = "(select min(e.created_at) from events e where e.event_key = t.id and e.event_type = "
+                + EventConstants.TICKET_OPENED + ")";
+        String message = "(select min(m.date) from messages m where m.ticket_id = t.id)";
+        String sql = "select t.id, x.from_tier, x.to_tier, x.created_at, least(coalesce(" + opened + ", " + message
+                + "), coalesce(" + message + ", " + opened + ")) "
+                + "from ticket_escalations x join tickets t on t.id = x.ticket_id" + companyFilterSql(companyIds)
+                + " order by t.id, x.id";
+        List<Object[]> rows = Panache.getEntityManager().createNativeQuery(sql).getResultList();
+        List<EscalationRow> result = new ArrayList<>(rows.size());
+        for (Object[] row : rows) {
+            result.add(new EscalationRow(toLong(row[0]), toLong(row[1]).intValue(), toLong(row[2]).intValue(),
+                    toDateTime(row[3]), toDateTime(row[4])));
         }
         return result;
     }

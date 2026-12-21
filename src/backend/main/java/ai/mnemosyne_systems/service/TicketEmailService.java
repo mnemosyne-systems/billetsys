@@ -45,6 +45,15 @@ public class TicketEmailService {
     @Location("mail/ticket-change-body.html")
     Template bodyHtmlTemplate;
 
+    @Location("mail/ticket-escalation-subject.txt")
+    Template escalationSubjectTemplate;
+
+    @Location("mail/ticket-escalation-body.txt")
+    Template escalationTextTemplate;
+
+    @Location("mail/ticket-escalation-body.html")
+    Template escalationHtmlTemplate;
+
     @ConfigProperty(name = "ticket.mailer.from")
     String fromAddress;
 
@@ -54,6 +63,44 @@ public class TicketEmailService {
 
     public void notifyStatusChange(Ticket ticket, String previousStatus, User actor) {
         send(ticket, null, actor, "Status", normalize(previousStatus));
+    }
+
+    /** Tells the support person who got the ticket through a tier change. */
+    public void notifyTierChange(Ticket ticket, User assignee, boolean escalated, User actor) {
+        if (assignee.email == null || assignee.email.isBlank()) {
+            return;
+        }
+        String headline = (escalated ? "Escalated to tier " : "De-escalated to tier ") + ticket.currentSupportTier();
+        mailer.send(createMail(assignee, escalationSubject(ticket, headline),
+                renderEscalation(escalationTextTemplate, ticket, headline, null, actor),
+                renderEscalation(escalationHtmlTemplate, ticket, headline, null, actor)));
+    }
+
+    public void notifyEngineering(Ticket ticket, String email, User actor) {
+        String headline = "Escalated to Engineering";
+        Message first = Message.find("ticket = ?1 order by date, id", ticket).firstResult();
+        String description = first == null ? null : first.body;
+        mailer.send(Mail
+                .withText(email.trim(), escalationSubject(ticket, headline),
+                        renderEscalation(escalationTextTemplate, ticket, headline, description, actor))
+                .setFrom(fromAddress)
+                .setHtml(renderEscalation(escalationHtmlTemplate, ticket, headline, description, actor)));
+    }
+
+    private String escalationSubject(Ticket ticket, String headline) {
+        return escalationSubjectTemplate.data("ticket", ticket).data("headline", headline).render().strip();
+    }
+
+    private String renderEscalation(Template template, Ticket ticket, String headline, String description, User actor) {
+        String level = ticket.companyEntitlement == null || ticket.companyEntitlement.supportLevel == null ? null
+                : ticket.companyEntitlement.supportLevel.name;
+        return template.data("ticket", ticket).data("headline", headline).data("title", ticket.displayTitle())
+                .data("company", ticket.company == null ? "-" : ticket.company.name)
+                .data("category", ticket.category == null ? "-" : ticket.category.name).data("level", normalize(level))
+                .data("actorName", actor == null ? "System" : actor.name).data("description", description)
+                .data("descriptionHtml",
+                        new RawString(description == null ? "" : markdownService.renderHtml(description)))
+                .render();
     }
 
     private void send(Ticket ticket, Message message, User actor, String eventType, String previousStatus) {
