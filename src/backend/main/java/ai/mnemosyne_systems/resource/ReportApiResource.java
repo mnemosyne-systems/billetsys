@@ -17,6 +17,7 @@ import ai.mnemosyne_systems.model.User;
 import ai.mnemosyne_systems.service.ReportService;
 import ai.mnemosyne_systems.util.AuthHelper;
 import ai.mnemosyne_systems.util.CurrentUser;
+import io.quarkus.runtime.annotations.RegisterForReflection;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
@@ -118,6 +119,7 @@ public class ReportApiResource {
                 .toList();
     }
 
+    @RegisterForReflection
     public record ReportResponse(String role, List<CompanyOption> companies, Long selectedCompanyId, String companyName,
             boolean showCompanyFilter, boolean showCompanyChart, String exportPath, String period, int totalTickets,
             List<MetricPoint> status, List<MetricPoint> category, List<MetricPoint> company, List<MetricPoint> timeline,
@@ -125,18 +127,23 @@ public class ReportApiResource {
             List<HistogramBucket> histogram) {
     }
 
+    @RegisterForReflection
     public record CompanyOption(Long id, String name) {
     }
 
+    @RegisterForReflection
     public record MetricPoint(String label, Long value) {
     }
 
+    @RegisterForReflection
     public record StatMetricPoint(String label, Double min, Double avg, Double max) {
     }
 
+    @RegisterForReflection
     public record HistogramBucket(String label, int count, List<TicketSummary> tickets) {
     }
 
+    @RegisterForReflection
     public record TicketSummary(Long id, String name, String status, String companyName, String categoryName) {
     }
 }

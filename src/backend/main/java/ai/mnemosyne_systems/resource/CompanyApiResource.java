@@ -16,6 +16,7 @@ import ai.mnemosyne_systems.model.Level;
 import ai.mnemosyne_systems.model.Timezone;
 import ai.mnemosyne_systems.model.User;
 import ai.mnemosyne_systems.util.AuthHelper;
+import io.quarkus.runtime.annotations.RegisterForReflection;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.transaction.Transactional;
 
@@ -184,20 +185,24 @@ public class CompanyApiResource {
         return LocalDate.now().isAfter(endDate);
     }
 
+    @RegisterForReflection
     public record CompanyListResponse(String createPath, List<CompanySummary> items) {
     }
 
+    @RegisterForReflection
     public record CompanySummary(Long id, String name, String countryName, String timezoneName, String phoneNumber,
             String superuserName, long superuserCount, long userCount, long tamCount, String detailPath,
             String editPath) {
     }
 
+    @RegisterForReflection
     public record CompanyBootstrapResponse(List<CountryOption> countries, List<TimezoneOption> timezones,
             List<UserOption> superuserOptions, List<UserOption> userOptions, List<UserOption> tamOptions,
             List<EntitlementOption> entitlements, List<LevelOption> levels, Long defaultCountryId,
             Long defaultTimezoneId, String todayDate, List<DurationOption> durations) {
     }
 
+    @RegisterForReflection
     public record CompanyDetailResponse(Long id, String name, String address1, String address2, String city,
             String state, String zip, String phoneNumber, Long countryId, String countryName, Long timezoneId,
             String timezoneName, List<Long> selectedUserIds, List<Long> selectedTamIds,
@@ -208,24 +213,31 @@ public class CompanyApiResource {
             Long defaultCountryId, Long defaultTimezoneId, String todayDate, List<DurationOption> durations) {
     }
 
+    @RegisterForReflection
     public record CountryOption(Long id, String name) {
     }
 
+    @RegisterForReflection
     public record TimezoneOption(Long id, String name, Long countryId) {
     }
 
+    @RegisterForReflection
     public record UserOption(Long id, String username, String displayName, String email) {
     }
 
+    @RegisterForReflection
     public record EntitlementOption(Long id, String name) {
     }
 
+    @RegisterForReflection
     public record LevelOption(Long id, String name, Integer level) {
     }
 
+    @RegisterForReflection
     public record DurationOption(Integer value, String label) {
     }
 
+    @RegisterForReflection
     public record EntitlementAssignment(Long entitlementId, String entitlementName, Long levelId, String levelName,
             String date, Integer duration, boolean expired) {
     }

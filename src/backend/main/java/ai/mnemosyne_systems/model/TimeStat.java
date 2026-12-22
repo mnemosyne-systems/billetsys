@@ -8,6 +8,8 @@
 
 package ai.mnemosyne_systems.model;
 
+import io.quarkus.runtime.annotations.RegisterForReflection;
+
 /**
  * Min/avg/max duration hours for a single category.
  * <p>
@@ -15,5 +17,6 @@ package ai.mnemosyne_systems.model;
  * purpose: the category label is the map key in {@link ReportData}, mirroring how {@code Map<String, Double>} worked
  * before. The JSON API adds the label via {@code StatMetricPoint(label, min, avg, max)}.
  */
+@RegisterForReflection
 public record TimeStat(Double min, Double avg, Double max) {
 }

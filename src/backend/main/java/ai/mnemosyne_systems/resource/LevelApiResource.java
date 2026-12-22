@@ -14,6 +14,7 @@ import ai.mnemosyne_systems.model.Timezone;
 import ai.mnemosyne_systems.model.User;
 import ai.mnemosyne_systems.util.AuthHelper;
 import ai.mnemosyne_systems.util.CurrentUser;
+import io.quarkus.runtime.annotations.RegisterForReflection;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
@@ -147,20 +148,24 @@ public class LevelApiResource {
         return "(" + color + ")";
     }
 
+    @RegisterForReflection
     public record LevelListResponse(String createPath, List<LevelListItem> items) {
     }
 
+    @RegisterForReflection
     public record LevelListItem(Long id, String name, String descriptionPreview, Integer level, String color,
             String colorDisplay, String fromLabel, String toLabel, String countryName, String timezoneName,
             String detailPath, String editPath) {
     }
 
+    @RegisterForReflection
     public record LevelBootstrapResponse(List<NumericOption> dayOptions, List<NumericOption> hourOptions,
             List<StringOption> colorOptions, List<IdNameOption> countries, List<TimezoneOption> timezones,
             String defaultColor, Integer defaultLevel, Integer defaultFromDay, Integer defaultFromTime,
             Integer defaultToDay, Integer defaultToTime, Long defaultCountryId, Long defaultTimezoneId) {
     }
 
+    @RegisterForReflection
     public record LevelDetailResponse(Long id, String name, String description, Integer level, String color,
             Integer fromDay, Integer fromTime, Integer toDay, Integer toTime, Long countryId, String countryName,
             Long timezoneId, String timezoneName, String fromLabel, String toLabel, String colorDisplay,
@@ -168,15 +173,19 @@ public class LevelApiResource {
             List<StringOption> colorOptions, List<IdNameOption> countries, List<TimezoneOption> timezones) {
     }
 
+    @RegisterForReflection
     public record NumericOption(Integer value, String label) {
     }
 
+    @RegisterForReflection
     public record StringOption(String value, String label) {
     }
 
+    @RegisterForReflection
     public record IdNameOption(Long id, String name) {
     }
 
+    @RegisterForReflection
     public record TimezoneOption(Long id, String name, Long countryId) {
     }
 

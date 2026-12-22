@@ -16,6 +16,7 @@ import ai.mnemosyne_systems.service.TicketImportService;
 import ai.mnemosyne_systems.service.TicketImportSource;
 import ai.mnemosyne_systems.util.AttachmentHelper;
 import ai.mnemosyne_systems.util.CurrentUser;
+import io.quarkus.runtime.annotations.RegisterForReflection;
 import io.smallrye.common.annotation.Blocking;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
@@ -131,16 +132,20 @@ public class TicketImportApiResource {
         return resolvedEntitlementName + " • " + resolvedLevelName;
     }
 
+    @RegisterForReflection
     public record TicketImportBootstrapResponse(List<TicketImportFormat> formats, List<TicketImportCompany> companies,
             List<TicketImportEntitlement> entitlements, List<String> timezones, String defaultTimezone) {
     }
 
+    @RegisterForReflection
     public record TicketImportCompany(Long id, String name) {
     }
 
+    @RegisterForReflection
     public record TicketImportEntitlement(Long id, String name) {
     }
 
+    @RegisterForReflection
     public record TicketImportFormat(String id, String label, String submitPath, List<String> requiredColumns,
             List<String> optionalColumns) {
     }

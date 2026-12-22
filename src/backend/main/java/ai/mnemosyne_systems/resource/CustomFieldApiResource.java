@@ -10,6 +10,7 @@ package ai.mnemosyne_systems.resource;
 
 import ai.mnemosyne_systems.model.CustomField;
 import ai.mnemosyne_systems.service.TicketCustomFieldService;
+import io.quarkus.runtime.annotations.RegisterForReflection;
 import io.smallrye.common.annotation.Blocking;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.transaction.Transactional;
@@ -68,16 +69,20 @@ public class CustomFieldApiResource {
         return field.options == null ? List.of() : field.options.stream().map(option -> option.label).toList();
     }
 
+    @RegisterForReflection
     public record CustomFieldListResponse(boolean canCreate, String createPath, List<CustomFieldSummary> items) {
     }
 
+    @RegisterForReflection
     public record CustomFieldBootstrapResponse(boolean canEdit, List<String> fieldTypes) {
     }
 
+    @RegisterForReflection
     public record CustomFieldSummary(Long id, String name, String fieldType, boolean required, boolean active,
             int sortOrder, String description, List<String> options, String editPath, String deactivatePath) {
     }
 
+    @RegisterForReflection
     public record CustomFieldDetailResponse(Long id, String name, String fieldType, boolean required,
             String description, boolean active, int sortOrder, List<String> options, String editPath,
             String deactivatePath) {

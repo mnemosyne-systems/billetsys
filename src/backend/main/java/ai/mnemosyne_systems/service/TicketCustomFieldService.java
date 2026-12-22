@@ -13,6 +13,7 @@ import ai.mnemosyne_systems.model.Ticket;
 import ai.mnemosyne_systems.model.TicketCustomFieldValue;
 import io.quarkus.cache.CacheInvalidateAll;
 import io.quarkus.cache.CacheResult;
+import io.quarkus.runtime.annotations.RegisterForReflection;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.ws.rs.BadRequestException;
 import jakarta.ws.rs.core.MediaType;
@@ -58,10 +59,12 @@ public class TicketCustomFieldService {
     private static final int NUMBER_SCALE = 10;
     private static final int NUMBER_INTEGER_DIGITS = 28;
 
+    @RegisterForReflection
     public record CustomFieldDefinition(Long id, String name, String fieldType, boolean required, boolean active,
             String description, int sortOrder, List<String> options) {
     }
 
+    @RegisterForReflection
     public record CustomFieldView(Long id, String name, String fieldType, boolean required, boolean active,
             String description, int sortOrder, List<String> options, String value) {
     }

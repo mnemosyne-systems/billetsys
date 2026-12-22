@@ -9,6 +9,7 @@
 package ai.mnemosyne_systems.util;
 
 import ai.mnemosyne_systems.model.User;
+import io.quarkus.runtime.annotations.RegisterForReflection;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -132,6 +133,7 @@ public final class AuthHelper {
         }
     }
 
+    @RegisterForReflection
     private record SessionCookie(String token, long userId) {
     }
 }

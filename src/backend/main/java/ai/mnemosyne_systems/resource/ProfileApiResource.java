@@ -16,6 +16,7 @@ import ai.mnemosyne_systems.model.User;
 import ai.mnemosyne_systems.util.AuthHelper;
 import ai.mnemosyne_systems.util.CurrentUser;
 import io.quarkus.elytron.security.common.BcryptUtil;
+import io.quarkus.runtime.annotations.RegisterForReflection;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
@@ -216,6 +217,7 @@ public class ProfileApiResource {
         return null;
     }
 
+    @RegisterForReflection
     public record ProfileResponse(String role, String username, String displayName, String email, String fullName,
             String social, String phoneNumber, String phoneExtension, Long countryId, String countryName,
             Long timezoneId, String timezoneName, String logoBase64, String emailFormat, String preferredLanguage,
@@ -224,23 +226,29 @@ public class ProfileApiResource {
             List<CompanyOption> companies) {
     }
 
+    @RegisterForReflection
     public record ProfileUpdateRequest(String name, String email, String fullName, String social, String phoneNumber,
             String phoneExtension, Long countryId, Long timezoneId, Long companyId, String logoBase64,
             String emailFormat, String preferredLanguage, Integer pageSize, String messageSortDirection) {
     }
 
+    @RegisterForReflection
     public record PasswordUpdateRequest(String oldPassword, String newPassword, String confirmPassword) {
     }
 
+    @RegisterForReflection
     public record PasswordResponse(boolean updated) {
     }
 
+    @RegisterForReflection
     public record CountryOption(Long id, String name) {
     }
 
+    @RegisterForReflection
     public record TimezoneOption(Long id, String name, Long countryId) {
     }
 
+    @RegisterForReflection
     public record CompanyOption(Long id, String name) {
     }
 }

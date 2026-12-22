@@ -14,6 +14,7 @@ import ai.mnemosyne_systems.model.UserAvailability;
 import ai.mnemosyne_systems.service.UserAvailabilityService;
 import ai.mnemosyne_systems.util.AuthHelper;
 import ai.mnemosyne_systems.util.CurrentUser;
+import io.quarkus.runtime.annotations.RegisterForReflection;
 import io.smallrye.common.annotation.Blocking;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
@@ -134,6 +135,7 @@ public class UserAvailabilityApiResource {
                 availability.endDate, availability.reason);
     }
 
+    @RegisterForReflection
     public record AvailabilityResponse(Long id, String scope, LocalDate startDate, LocalDate endDate, String reason) {
     }
 }

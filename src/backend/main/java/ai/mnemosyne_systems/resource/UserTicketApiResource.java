@@ -25,6 +25,7 @@ import ai.mnemosyne_systems.service.TicketCsvExportService;
 import ai.mnemosyne_systems.service.TicketCustomFieldService;
 import ai.mnemosyne_systems.service.UserAvailabilityService;
 import ai.mnemosyne_systems.util.CurrentUser;
+import io.quarkus.runtime.annotations.RegisterForReflection;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
@@ -465,6 +466,7 @@ public class UserTicketApiResource {
         };
     }
 
+    @RegisterForReflection
     public record RoleTicketDetailResponse(Long id, String name, String title, String displayStatus, int assignedCount,
             int openCount, Long companyId, String companyName, Long categoryId, String categoryName,
             Long companyEntitlementId, String entitlementName, String levelName, String externalIssueLink,

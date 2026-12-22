@@ -6,7 +6,7 @@
 # OF THE PROGRAM CONSTITUTES RECIPIENT'S ACCEPTANCE OF THIS AGREEMENT.
 #
 
-.PHONY: all format clean run test native docs docs-optional full frontend keycloak-realm cap-key platform-start platform-stop reset setup
+.PHONY: all format clean run test native bundle docs docs-optional full frontend keycloak-realm cap-key platform-start platform-stop reset setup
 
 all: clean format run
 
@@ -34,7 +34,10 @@ test:
 	@mvn test
 
 native:
-	@mvn -Pnative -DskipTests package
+	@mvn -B -Pnative -DskipTests package
+
+bundle: native
+	@sh contrib/bundle.sh
 
 docs:
 	@mvn -Pmanual-docs generate-resources

@@ -2,7 +2,7 @@
 
 # Getting started
 
-This chapter describes how to prepare a local development setup for [**billetsys**](https://github.com/mnemosyne-systems/billetsys) using PostgreSQL and how to start the application in development mode.
+This chapter describes how to prepare a local development setup for [**billetsys**](https://github.com/mnemosyne-systems/billetsys) using PostgreSQL and how to start the application in development mode. For a production installation from a release archive, see the **Installing** chapter.
 
 ![Application after startup](images/02-gettingstarted.png){ width=100% }
 

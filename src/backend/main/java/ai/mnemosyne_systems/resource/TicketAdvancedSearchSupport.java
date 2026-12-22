@@ -18,6 +18,7 @@ import ai.mnemosyne_systems.service.TicketCustomFieldService;
 import ai.mnemosyne_systems.service.TicketCustomFieldService.CustomFieldDefinition;
 import ai.mnemosyne_systems.util.AuthHelper;
 import io.quarkus.hibernate.orm.panache.Panache;
+import io.quarkus.runtime.annotations.RegisterForReflection;
 import jakarta.ws.rs.BadRequestException;
 import jakarta.ws.rs.core.MultivaluedMap;
 import jakarta.ws.rs.core.Response;
@@ -41,6 +42,7 @@ final class TicketAdvancedSearchSupport {
     private TicketAdvancedSearchSupport() {
     }
 
+    @RegisterForReflection
     record Criteria(String q, Set<String> statuses, Long categoryId, Long companyId, Long companyEntitlementId,
             Long entitlementId, Long levelId, String entitlementName, String levelName, Long affectsVersionId,
             Long resolvedVersionId, Long requesterId, String requester, Long supportUserId, String supportUser,
@@ -52,6 +54,7 @@ final class TicketAdvancedSearchSupport {
         TEXT_CONTAINS, SELECT_EXACT, NUMBER_EQUALS, NUMBER_RANGE, DATE_EQUALS, DATE_RANGE
     }
 
+    @RegisterForReflection
     private record CustomFieldFilter(long fieldId, CustomFieldOperation operation, String text, BigDecimal number,
             BigDecimal upperNumber, LocalDate date, LocalDate upperDate) {
     }

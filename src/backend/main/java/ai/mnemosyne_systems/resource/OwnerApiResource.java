@@ -16,6 +16,7 @@ import ai.mnemosyne_systems.model.Installation;
 import ai.mnemosyne_systems.model.Timezone;
 import ai.mnemosyne_systems.model.User;
 import ai.mnemosyne_systems.util.AuthHelper;
+import io.quarkus.runtime.annotations.RegisterForReflection;
 import io.smallrye.common.annotation.Blocking;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
@@ -167,6 +168,7 @@ public class OwnerApiResource {
         return value.trim();
     }
 
+    @RegisterForReflection
     public record OwnerResponse(Long id, String name, String address1, String address2, String city, String state,
             String zip, String phoneNumber, Long countryId, String countryName, String logoBase64,
             String backgroundBase64, String headerFooterColor, String headersColor, String buttonsColor,
@@ -179,15 +181,19 @@ public class OwnerApiResource {
             List<TimezoneOption> timezones) {
     }
 
+    @RegisterForReflection
     public record UserSummary(Long id, String username, String displayName, String email, String profilePath) {
     }
 
+    @RegisterForReflection
     public record CountryOption(Long id, String name, String code) {
     }
 
+    @RegisterForReflection
     public record TimezoneOption(Long id, String name, Long countryId) {
     }
 
+    @RegisterForReflection
     public record OwnerUpdateRequest(String name, String address1, String address2, String city, String state,
             String zip, String phoneNumber, Long countryId, Long timezoneId, List<Long> supportIds, List<Long> tamIds,
             String headerFooterColor, String headersColor, String buttonsColor, Boolean use24HourClock,

@@ -12,6 +12,7 @@ import ai.mnemosyne_systems.infra.BrandingProvider;
 import ai.mnemosyne_systems.model.User;
 import ai.mnemosyne_systems.util.AuthHelper;
 import ai.mnemosyne_systems.util.CurrentUser;
+import io.quarkus.runtime.annotations.RegisterForReflection;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.Path;
@@ -131,6 +132,7 @@ public class AppSessionResource {
                 new NavLink("Profile", "/profile"));
     }
 
+    @RegisterForReflection
     public record SessionResponse(boolean authenticated, String username, String displayName, String email, String role,
             String logoBase64, String installationCompanyName, String installationLogoBase64,
             String installationBackgroundBase64, String installationHeaderFooterColor, String installationHeadersColor,
@@ -144,6 +146,7 @@ public class AppSessionResource {
             String preferredLanguage) {
     }
 
+    @RegisterForReflection
     public record NavLink(String label, String href) {
     }
 }

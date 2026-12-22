@@ -10,6 +10,7 @@ package ai.mnemosyne_systems.util;
 
 import ai.mnemosyne_systems.model.Attachment;
 import ai.mnemosyne_systems.model.Message;
+import io.quarkus.runtime.annotations.RegisterForReflection;
 import jakarta.ws.rs.BadRequestException;
 import jakarta.ws.rs.core.MultivaluedMap;
 import java.io.ByteArrayOutputStream;
@@ -374,6 +375,7 @@ public final class AttachmentHelper {
         return true;
     }
 
+    @RegisterForReflection
     public record UploadedFile(String fileName, byte[] data) {
     }
 }

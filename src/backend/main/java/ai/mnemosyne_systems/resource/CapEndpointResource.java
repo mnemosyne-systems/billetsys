@@ -8,6 +8,7 @@
 
 package ai.mnemosyne_systems.resource;
 
+import io.quarkus.runtime.annotations.RegisterForReflection;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.Produces;
@@ -29,6 +30,7 @@ public class CapEndpointResource {
         return new CapEndpointResponse(capApiEndpoint.orElse(""));
     }
 
+    @RegisterForReflection
     public record CapEndpointResponse(String endpoint) {
     }
 }

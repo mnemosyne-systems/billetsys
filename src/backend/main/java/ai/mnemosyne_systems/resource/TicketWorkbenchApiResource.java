@@ -19,6 +19,7 @@ import ai.mnemosyne_systems.service.TicketBootstrapService;
 import ai.mnemosyne_systems.service.TicketCustomFieldService;
 import ai.mnemosyne_systems.util.AuthHelper;
 import ai.mnemosyne_systems.util.CurrentUser;
+import io.quarkus.runtime.annotations.RegisterForReflection;
 import io.smallrye.common.annotation.Blocking;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
@@ -192,35 +193,44 @@ public class TicketWorkbenchApiResource {
         return date == null ? "-" : DATE_FORMATTER.format(date);
     }
 
+    @RegisterForReflection
     public record TicketListResponse(String title, String createPath, List<TicketListItem> items) {
     }
 
+    @RegisterForReflection
     public record TicketListItem(Long id, String name, String status, String companyName, String requesterName,
             String categoryName, String lastMessageLabel, String detailPath, String editPath,
             String externalIssueLink) {
     }
 
+    @RegisterForReflection
     public record TicketFormResponse(String title, String submitPath, String cancelPath, boolean edit,
             List<CompanyOption> companies, List<EntitlementOption> entitlements, List<CategoryOption> categories,
             List<VersionOption> versions, List<MessageSummary> messages, TicketFormData ticket,
             List<TicketCustomFieldService.CustomFieldView> customFields) {
     }
 
+    @RegisterForReflection
     public record CompanyOption(Long id, String name) {
     }
 
+    @RegisterForReflection
     public record EntitlementOption(Long id, String name) {
     }
 
+    @RegisterForReflection
     public record CategoryOption(Long id, String name) {
     }
 
+    @RegisterForReflection
     public record VersionOption(Long id, String name) {
     }
 
+    @RegisterForReflection
     public record MessageSummary(Long id, String body, String dateLabel, boolean isPublic) {
     }
 
+    @RegisterForReflection
     public record TicketFormData(Long id, String title, String status, Long companyId, Long companyEntitlementId,
             Long categoryId, String externalIssueLink, Long affectsVersionId, Long resolvedVersionId, Integer rating,
             String ratingComment) {

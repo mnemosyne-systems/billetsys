@@ -14,6 +14,7 @@ import ai.mnemosyne_systems.model.Message;
 import ai.mnemosyne_systems.model.Ticket;
 import ai.mnemosyne_systems.model.User;
 import ai.mnemosyne_systems.util.TicketStatusSupport;
+import io.quarkus.runtime.annotations.RegisterForReflection;
 import jakarta.enterprise.context.ApplicationScoped;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -31,6 +32,7 @@ public class CrossReferenceService {
     public static final String TARGET_TYPE_TICKET = "ticket";
     public static final String TARGET_TYPE_ARTICLE = "article";
 
+    @RegisterForReflection
     private record ReferenceTypeConfig(Pattern pattern, String targetType, String displayPrefix, String pathPrefix) {
     }
 
@@ -226,6 +228,7 @@ public class CrossReferenceService {
         return new CrossReferencesResponse(references, referencedBy, articles);
     }
 
+    @RegisterForReflection
     public record CrossReferenceEntry(Long ticketId, String ticketName, String ticketTitle, String detailPath,
             LocalDateTime createdAt, String status, String categoryName, String companyName, String levelName) {
     }
@@ -282,10 +285,12 @@ public class CrossReferenceService {
         return result;
     }
 
+    @RegisterForReflection
     public record ArticleReferenceEntry(Long articleId, String articleName, String articleTitle, String articleExcerpt,
             String detailPath) {
     }
 
+    @RegisterForReflection
     public record CrossReferencesResponse(List<CrossReferenceEntry> references, List<CrossReferenceEntry> referencedBy,
             List<ArticleReferenceEntry> articles) {
     }

@@ -13,6 +13,7 @@ import ai.mnemosyne_systems.model.Attachment;
 import ai.mnemosyne_systems.model.User;
 import ai.mnemosyne_systems.util.AuthHelper;
 import ai.mnemosyne_systems.util.CurrentUser;
+import io.quarkus.runtime.annotations.RegisterForReflection;
 import io.smallrye.common.annotation.Blocking;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
@@ -112,26 +113,33 @@ public class ArticleApiResource {
                 "/attachments/" + attachment.id + "/data");
     }
 
+    @RegisterForReflection
     public record ArticleListResponse(boolean canCreate, String createPath, List<ArticleSummary> items, int page,
             int pageSize, int totalItems, int totalPages) {
     }
 
+    @RegisterForReflection
     public record ArticleBootstrapResponse(boolean canEdit, boolean canDelete) {
     }
 
+    @RegisterForReflection
     public record ArticleSummary(Long id, String title, String tags) {
     }
 
+    @RegisterForReflection
     public record ArticleSuggestionResponse(List<ArticleSuggestion> items) {
     }
 
+    @RegisterForReflection
     public record ArticleSuggestion(Long id, String name, String title, String detailPath) {
     }
 
+    @RegisterForReflection
     public record ArticleDetailResponse(Long id, String title, String tags, String body, boolean canEdit,
             boolean canDelete, String editPath, List<ArticleAttachment> attachments) {
     }
 
+    @RegisterForReflection
     public record ArticleAttachment(Long id, String name, String mimeType, String sizeLabel, String downloadPath) {
     }
 }

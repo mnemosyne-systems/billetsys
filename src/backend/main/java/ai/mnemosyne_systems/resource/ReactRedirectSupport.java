@@ -8,6 +8,7 @@
 
 package ai.mnemosyne_systems.resource;
 
+import io.quarkus.runtime.annotations.RegisterForReflection;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import java.net.URI;
@@ -24,6 +25,7 @@ final class ReactRedirectSupport {
         return Response.seeOther(URI.create(path)).build();
     }
 
+    @RegisterForReflection
     record RedirectResponse(String redirectTo) {
     }
 }

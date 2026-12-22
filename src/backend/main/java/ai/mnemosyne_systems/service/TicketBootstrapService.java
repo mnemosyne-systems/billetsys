@@ -16,6 +16,7 @@ import io.quarkus.cache.CacheInvalidate;
 import io.quarkus.cache.CacheInvalidateAll;
 import io.quarkus.cache.CacheKey;
 import io.quarkus.cache.CacheResult;
+import io.quarkus.runtime.annotations.RegisterForReflection;
 import jakarta.enterprise.context.ApplicationScoped;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -35,16 +36,20 @@ import java.util.Set;
 @ApplicationScoped
 public class TicketBootstrapService {
 
+    @RegisterForReflection
     public record CompanyEntitlementOption(Long id, Long entitlementId, String entitlementName, Long supportLevelId,
             String supportLevelName) {
     }
 
+    @RegisterForReflection
     public record VersionOption(Long id, String name, LocalDate date) {
     }
 
+    @RegisterForReflection
     public record CategoryOption(Long id, String name, boolean isDefault) {
     }
 
+    @RegisterForReflection
     public record CompanyOption(Long id, String name) {
     }
 

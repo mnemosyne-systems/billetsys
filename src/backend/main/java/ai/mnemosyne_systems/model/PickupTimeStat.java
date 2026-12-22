@@ -8,6 +8,8 @@
 
 package ai.mnemosyne_systems.model;
 
+import io.quarkus.runtime.annotations.RegisterForReflection;
+
 /**
  * Min/avg/max pickup-time hours for a single category.
  * <p>
@@ -15,5 +17,6 @@ package ai.mnemosyne_systems.model;
  * {@code Map<String, Double>} worked before. The JSON API adds the label via
  * {@code StatMetricPoint(label, min, avg, max)}.
  */
+@RegisterForReflection
 public record PickupTimeStat(Double min, Double avg, Double max) {
 }
