@@ -13,6 +13,7 @@ import ai.mnemosyne_systems.model.Category;
 import ai.mnemosyne_systems.model.User;
 import ai.mnemosyne_systems.util.AuthHelper;
 import ai.mnemosyne_systems.util.CurrentUser;
+import io.quarkus.runtime.annotations.RegisterForReflection;
 import io.smallrye.common.annotation.Blocking;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
@@ -71,19 +72,24 @@ public class CategoryApiResource {
                 "/attachments/" + attachment.id + "/data");
     }
 
+    @RegisterForReflection
     public record CategoryListResponse(boolean canCreate, String createPath, List<CategorySummary> items) {
     }
 
+    @RegisterForReflection
     public record CategoryBootstrapResponse(boolean canEdit) {
     }
 
+    @RegisterForReflection
     public record CategorySummary(Long id, String name, String descriptionPreview, boolean isDefault) {
     }
 
+    @RegisterForReflection
     public record CategoryDetailResponse(Long id, String name, String description, boolean isDefault, String editPath,
             List<CategoryAttachment> attachments) {
     }
 
+    @RegisterForReflection
     public record CategoryAttachment(Long id, String name, String mimeType, String sizeLabel, String downloadPath) {
     }
 }

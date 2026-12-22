@@ -114,6 +114,48 @@ mvn clean package
 
 only when you want to remove previous build output before packaging.
 
+## Release artifacts
+
+The release workflow builds an OS-independent JVM package and native Linux packages, and creates a draft GitHub release. The release assets are:
+
+* `billetsys-<version>.tar.gz` — OS-independent JVM package; contains `billetsys-<version>/quarkus-app/`, `README.md`, and `LICENSE`
+* `billetsys-<version>-linux-x86_64.tar.gz` and `billetsys-<version>-linux-aarch64.tar.gz` — native packages; each contains `billetsys-<version>-linux-<arch>/bin/billetsys`, the Quarkus AWT runtime `lib*.so` libraries beside it, `README.md`, and `LICENSE`
+* `SHA256SUMS` — checksums for the archives
+* `billetsys-en.pdf` — the manual, attached to the draft release manually before it is published
+
+The JVM archive is built with `mvn -B package` on Java 25 with the Node.js version from `src/frontend/.nvmrc`. Unpack it on a host with Java 25 and start `quarkus-app/quarkus-run.jar`.
+
+The native archives are built with the `native` Maven profile in a [Mandrel][mandrel] container image on Java 25, so Podman or Docker must be running. Locally, run
+
+```sh
+make bundle
+```
+
+to build the native binary and pack `target/billetsys-<version>-linux-<arch>.tar.gz`. `make native` builds the binary without packing it. The native executable contains the backend and built frontend and does not need a JVM on the host. Keep the `lib*.so` files next to the binary because PDF generation uses Java2D/AWT. Native resources and DTOs are configured for reflection, and the release workflow builds the `x86_64` and `aarch64` packages on matching GitHub runners. The **Installing** chapter covers both production setups.
+
+## Releases
+
+A release is driven by a Git tag `<version>`, such as `0.5.0`, that matches the version in `pom.xml`. The tag must point to a commit whose pom version is the release version, not `-SNAPSHOT`:
+
+1. Change `pom.xml` from the current `<version>-SNAPSHOT` to the release version.
+2. Commit that change.
+3. Create and push the tag, for example:
+
+   ```sh
+   git tag 0.5.0
+   git push origin 0.5.0
+   ```
+
+4. After the release, change `pom.xml` to the next `<version>-SNAPSHOT` and commit it.
+
+Pushing the tag runs `.github/workflows/release.yml`. The workflow builds the JVM package with `mvn -B package`, builds the native packages on `ubuntu-24.04` and `ubuntu-24.04-arm`, checks that the tag equals the pom version, and creates a **draft** GitHub release with the archives, `SHA256SUMS`, and generated release notes. Attach `billetsys-en.pdf` and publish the draft from the GitHub releases page.
+
+Running the workflow by hand from the **Actions** tab builds the JVM and native archives as workflow artifacts only and does not create a release.
+
+### Keycloak settings
+
+The frontend reads its Keycloak settings at runtime from the backend's public `/api/public/frontend-config` endpoint. The backend takes them from `KEYCLOAK_SERVER_URL`, `KEYCLOAK_REALM_NAME`, and `KEYCLOAK_FRONTEND_CLIENT_ID`; see the **Installing** chapter. The release workflow does not bake Keycloak values into the frontend, so one archive works with different production Keycloak settings without rebuilding. `src/frontend/.env` with `VITE_KEYCLOAK_*` is only a development fallback when the Vite dev server cannot reach the backend.
+
 ## Frontend packaging
 
 The frontend source lives in `src/frontend`.
@@ -138,6 +180,8 @@ The targets are
 * `format` - Format the source code
 * `run` - Run in development mode
 * `test` - Run test cases
+* `native` - Build the native binary
+* `bundle` - Build and pack the native release archive
 * `docs` - Generate documentation
 * `docs-optional` - Generate documentation, or say why it was skipped
 * `setup` - Install frontend dependencies and the Git hooks

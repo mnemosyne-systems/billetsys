@@ -8,6 +8,8 @@
 
 package ai.mnemosyne_systems.infra;
 
+import io.quarkus.runtime.annotations.RegisterForReflection;
+
 /**
  * Detached, immutable copy of the installation-wide branding values.
  * <p>
@@ -15,6 +17,7 @@ package ai.mnemosyne_systems.infra;
  * cache entry instead of ~19 sequential {@code Installation} queries. Raw (possibly {@code null}) values only —
  * {@link BrandingProvider} keeps applying its fallback/default logic.
  */
+@RegisterForReflection
 public record BrandingSnapshot(String companyName, String logoBase64, String headerFooterColor, String headersColor,
         String buttonsColor, String backgroundBase64, Boolean use24HourClock, String adminRoleIcon,
         String supportRoleIcon, String superuserRoleIcon, String tamRoleIcon, String userRoleIcon,

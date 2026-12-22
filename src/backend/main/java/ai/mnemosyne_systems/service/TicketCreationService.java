@@ -16,6 +16,7 @@ import ai.mnemosyne_systems.model.Ticket;
 import ai.mnemosyne_systems.model.User;
 import ai.mnemosyne_systems.model.Version;
 import ai.mnemosyne_systems.util.StackTraceExtractor.ExtractedStackTrace;
+import io.quarkus.runtime.annotations.RegisterForReflection;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.time.LocalDateTime;
@@ -105,6 +106,7 @@ public class TicketCreationService {
         return value.trim();
     }
 
+    @RegisterForReflection
     public record TicketCreationRequest(String title, String status, Company company,
             CompanyEntitlement companyEntitlement, Category category, User requester, String initialMessage,
             LocalDateTime messageDate, String externalIssueLink, boolean initialMessagePublic) {

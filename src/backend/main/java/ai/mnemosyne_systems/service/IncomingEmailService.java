@@ -17,6 +17,7 @@ import ai.mnemosyne_systems.model.Ticket;
 import ai.mnemosyne_systems.model.User;
 import ai.mnemosyne_systems.util.AttachmentHelper;
 import ai.mnemosyne_systems.util.StackTraceExtractor.ExtractedStackTrace;
+import io.quarkus.runtime.annotations.RegisterForReflection;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
@@ -204,6 +205,7 @@ public class IncomingEmailService {
         }
     }
 
+    @RegisterForReflection
     public record IncomingEmailResult(boolean processed, String ticketName) {
 
         static IncomingEmailResult processed(String ticketName) {

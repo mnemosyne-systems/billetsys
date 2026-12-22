@@ -15,6 +15,7 @@ import ai.mnemosyne_systems.model.Ticket;
 import ai.mnemosyne_systems.model.TicketImportBatch;
 import ai.mnemosyne_systems.model.TicketImportRecord;
 import ai.mnemosyne_systems.model.User;
+import io.quarkus.runtime.annotations.RegisterForReflection;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
@@ -297,14 +298,17 @@ public class TicketImportService {
         return message;
     }
 
+    @RegisterForReflection
     public record TicketImportSummary(Long batchId, String sourceType, String fileName, String status, int rowCount,
             int createdCount, int skippedCount, int failedCount, List<TicketImportResult> results) {
     }
 
+    @RegisterForReflection
     public record TicketImportResult(int rowNumber, String sourceSystem, String sourceKey, String result, Long ticketId,
             String ticketName, String errorMessage) {
     }
 
+    @RegisterForReflection
     private record ImportSelection(Company company, CompanyEntitlement entitlement) {
     }
 }

@@ -8,6 +8,8 @@
 
 package ai.mnemosyne_systems.model;
 
+import io.quarkus.runtime.annotations.RegisterForReflection;
+
 /**
  * Detached ticket summary for the resolution-time histogram buckets in {@link ReportData}.
  * <p>
@@ -15,5 +17,6 @@ package ai.mnemosyne_systems.model;
  * company and category names) and the PDF export (ticket names only) — so the cached report snapshot never holds
  * managed {@link Ticket} entities.
  */
+@RegisterForReflection
 public record HistogramTicket(Long id, String name, String status, String companyName, String categoryName) {
 }

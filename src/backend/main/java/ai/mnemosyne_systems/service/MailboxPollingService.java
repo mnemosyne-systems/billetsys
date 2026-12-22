@@ -10,6 +10,7 @@ package ai.mnemosyne_systems.service;
 
 import ai.mnemosyne_systems.model.Attachment;
 import ai.mnemosyne_systems.util.AttachmentHelper;
+import io.quarkus.runtime.annotations.RegisterForReflection;
 import io.quarkus.scheduler.Scheduled;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
@@ -278,9 +279,11 @@ public class MailboxPollingService {
         }
     }
 
+    @RegisterForReflection
     private record MailboxMessage(String from, String subject, String body, List<Attachment> attachments) {
     }
 
+    @RegisterForReflection
     private record MailContent(String body) {
     }
 }

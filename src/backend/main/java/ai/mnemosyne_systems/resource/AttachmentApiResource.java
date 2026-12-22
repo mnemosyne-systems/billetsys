@@ -14,6 +14,7 @@ import ai.mnemosyne_systems.model.Ticket;
 import ai.mnemosyne_systems.model.User;
 import ai.mnemosyne_systems.util.AuthHelper;
 import ai.mnemosyne_systems.util.CurrentUser;
+import io.quarkus.runtime.annotations.RegisterForReflection;
 import io.smallrye.common.annotation.Blocking;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
@@ -92,11 +93,13 @@ public class AttachmentApiResource {
         return null;
     }
 
+    @RegisterForReflection
     public record AttachmentResponse(Long id, String name, String mimeType, String sizeLabel, boolean image,
             String downloadPath, Long ticketId, String ticketName, String backPath, List<AttachmentLine> lines,
             String messageBody) {
     }
 
+    @RegisterForReflection
     public record AttachmentLine(int number, String content) {
     }
 }

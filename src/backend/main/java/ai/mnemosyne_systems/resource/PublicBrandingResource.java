@@ -9,6 +9,7 @@
 package ai.mnemosyne_systems.resource;
 
 import ai.mnemosyne_systems.infra.BrandingProvider;
+import io.quarkus.runtime.annotations.RegisterForReflection;
 import jakarta.annotation.security.PermitAll;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.GET;
@@ -37,6 +38,7 @@ public class PublicBrandingResource {
         return Response.ok(branding).header("Access-Control-Allow-Origin", "*").build();
     }
 
+    @RegisterForReflection
     public record PublicBranding(String name, String logo, String headerFooterColor, String headersColor,
             String buttonsColor) {
     }

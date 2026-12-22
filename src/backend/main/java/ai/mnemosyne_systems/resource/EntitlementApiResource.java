@@ -13,6 +13,7 @@ import ai.mnemosyne_systems.model.Level;
 import ai.mnemosyne_systems.model.User;
 import ai.mnemosyne_systems.model.Version;
 import ai.mnemosyne_systems.util.AuthHelper;
+import io.quarkus.runtime.annotations.RegisterForReflection;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.transaction.Transactional;
 
@@ -125,23 +126,29 @@ public class EntitlementApiResource {
         return "";
     }
 
+    @RegisterForReflection
     public record EntitlementListResponse(String createPath, List<EntitlementListItem> items) {
     }
 
+    @RegisterForReflection
     public record EntitlementListItem(Long id, String name, String descriptionPreview, List<String> supportLevels,
             String detailPath, String editPath) {
     }
 
+    @RegisterForReflection
     public record EntitlementBootstrapResponse(List<SupportLevelOption> supportLevels, String todayDate) {
     }
 
+    @RegisterForReflection
     public record EntitlementDetailResponse(Long id, String name, String description, List<Long> selectedLevelIds,
             List<SupportLevelOption> supportLevels, List<VersionEntry> versions, String editPath) {
     }
 
+    @RegisterForReflection
     public record SupportLevelOption(Long id, String name, String fromLabel, String toLabel) {
     }
 
+    @RegisterForReflection
     public record VersionEntry(Long id, String name, String date) {
     }
 }

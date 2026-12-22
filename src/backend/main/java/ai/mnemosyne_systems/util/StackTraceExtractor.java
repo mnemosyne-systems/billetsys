@@ -9,6 +9,7 @@
 package ai.mnemosyne_systems.util;
 
 import ai.mnemosyne_systems.model.Attachment;
+import io.quarkus.runtime.annotations.RegisterForReflection;
 import java.nio.ByteBuffer;
 import java.nio.charset.CharacterCodingException;
 import java.nio.charset.CharsetDecoder;
@@ -297,9 +298,11 @@ public final class StackTraceExtractor {
         }
     }
 
+    @RegisterForReflection
     private record TraceScanResult(int endIndex, int frameCount) {
     }
 
+    @RegisterForReflection
     public record ExtractedStackTrace(String fingerprint, String stackTrace) {
     }
 }

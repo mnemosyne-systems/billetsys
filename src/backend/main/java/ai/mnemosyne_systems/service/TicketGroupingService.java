@@ -21,6 +21,7 @@ import ai.mnemosyne_systems.model.event.EventConstants;
 import ai.mnemosyne_systems.util.AttachmentHelper;
 import ai.mnemosyne_systems.util.StackTraceExtractor;
 import ai.mnemosyne_systems.util.StackTraceExtractor.ExtractedStackTrace;
+import io.quarkus.runtime.annotations.RegisterForReflection;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.time.LocalDate;
@@ -244,6 +245,7 @@ public class TicketGroupingService {
         return value.trim();
     }
 
+    @RegisterForReflection
     public record GroupingOutcome(boolean grouped, Ticket ticket, Message message, boolean escalated, boolean reopened,
             List<ExtractedStackTrace> traces) {
 

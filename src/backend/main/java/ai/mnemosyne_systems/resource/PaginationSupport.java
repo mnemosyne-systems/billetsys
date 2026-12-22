@@ -8,6 +8,7 @@
 
 package ai.mnemosyne_systems.resource;
 
+import io.quarkus.runtime.annotations.RegisterForReflection;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -66,6 +67,7 @@ public final class PaginationSupport {
         return sorted.subList(fromIndex, toIndex);
     }
 
+    @RegisterForReflection
     public record PaginationMeta(int page, int pageSize, int totalItems, int totalPages) {
     }
 
@@ -81,6 +83,7 @@ public final class PaginationSupport {
         return Math.min(normalizePage(page), totalPages);
     }
 
+    @RegisterForReflection
     public record SortColumn<T>(Comparator<T> ascending, Comparator<T> descending) {
         Comparator<T> comparator(String dir) {
             return "desc".equalsIgnoreCase(dir) ? descending : ascending;

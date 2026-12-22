@@ -14,6 +14,7 @@ import io.quarkus.cache.CacheInvalidate;
 import io.quarkus.cache.CacheInvalidateAll;
 import io.quarkus.cache.CacheKey;
 import io.quarkus.cache.CacheResult;
+import io.quarkus.runtime.annotations.RegisterForReflection;
 import jakarta.enterprise.context.ApplicationScoped;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -35,9 +36,11 @@ import java.util.Set;
 @ApplicationScoped
 public class DirectoryService {
 
+    @RegisterForReflection
     public record CompanyOption(Long id, String name) {
     }
 
+    @RegisterForReflection
     public record UserDirectoryEntry(Long id, String username, String displayName, String email, String type,
             boolean active) {
     }

@@ -12,6 +12,7 @@ import ai.mnemosyne_systems.model.Company;
 import ai.mnemosyne_systems.model.Country;
 import ai.mnemosyne_systems.model.Timezone;
 import ai.mnemosyne_systems.model.User;
+import io.quarkus.runtime.annotations.RegisterForReflection;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -21,42 +22,52 @@ public final class UserDirectoryApiModels {
     private UserDirectoryApiModels() {
     }
 
+    @RegisterForReflection
     public record CompanyOption(Long id, String name) {
     }
 
+    @RegisterForReflection
     public record CountryOption(Long id, String name, String code) {
     }
 
+    @RegisterForReflection
     public record TimezoneOption(Long id, String name) {
     }
 
+    @RegisterForReflection
     public record TypeOption(String value, String label) {
     }
 
+    @RegisterForReflection
     public record UserReference(Long id, String username, String displayName, String email, String type,
             String typeLabel, String detailPath, String editPath, boolean active) {
     }
 
+    @RegisterForReflection
     public record DirectoryListResponse(String title, String description, Long selectedCompanyId,
             boolean showCompanySelector, boolean companyLocked, String createPath, List<CompanyOption> companies,
             List<UserReference> items) {
     }
 
+    @RegisterForReflection
     public record UserFormData(Long id, String name, String fullName, String email, String social, String phoneNumber,
             String phoneExtension, Long countryId, Long timezoneId, String type, Long companyId, Boolean active) {
     }
 
+    @RegisterForReflection
     public record UserFormResponse(String title, String submitPath, String cancelPath, Long selectedCompanyId,
             boolean companyLocked, boolean passwordRequired, List<CompanyOption> companies,
             List<CountryOption> countries, List<TimezoneOption> timezones, List<TypeOption> types, UserFormData user) {
     }
 
+    @RegisterForReflection
     public record UserDetailResponse(Long id, String username, String displayName, String fullName, String email,
             String social, String phoneNumber, String phoneExtension, String type, String typeLabel, String countryName,
             String timezoneName, String logoBase64, Long companyId, String companyName, String companyPath,
             String editPath, String deletePath, String backPath, boolean active) {
     }
 
+    @RegisterForReflection
     public record CompanyDetailResponse(Long id, String name, String address1, String address2, String city,
             String state, String zip, String phoneNumber, String countryName, String timezoneName,
             List<UserReference> users, List<UserReference> superusers, List<UserReference> tamUsers,
@@ -116,9 +127,11 @@ public final class UserDirectoryApiModels {
         };
     }
 
+    @RegisterForReflection
     public record UserSuggestionResponse(List<UserSuggestion> items) {
     }
 
+    @RegisterForReflection
     public record UserSuggestion(Long id, String name, String title, String detailPath) {
     }
 }

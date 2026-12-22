@@ -13,6 +13,7 @@ import ai.mnemosyne_systems.model.Message;
 import ai.mnemosyne_systems.model.Ticket;
 import ai.mnemosyne_systems.model.User;
 import ai.mnemosyne_systems.util.TicketTimeSupport;
+import io.quarkus.runtime.annotations.RegisterForReflection;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -277,9 +278,11 @@ final class SupportTicketViewSupport {
         return 4;
     }
 
+    @RegisterForReflection
     record SupportTicketCounts(int assignedCount, int openCount) {
     }
 
+    @RegisterForReflection
     record SupportTicketData(List<Ticket> assignedTickets, List<Ticket> openTickets, List<Ticket> closedTickets,
             Map<Long, LocalDateTime> messageDates, Map<Long, String> messageDateLabels,
             Map<Long, String> messageDirectionArrows, Map<Long, String> slaColors, Map<Long, String> supportAssignments,

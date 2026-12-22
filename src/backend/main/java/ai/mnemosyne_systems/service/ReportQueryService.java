@@ -10,6 +10,7 @@ package ai.mnemosyne_systems.service;
 
 import ai.mnemosyne_systems.model.event.EventConstants;
 import io.quarkus.hibernate.orm.panache.Panache;
+import io.quarkus.runtime.annotations.RegisterForReflection;
 import jakarta.enterprise.context.ApplicationScoped;
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
@@ -38,26 +39,33 @@ import java.util.List;
 @ApplicationScoped
 public class ReportQueryService {
 
+    @RegisterForReflection
     public record PickupRow(Long ticketId, String categoryName, LocalDateTime openedAt, LocalDateTime assignedAt) {
     }
 
+    @RegisterForReflection
     public record FirstResponseRow(Long ticketId, String categoryName, LocalDateTime firstAt, LocalDateTime replyAt,
             long messageCount) {
     }
 
+    @RegisterForReflection
     public record ResolutionRow(Long ticketId, String ticketName, String categoryName, String companyName,
             String status, LocalDateTime firstAt, LocalDateTime lastAt) {
     }
 
+    @RegisterForReflection
     public record StatusCount(String status, long count) {
     }
 
+    @RegisterForReflection
     public record CategoryCount(String categoryName, long count) {
     }
 
+    @RegisterForReflection
     public record CompanyCount(String companyName, long count) {
     }
 
+    @RegisterForReflection
     public record TimelineRow(Long ticketId, LocalDateTime firstAt) {
     }
 

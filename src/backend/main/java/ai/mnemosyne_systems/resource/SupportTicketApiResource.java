@@ -24,6 +24,7 @@ import ai.mnemosyne_systems.service.TicketBootstrapService;
 import ai.mnemosyne_systems.service.TicketCustomFieldService;
 import ai.mnemosyne_systems.service.UserAvailabilityService;
 import ai.mnemosyne_systems.util.CurrentUser;
+import io.quarkus.runtime.annotations.RegisterForReflection;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
@@ -487,23 +488,28 @@ public class SupportTicketApiResource {
         };
     }
 
+    @RegisterForReflection
     public record SupportTicketListResponse(String view, String title, int assignedCount, int openCount,
             String createPath, String searchTerm, List<SupportTicketSummary> items, int page, int pageSize,
             int totalItems, int totalPages) {
     }
 
+    @RegisterForReflection
     public record TicketSuggestionResponse(List<TicketSuggestion> items) {
     }
 
+    @RegisterForReflection
     public record TicketSuggestion(Long id, String name, String title, String detailPath) {
     }
 
+    @RegisterForReflection
     public record SupportTicketSummary(Long id, String name, String title, String status, String messageDateLabel,
             String messageDateSortKey, String messageDirectionArrow, String slaColor, String categoryName,
             UserReference supportUser, Long companyId, String companyName, String entitlementName, String levelName,
             String affectsVersionName, String resolvedVersionName, String detailPath, String companyPath) {
     }
 
+    @RegisterForReflection
     public record SupportTicketBootstrapResponse(int assignedCount, int openCount, Long selectedCompanyId,
             String ticketName, String title, List<CompanyOption> companies, List<EntitlementOption> companyEntitlements,
             Long selectedCompanyEntitlementId, List<CategoryOption> categories, Long defaultCategoryId,
@@ -511,36 +517,46 @@ public class SupportTicketApiResource {
             List<TicketCustomFieldService.CustomFieldView> customFields) {
     }
 
+    @RegisterForReflection
     public record RedirectResponse(String redirectTo) {
     }
 
+    @RegisterForReflection
     public record CompanyOption(Long id, String name) {
     }
 
+    @RegisterForReflection
     public record EntitlementOption(Long id, String name, String levelName) {
     }
 
+    @RegisterForReflection
     public record CategoryOption(Long id, String name) {
     }
 
+    @RegisterForReflection
     public record VersionOption(Long id, String name, String date) {
     }
 
+    @RegisterForReflection
     public record UserReference(Long id, String username, String displayName, String fullName, String email,
             String type, String countryName, String timezoneName, String logoBase64, String detailPath,
             boolean active) {
     }
 
+    @RegisterForReflection
     public record MessageEntry(Long id, String body, String dateLabel, String date, UserReference author,
             boolean isPublic, List<AttachmentEntry> attachments) {
     }
 
+    @RegisterForReflection
     public record EventEntry(Long id, String action, String dateLabel, UserReference user) {
     }
 
+    @RegisterForReflection
     public record AttachmentEntry(Long id, String name, String mimeType, String sizeLabel, String downloadPath) {
     }
 
+    @RegisterForReflection
     public record SupportTicketDetailResponse(Long id, String name, String title, String displayStatus,
             int assignedCount, int openCount, Long companyId, String companyName, Long categoryId, String categoryName,
             Long companyEntitlementId, String entitlementName, String levelName, String externalIssueLink,

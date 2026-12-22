@@ -8,6 +8,7 @@
 
 package ai.mnemosyne_systems.resource;
 
+import io.quarkus.runtime.annotations.RegisterForReflection;
 import io.smallrye.common.annotation.Blocking;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.NotFoundException;
@@ -35,9 +36,11 @@ public class ManualApiResource {
             "60-import", "70-dev", "71-git", "72-architecture", "73-building", "96-sponsors", "97-acknowledgement",
             "98-licenses", "99-references");
 
+    @RegisterForReflection
     record ChapterSummary(String slug, String title) {
     }
 
+    @RegisterForReflection
     record ChaptersResponse(List<ChapterSummary> chapters) {
     }
 
