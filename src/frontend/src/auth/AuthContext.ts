@@ -7,16 +7,14 @@
  */
 
 import { createContext } from "react";
-import keycloak from "./keycloak";
+import type Keycloak from "keycloak-js";
 
 export interface AuthContextType {
-  keycloak: typeof keycloak;
+  keycloak: Keycloak;
   authenticated: boolean;
   initialized: boolean;
 }
 
-export const AuthContext = createContext<AuthContextType>({
-  keycloak,
-  authenticated: false,
-  initialized: false,
-});
+export const AuthContext = createContext<AuthContextType | undefined>(
+  undefined,
+);
