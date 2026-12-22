@@ -141,7 +141,7 @@ export default function LoginPage({ sessionState }: SessionPageProps) {
                     Password
                   </FieldLabel>
                   <a
-                    href={resetPasswordUrl()}
+                    href={resetPasswordUrl(keycloak)}
                     className="text-sm font-medium text-primary hover:underline"
                   >
                     Forgot your password?

@@ -14,9 +14,10 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "fix": "prettier --write . && eslint . --fix",
-    "check": "npm run test:references && npm run lint && npm run typecheck && prettier --check .",
+    "check": "npm run test:references && npm run test:runtime-config && npm run lint && npm run typecheck && prettier --check .",
     "prepare": "cd ../.. && husky",
-    "test:references": "node --test tests/ticket-references.test.mjs"
+    "test:references": "node --test tests/ticket-references.test.mjs",
+    "test:runtime-config": "node --test tests/runtime-config.test.mjs"
   },
   "lint-staged": {
     "src/**/*.{ts,tsx}": [

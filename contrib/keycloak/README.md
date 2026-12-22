@@ -116,18 +116,9 @@ quarkus.oidc.application-type=service
 quarkus.oidc.roles.role-claim-path=realm_access/roles
 ```
 
-### 3. Frontend Client Configuration (`src/frontend/src/auth/keycloak.ts`)
-```typescript
-const keycloak = new Keycloak({
-  url: import.meta.env.VITE_KEYCLOAK_URL || "http://localhost:8180",
-  realm: import.meta.env.VITE_KEYCLOAK_REALM || "billetsys",
-  clientId: import.meta.env.VITE_KEYCLOAK_CLIENT_ID || "billetsys-frontend",
-});
-```
+### 3. Frontend Client Configuration
 
-The defaults match the local setup above, so no extra configuration is needed
-locally. For any other Keycloak server, copy the template and adjust it —
-Vite loads it automatically on `npm run dev` / build:
+The frontend gets its Keycloak settings from the backend's public `/api/public/frontend-config` endpoint, which uses `KEYCLOAK_SERVER_URL`, `KEYCLOAK_REALM_NAME`, and `KEYCLOAK_FRONTEND_CLIENT_ID` from `.env-keycloak`. The defaults match the local setup above, so no extra configuration is needed locally. `src/frontend/.env` with `VITE_KEYCLOAK_*` is only a development fallback when the Vite dev server cannot reach the backend config endpoint:
 
 ```bash
 cp src/frontend/.env.example src/frontend/.env
