@@ -14,10 +14,12 @@ type JsonResult<T> = { data: T } | { unauthorized: true } | { forbidden: true };
 
 interface JsonSnapshot<T> extends AsyncState<T> {
   url: string | null;
+  resetKey?: string | number;
 }
 
-interface UseJsonOptions {
+export interface UseJsonOptions {
   keepPreviousData?: boolean;
+  resetKey?: string | number;
 }
 
 function emptyState<T>(): AsyncState<T> {
@@ -42,12 +44,50 @@ function loadingState<T>(): AsyncState<T> {
   };
 }
 
+export function resolvePendingJsonState<T>(
+  snapshot: JsonSnapshot<T>,
+  options: UseJsonOptions,
+): AsyncState<T> {
+  if (
+    options.keepPreviousData &&
+    snapshot.data !== null &&
+    snapshot.resetKey === options.resetKey
+  ) {
+    return { ...loadingState<T>(), data: snapshot.data };
+  }
+  return loadingState<T>();
+}
+
+export function resolveFailedJsonState<T>(
+  snapshot: JsonSnapshot<T>,
+  url: string,
+  message: string,
+  options: UseJsonOptions,
+): JsonSnapshot<T> {
+  const preserveData =
+    options.keepPreviousData &&
+    snapshot.data !== null &&
+    snapshot.resetKey === options.resetKey;
+  return {
+    url,
+    resetKey: options.resetKey,
+    loading: false,
+    error: message,
+    unauthorized: false,
+    forbidden: false,
+    empty: false,
+    data: preserveData ? snapshot.data : null,
+  };
+}
+
 export default function useJson<T>(
   url: string | null,
   options: UseJsonOptions = {},
 ): AsyncState<T> {
+  const { keepPreviousData = false, resetKey } = options;
   const [state, setState] = useState<JsonSnapshot<T>>({
     url: null,
+    resetKey,
     ...emptyState<T>(),
   });
 
@@ -88,6 +128,7 @@ export default function useJson<T>(
         if ("unauthorized" in result) {
           setState({
             url,
+            resetKey,
             loading: false,
             error: "",
             unauthorized: true,
@@ -100,6 +141,7 @@ export default function useJson<T>(
         if ("forbidden" in result) {
           setState({
             url,
+            resetKey,
             loading: false,
             error: "",
             unauthorized: false,
@@ -113,6 +155,7 @@ export default function useJson<T>(
         const isEmptyList = Array.isArray(items) && items.length === 0;
         setState({
           url,
+          resetKey,
           loading: false,
           error: "",
           unauthorized: false,
@@ -127,32 +170,26 @@ export default function useJson<T>(
             error instanceof Error
               ? error.message
               : i18n.t("Unable to load {{url}}", { url });
-          setState({
-            url,
-            loading: false,
-            error: message,
-            unauthorized: false,
-            forbidden: false,
-            empty: false,
-            data: null,
-          });
+          setState((current) =>
+            resolveFailedJsonState(current, url, message, {
+              keepPreviousData,
+              resetKey,
+            }),
+          );
         }
       });
 
     return () => {
       active = false;
     };
-  }, [url]);
+  }, [url, keepPreviousData, resetKey]);
 
   if (!url) {
     return emptyState<T>();
   }
 
-  if (state.url !== url) {
-    if (options.keepPreviousData && state.data) {
-      return { ...loadingState<T>(), data: state.data };
-    }
-    return loadingState<T>();
+  if (state.url !== url || state.resetKey !== resetKey) {
+    return resolvePendingJsonState(state, { keepPreviousData, resetKey });
   }
 
   return state;
