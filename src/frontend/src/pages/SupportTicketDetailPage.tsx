@@ -13,6 +13,7 @@ import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { toast } from "sonner";
 import { TicketReference } from "../components/tickets/OptionalTicketReferences";
+import OranguAssistant from "../components/common/OranguAssistant";
 import DataState from "../components/common/DataState";
 import PageHeader from "../components/layout/PageHeader";
 import MarkdownContent from "../components/markdown/MarkdownContent";
@@ -766,6 +767,7 @@ export default function SupportTicketDetailPage({
           <div className="space-y-8">
             <PageHeader
               title={ticketHeading}
+              actions={<OranguAssistant key={ticket.id} ticketId={ticket.id} />}
               subtitle={
                 showSummaryField ? ticket.title || formState.title : undefined
               }
