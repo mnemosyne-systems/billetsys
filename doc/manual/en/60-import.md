@@ -4,7 +4,7 @@
 
 Billetsys includes a ticket import flow for bringing tickets into the system from external sources.
 
-The first implementation focuses on CSV import, and Bugzilla CSV exports are also supported. The import framework is designed so that additional adapters can be added later for systems such as Jira without changing the core ticket creation workflow.
+Billetsys imports its own CSV format and CSV exports from Bugzilla and Jira. Each format uses the same ticket creation workflow.
 
 ## Purpose
 
@@ -228,8 +228,21 @@ Resolution: FIXED
 * Custom statuses that mean closed need to be changed before the import
 * Duplicate detection uses `source_system` and `source_key`, as for CSV imports
 
+## Jira
+
+In Jira, export the work items as UTF-8 CSV using [Export CSV (all fields)](https://support.atlassian.com/jira/kb/how-to-export-issues-from-jira-cloud-in-csv-format).
+In billetsys, select **Jira** on the import page, choose an existing company and one of its entitlements, and upload the file. The selected destination applies to every row. Use separate files for different destinations.
+
+| Jira CSV column | billetsys mapping |
+| --- | --- |
+| `Issue key` or `Work item key` | Import key. Re-imports of the same key are skipped, including when the letter case differs. Use one Jira site per billetsys installation to avoid key collisions between sites. |
+| `Summary` | Ticket title. |
+| `Issue Type` or `Work item type` | Bug → Bug, Feature/New Feature → Feature, Task/Story → Question. Other types use the default category. |
+| `Status` | Done/Closed/Resolved → Closed, In Progress → In Progress. Other statuses import as Open. The original status is recorded in the initial message. |
+| `Description` (optional) | Initial message, alongside the Jira key, issue type, and original status. |
+
+The export must include the four required English headers. Billetsys assigns the importing account as requester and uses the import time. Jira comments, attachments, user assignments, and other fields are outside the first version.
+
 ## Future adapters
 
-The import structure is designed so that new adapters can emit the same normalized ticket import rows used by the CSV source. The Bugzilla source works this way.
-
-That means future support for Jira can be added as a new import source while reusing the same validation, ticket creation, duplicate handling, and result reporting pipeline.
+The Bugzilla and Jira adapters emit the same normalized rows as the billetsys CSV source. New adapters can reuse that validation, ticket creation, duplicate handling, and result reporting pipeline.

@@ -115,13 +115,14 @@ export default function TicketImportPage() {
     (format) => format.id === formatId,
   );
   const isBugzilla = selectedFormat?.id === "bugzilla";
+  const isJira = selectedFormat?.id === "jira";
+  const requiresDestination = isBugzilla || isJira;
   const effectiveTimezone = timezone || bootstrap?.defaultTimezone || "UTC";
 
   const canSubmit =
     !!file &&
     !submitting &&
-    (!isBugzilla ||
-      (!!companyId && !!companyEntitlementId && !!effectiveTimezone));
+    (!requiresDestination || (!!companyId && !!companyEntitlementId));
 
   const changeFormat = (value: string) => {
     setFormatId(value);
@@ -143,10 +144,14 @@ export default function TicketImportPage() {
     setSubmitting(true);
     try {
       const entries: FormEntries = [["file", file]];
-      if (isBugzilla) {
+      if (requiresDestination) {
         entries.push(
           ["companyId", companyId],
           ["companyEntitlementId", companyEntitlementId],
+        );
+      }
+      if (isBugzilla) {
+        entries.push(
           ["timezone", effectiveTimezone],
           ["baseUrl", baseUrl.trim()],
         );
@@ -210,7 +215,7 @@ export default function TicketImportPage() {
                   </Select>
                 </Field>
 
-                {isBugzilla && (
+                {requiresDestination && (
                   <div className="grid gap-4 sm:grid-cols-2">
                     <Field>
                       <FieldLabel>
@@ -267,36 +272,42 @@ export default function TicketImportPage() {
                         </p>
                       ) : null}
                     </Field>
-                    <Field>
-                      <FieldLabel>
-                        <TranslatedText text="Time zone" />
-                      </FieldLabel>
-                      <Select
-                        value={effectiveTimezone}
-                        onValueChange={setTimezone}
-                      >
-                        <SelectTrigger className="w-full">
-                          <SelectValue placeholder={t("Select a time zone")} />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {(bootstrap?.timezones || []).map((zone) => (
-                            <SelectItem key={zone} value={zone}>
-                              {zone}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </Field>
-                    <Field>
-                      <FieldLabel>
-                        <TranslatedText text="Bugzilla URL" />
-                      </FieldLabel>
-                      <Input
-                        value={baseUrl}
-                        onChange={(event) => setBaseUrl(event.target.value)}
-                        placeholder="https://bugzilla.example.com"
-                      />
-                    </Field>
+                    {isBugzilla && (
+                      <>
+                        <Field>
+                          <FieldLabel>
+                            <TranslatedText text="Time zone" />
+                          </FieldLabel>
+                          <Select
+                            value={effectiveTimezone}
+                            onValueChange={setTimezone}
+                          >
+                            <SelectTrigger className="w-full">
+                              <SelectValue
+                                placeholder={t("Select a time zone")}
+                              />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {(bootstrap?.timezones || []).map((zone) => (
+                                <SelectItem key={zone} value={zone}>
+                                  {zone}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </Field>
+                        <Field>
+                          <FieldLabel>
+                            <TranslatedText text="Bugzilla URL" />
+                          </FieldLabel>
+                          <Input
+                            value={baseUrl}
+                            onChange={(event) => setBaseUrl(event.target.value)}
+                            placeholder="https://bugzilla.example.com"
+                          />
+                        </Field>
+                      </>
+                    )}
                   </div>
                 )}
 
@@ -381,6 +392,11 @@ export default function TicketImportPage() {
                         <TranslatedText text="Descriptions, comments and attachments are not imported." />
                       </p>
                     </div>
+                  )}
+                  {isJira && (
+                    <p className="border-t pt-4 leading-6 text-muted-foreground">
+                      <TranslatedText text="Select a company and entitlement for the whole file. Jira Task and Story items import as Question tickets." />
+                    </p>
                   )}
                 </CardContent>
               </Card>

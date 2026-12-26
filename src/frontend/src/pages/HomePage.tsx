@@ -233,7 +233,7 @@ export default function HomePage({ sessionState }: SessionPageProps) {
               </div>
 
               <p className="line-clamp-2 text-sm leading-6 text-muted-foreground">
-                <TranslatedText text="CSV or Bugzilla" />
+                <TranslatedText text="CSV, Bugzilla, or Jira" />
               </p>
             </div>
           </SmartLink>
