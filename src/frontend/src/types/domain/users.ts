@@ -55,6 +55,9 @@ export interface OwnerCompany extends NamedEntity {
   use24HourClock?: boolean;
   ticketAutoCloseDays?: number;
   ticketGroupingEscalate?: boolean;
+  engineeringEmail?: string;
+  autoEscalate?: boolean;
+  autoEscalateHours?: number;
   adminRoleIcon?: string;
   supportRoleIcon?: string;
   superuserRoleIcon?: string;
@@ -117,6 +120,7 @@ export interface DirectoryUserBootstrap {
     type?: string;
     companyId?: Id;
     active?: boolean;
+    supportTiers?: number[];
   };
   countries?: CountryOption[];
   timezones?: TimezoneOption[];

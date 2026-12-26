@@ -46,6 +46,10 @@ erDiagram
         STRING buttons_color
         BOOLEAN use_24_hour_clock
         INT ticket_auto_close_days
+        STRING engineering_email
+        BOOLEAN auto_escalate
+        INT auto_escalate_hours
+        TIMESTAMP auto_escalate_since
         STRING singleton_key
         BIGINT company_id FK
     }
@@ -66,11 +70,29 @@ erDiagram
         BIGINT timezone_id FK
     }
 
+    USER_SUPPORT_TIER {
+        BIGINT user_id PK, FK
+        INT tier PK
+    }
+
+    TICKET_ESCALATION {
+        BIGINT id PK
+        BIGINT ticket_id FK
+        INT from_tier
+        INT to_tier
+        BIGINT from_user_id
+        BIGINT to_user_id
+        BIGINT actor_id
+        BOOLEAN automatic
+        TIMESTAMP created_at
+    }
+
     TICKET {
         BIGINT id PK
         STRING name
         STRING title
         STRING status
+        INT support_tier
         INT rating
         STRING rating_comment
         DATETIME resolved_at
@@ -179,6 +201,8 @@ erDiagram
     COMPANY ||--o{ COMPANY_ENTITLEMENT : has
     USER ||--o{ TICKET : requests
     TICKET ||--o{ MESSAGE : has
+    TICKET ||--o{ TICKET_ESCALATION : has
+    USER ||--o{ USER_SUPPORT_TIER : has
     TICKET }o--o{ USER : "support assigned"
     TICKET }o--o{ USER : "tam assigned"
     MESSAGE ||--o{ ATTACHMENT : has

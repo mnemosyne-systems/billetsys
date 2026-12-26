@@ -31,6 +31,9 @@ public class EventConstants {
     public static final long TICKET_PARTICIPANT_REMOVED = 15L;
     public static final long TICKET_ESCALATED = 16L;
     public static final long TICKET_GROUPED = 17L;
+    public static final long TICKET_TIER_ESCALATED = 18L;
+    public static final long TICKET_TIER_DEESCALATED = 19L;
+    public static final long TICKET_ENGINEERING_NOTIFIED = 20L;
 
     // Entity lifecycle events. The event key is the primary key of the named entity.
     public static final long ARTICLE_CREATED = 100L;

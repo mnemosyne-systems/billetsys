@@ -9,7 +9,9 @@
 package ai.mnemosyne_systems.model;
 
 import io.quarkus.hibernate.orm.panache.PanacheEntityBase;
+import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
+import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -18,7 +20,9 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
+import java.util.HashSet;
 import java.util.Locale;
+import java.util.Set;
 
 @Entity
 @Table(name = "users", uniqueConstraints = @UniqueConstraint(name = "uk_users_email", columnNames = "email"))
@@ -31,6 +35,9 @@ public class User extends PanacheEntityBase {
     public static final String TYPE_SUPERUSER = "superuser";
     public static final String TYPE_EXTERNAL = "external";
     public static final String TYPE_PARTICIPANT = "participant";
+
+    public static final int MIN_SUPPORT_TIER = 1;
+    public static final int MAX_SUPPORT_TIER = 3;
 
     public static final String DISABLED_PASSWORD_HASH = "$2a$10$DISABLEDACCOUNTDISABLEDACCOUNTDISABLEDACCOUNTDISABLED";
 
@@ -87,6 +94,16 @@ public class User extends PanacheEntityBase {
 
     @Column(name = "active", nullable = false, columnDefinition = "boolean default true")
     public boolean active = true;
+
+    @ElementCollection
+    @CollectionTable(name = "user_support_tiers", joinColumns = @JoinColumn(name = "user_id"))
+    @Column(name = "tier", nullable = false)
+    public Set<Integer> supportTiers = new HashSet<>();
+
+    /** Support people without any tier work at the first one. */
+    public boolean hasSupportTier(int tier) {
+        return supportTiers.isEmpty() ? tier == MIN_SUPPORT_TIER : supportTiers.contains(tier);
+    }
 
     public static boolean usernameExists(String username) {
         if (username == null || username.isBlank()) {

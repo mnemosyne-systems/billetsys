@@ -30,6 +30,7 @@ import type {
 } from "../types/domain";
 import type { DirectoryUserFormState } from "../utils/forms";
 import { Button } from "../components/ui/button";
+import { Checkbox } from "../components/ui/checkbox";
 import { Switch } from "../components/ui/switch";
 import {
   AlertDialog,
@@ -64,6 +65,8 @@ interface UserTypeOption {
   value?: string;
   label?: string;
 }
+
+const SUPPORT_TIERS = [1, 2, 3];
 
 const UNASSIGNED_COMPANY_VALUE = "__unassigned__";
 
@@ -101,6 +104,8 @@ export default function DirectoryUserFormPage({
   const [formState, setFormState] = useState<DirectoryUserFormState | null>(
     null,
   );
+  const showSupportTiers =
+    allowUnassignedCompany && formState?.type === "support";
   const [saveState, setSaveState] = useState({ saving: false, error: "" });
   const submissionGuard = useSubmissionGuard();
   const selectedCountryId = formState?.countryId || "";
@@ -213,6 +218,14 @@ export default function DirectoryUserFormPage({
           ["type", formState.type],
           ["companyId", formState.companyId],
           ["password", formState.password],
+          ...(showSupportTiers
+            ? [
+                ["supportTiers", formState.supportTiers] as [
+                  string,
+                  FormEntryValue,
+                ],
+              ]
+            : []),
           ...(showActiveField
             ? [["active", formState.active] as [string, FormEntryValue]]
             : []),
@@ -513,6 +526,36 @@ export default function DirectoryUserFormPage({
                     </SelectContent>
                   </Select>
                 </Field>
+                {showSupportTiers && (
+                  <Field>
+                    <FieldLabel className="text-[var(--color-header-bg)]">
+                      Support tiers
+                    </FieldLabel>
+                    <div className="flex h-9 items-center gap-6">
+                      {SUPPORT_TIERS.map((tier) => (
+                        <label
+                          key={tier}
+                          className="flex items-center gap-2 text-sm"
+                        >
+                          <Checkbox
+                            checked={formState.supportTiers.includes(tier)}
+                            onCheckedChange={(checked) =>
+                              updateFormState(
+                                "supportTiers",
+                                checked === true
+                                  ? [...formState.supportTiers, tier]
+                                  : formState.supportTiers.filter(
+                                      (existing) => existing !== tier,
+                                    ),
+                              )
+                            }
+                          />
+                          Tier {tier}
+                        </label>
+                      ))}
+                    </div>
+                  </Field>
+                )}
                 {showActiveField && (
                   <Field>
                     <FieldLabel className="text-[var(--color-header-bg)]">

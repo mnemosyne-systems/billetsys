@@ -29,6 +29,7 @@ The reporting functionality is organized around visual summaries of ticket data.
 * Resolution time (minimum, average, maximum)
 * Pickup time (minimum, average, maximum)
 * Resolution distribution (histogram by duration)
+* Escalations and the time to escalation (minimum, average, maximum)
 
 These views help turn ticket data into operational insight.
 
@@ -90,6 +91,14 @@ For each category the report shows the minimum, average, and maximum resolution 
 Only tickets with status Closed are included. Tickets with other statuses are not counted yet because they have not been resolved.
 
 Like the other reports, resolution time is available to roles with oversight responsibilities (admin, TAM, and superuser), each seeing the scope that matches their responsibility.
+
+## Escalations
+
+The escalations report counts how often tickets moved between the support tiers, including escalations to Engineering and de-escalations.
+
+The time to escalation report shows the minimum, average, and maximum time in hours that tickets spent at a tier before they were escalated. For the first escalation the time is measured from ticket creation, and after that from the previous tier change.
+
+Both reports are available to admin and TAM users, for all companies or for a single company.
 
 ## Export
 

@@ -352,6 +352,38 @@ public class PdfService {
             }
             document.add(Chunk.NEWLINE);
 
+            // Escalations
+            if (data.escalations != null) {
+                document.add(new Paragraph("Escalations", sectionFont));
+                document.add(Chunk.NEWLINE);
+                addChartImage(document, chartImages, "escalationChart");
+                addChartImage(document, chartImages, "escalationTimeChart");
+                if (data.escalations.isEmpty()) {
+                    document.add(new Paragraph("No data available", normalFont));
+                } else {
+                    PdfPTable escalationTable = new PdfPTable(5);
+                    escalationTable.setWidthPercentage(100);
+                    escalationTable.addCell(createCell("Escalation", red, Color.WHITE));
+                    escalationTable.addCell(createCell("Count", red, Color.WHITE));
+                    escalationTable.addCell(createCell("Min. Hours", red, Color.WHITE));
+                    escalationTable.addCell(createCell("Avg. Hours", red, Color.WHITE));
+                    escalationTable.addCell(createCell("Max. Hours", red, Color.WHITE));
+                    for (Map.Entry<String, Long> entry : data.escalations.entrySet()) {
+                        TimeStat time = data.escalationTimeStats.get(entry.getKey());
+                        escalationTable.addCell(new Phrase(entry.getKey(), normalFont));
+                        escalationTable.addCell(new Phrase(String.valueOf(entry.getValue()), normalFont));
+                        escalationTable
+                                .addCell(new Phrase(time == null ? "-" : String.valueOf(time.min()), normalFont));
+                        escalationTable
+                                .addCell(new Phrase(time == null ? "-" : String.valueOf(time.avg()), normalFont));
+                        escalationTable
+                                .addCell(new Phrase(time == null ? "-" : String.valueOf(time.max()), normalFont));
+                    }
+                    document.add(escalationTable);
+                }
+                document.add(Chunk.NEWLINE);
+            }
+
             document.close();
             return outputStream.toByteArray();
         } catch (IOException e) {

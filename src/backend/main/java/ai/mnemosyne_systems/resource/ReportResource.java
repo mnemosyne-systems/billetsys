@@ -78,7 +78,9 @@ public class ReportResource {
             @FormParam("companyChart") String companyChart, @FormParam("timeChart") String timeChart,
             @FormParam("responseTimeChart") String responseTimeChart,
             @FormParam("resolutionTimeChart") String resolutionTimeChart,
-            @FormParam("pickupTimeChart") String pickupTimeChart, @FormParam("histogramChart") String histogramChart) {
+            @FormParam("pickupTimeChart") String pickupTimeChart, @FormParam("histogramChart") String histogramChart,
+            @FormParam("escalationChart") String escalationChart,
+            @FormParam("escalationTimeChart") String escalationTimeChart) {
         Company selectedCompany = companyId != null ? Company.findById(companyId) : null;
         String safePeriod = period == null || period.isBlank() ? "all" : period.toLowerCase();
         String scope = selectedCompany != null ? ReportService.companyScope(selectedCompany.id)
@@ -87,6 +89,8 @@ public class ReportResource {
         String companyName = selectedCompany == null ? "All" : selectedCompany.name;
         Map<String, String> chartImages = buildChartImages(statusChart, categoryChart, companyChart, timeChart,
                 responseTimeChart, resolutionTimeChart, pickupTimeChart, histogramChart);
+        chartImages.put("escalationChart", escalationChart);
+        chartImages.put("escalationTimeChart", escalationTimeChart);
         byte[] pdf = pdfService.generateReportPdf(data, companyName, safePeriod, selectedCompany == null, chartImages);
         String filename = "report-" + companyName.toLowerCase().replace(" ", "-") + ".pdf";
         return Response.ok(pdf).header("Content-Disposition", "attachment; filename=\"" + filename + "\"").build();
@@ -102,7 +106,9 @@ public class ReportResource {
             @FormParam("companyChart") String companyChart, @FormParam("timeChart") String timeChart,
             @FormParam("responseTimeChart") String responseTimeChart,
             @FormParam("resolutionTimeChart") String resolutionTimeChart,
-            @FormParam("pickupTimeChart") String pickupTimeChart, @FormParam("histogramChart") String histogramChart) {
+            @FormParam("pickupTimeChart") String pickupTimeChart, @FormParam("histogramChart") String histogramChart,
+            @FormParam("escalationChart") String escalationChart,
+            @FormParam("escalationTimeChart") String escalationTimeChart) {
         User user = currentUser.get();
         List<Company> tamCompanies = Company.list(
                 "select distinct c from Company c join c.users u where u = ?1 and exists (select t from Ticket t where t.company = c) order by c.name",
@@ -118,6 +124,8 @@ public class ReportResource {
         String companyName = selectedCompany != null ? selectedCompany.name : "All";
         Map<String, String> chartImages = buildChartImages(statusChart, categoryChart, null, timeChart,
                 responseTimeChart, resolutionTimeChart, pickupTimeChart, histogramChart);
+        chartImages.put("escalationChart", escalationChart);
+        chartImages.put("escalationTimeChart", escalationTimeChart);
         byte[] pdf = pdfService.generateReportPdf(data, companyName, safePeriod, false, chartImages);
         String filename = "report-" + companyName.toLowerCase().replace(" ", "-") + ".pdf";
         return Response.ok(pdf).header("Content-Disposition", "attachment; filename=\"" + filename + "\"").build();

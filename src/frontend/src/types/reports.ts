@@ -44,4 +44,7 @@ export interface ReportData {
   resolutionTime?: ReportStatPoint[];
   pickupTime?: ReportStatPoint[];
   histogram?: ReportHistogramBucket[];
+  showEscalations?: boolean;
+  escalations?: ReportChartPoint[];
+  escalationTime?: ReportStatPoint[];
 }

@@ -30,6 +30,8 @@ Admins manage the organizational model of the system. This includes creating and
 
 This is important because ticket visibility, responsibility, and coordination all depend on correct company and user data.
 
+For support users, admins select the support tiers (1 to 3) on the user form. A support user without a tier works at tier 1.
+
 ## Service structure
 
 Admins also maintain the support structure behind the ticketing process. Categories, entitlement information, and levels help define how tickets are classified and how service expectations are represented in the system.
@@ -37,6 +39,16 @@ Admins also maintain the support structure behind the ticketing process. Categor
 Admins also maintain installation branding. The Installation entity stores the shared logo, optional login background image, a header clock format toggle (12-hour or 24-hour), and three dedicated branding colors for Header/Footer, Headers, and Buttons so the same branding can be shown consistently across the application.
 
 The branding controls are available on the Owner edit screen. Between the Background and Colors sections, admins can use the slider-style clock toggle to decide whether the header clock is shown as `2:43pm` or `14:43` throughout the application.
+
+### Ticket escalation
+
+The Owner edit screen has the settings for ticket escalation:
+
+* **Engineering email** receives an email when a ticket is escalated from tier 3. Without it, tickets cannot be escalated from tier 3
+* **Auto-escalate** escalates tickets that have been at a tier for too long. It is off by default
+* **Hours at a tier** is the time before a ticket is escalated automatically. The default is 24 hours
+
+Tickets are checked every 15 minutes. Tickets that are resolved, closed, or waiting for external feedback are skipped. Time before auto-escalate was enabled does not count.
 
 ### Role Badges and Colors
 

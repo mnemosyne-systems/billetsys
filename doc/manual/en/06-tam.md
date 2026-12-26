@@ -23,6 +23,7 @@ A TAM can participate actively in ticket handling by:
 * Opening ticket details
 * Replying in message threads
 * Following status progress from open work to completed work
+* Escalating and de-escalating tickets between the support tiers, as described in the **Support** chapter
 
 This supports a more hands-on account management workflow where the TAM can help keep issues moving and communicate clearly with both customer contacts and support staff.
 

@@ -16,6 +16,7 @@ import ai.mnemosyne_systems.model.Installation;
 import ai.mnemosyne_systems.model.Timezone;
 import ai.mnemosyne_systems.model.User;
 import ai.mnemosyne_systems.util.AuthHelper;
+import ai.mnemosyne_systems.service.TicketAutoEscalateService;
 import io.smallrye.common.annotation.Blocking;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
@@ -85,6 +86,13 @@ public class OwnerApiResource {
         installation.use24HourClock = Boolean.TRUE.equals(request.use24HourClock());
         installation.ticketAutoCloseDays = OwnerResource.clampAutoCloseDays(request.ticketAutoCloseDays());
         installation.ticketGroupingEscalate = Boolean.TRUE.equals(request.ticketGroupingEscalate());
+        installation.engineeringEmail = normalizeEmail(request.engineeringEmail());
+        boolean autoEscalate = Boolean.TRUE.equals(request.autoEscalate());
+        if (autoEscalate && !Boolean.TRUE.equals(installation.autoEscalate)) {
+            installation.autoEscalateSince = java.time.LocalDateTime.now();
+        }
+        installation.autoEscalate = autoEscalate;
+        installation.autoEscalateHours = clampAutoEscalateHours(request.autoEscalateHours());
         installation.adminRoleIcon = trimToNull(request.adminRoleIcon());
         installation.supportRoleIcon = trimToNull(request.supportRoleIcon());
         installation.superuserRoleIcon = trimToNull(request.superuserRoleIcon());
@@ -144,9 +152,10 @@ public class OwnerApiResource {
                 Boolean.TRUE.equals(installation.use24HourClock), company.timezone == null ? null : company.timezone.id,
                 company.timezone == null ? null : company.timezone.name,
                 installation.ticketAutoCloseDays != null ? installation.ticketAutoCloseDays : 7,
-                Boolean.TRUE.equals(installation.ticketGroupingEscalate), installation.adminRoleIcon,
-                installation.supportRoleIcon, installation.superuserRoleIcon, installation.tamRoleIcon,
-                installation.userRoleIcon, installation.externalRoleIcon,
+                Boolean.TRUE.equals(installation.ticketGroupingEscalate), installation.engineeringEmail,
+                Boolean.TRUE.equals(installation.autoEscalate), clampAutoEscalateHours(installation.autoEscalateHours),
+                installation.adminRoleIcon, installation.supportRoleIcon, installation.superuserRoleIcon,
+                installation.tamRoleIcon, installation.userRoleIcon, installation.externalRoleIcon,
                 BrandingProvider.normalizeRoleColor(installation.adminRoleColor),
                 BrandingProvider.normalizeRoleColor(installation.supportRoleColor),
                 BrandingProvider.normalizeRoleColor(installation.superuserRoleColor),
@@ -160,6 +169,20 @@ public class OwnerApiResource {
         return new UserSummary(user.id, user.name, user.getDisplayName(), user.email, "/user/" + user.id);
     }
 
+    private static int clampAutoEscalateHours(Integer value) {
+        return value == null ? TicketAutoEscalateService.DEFAULT_AUTO_ESCALATE_HOURS
+                : Math.max(1, Math.min(8760, value));
+    }
+
+    private String normalizeEmail(String value) {
+        String email = trimToNull(value);
+        if (email != null && !email.matches("[^@\\s]+@[^@\\s]+")) {
+            throw new WebApplicationException(Response.status(Response.Status.BAD_REQUEST).type(MediaType.TEXT_PLAIN)
+                    .entity("Engineering email is not valid").build());
+        }
+        return email;
+    }
+
     private String trimToNull(String value) {
         if (value == null || value.isBlank()) {
             return null;
@@ -171,12 +194,12 @@ public class OwnerApiResource {
             String zip, String phoneNumber, Long countryId, String countryName, String logoBase64,
             String backgroundBase64, String headerFooterColor, String headersColor, String buttonsColor,
             boolean use24HourClock, Long timezoneId, String timezoneName, int ticketAutoCloseDays,
-            boolean ticketGroupingEscalate, String adminRoleIcon, String supportRoleIcon, String superuserRoleIcon,
-            String tamRoleIcon, String userRoleIcon, String externalRoleIcon, String adminRoleColor,
-            String supportRoleColor, String superuserRoleColor, String tamRoleColor, String userRoleColor,
-            String externalRoleColor, List<UserSummary> supportUsers, List<UserSummary> tamUsers,
-            List<UserSummary> supportOptions, List<UserSummary> tamOptions, List<CountryOption> countries,
-            List<TimezoneOption> timezones) {
+            boolean ticketGroupingEscalate, String engineeringEmail, boolean autoEscalate, int autoEscalateHours,
+            String adminRoleIcon, String supportRoleIcon, String superuserRoleIcon, String tamRoleIcon,
+            String userRoleIcon, String externalRoleIcon, String adminRoleColor, String supportRoleColor,
+            String superuserRoleColor, String tamRoleColor, String userRoleColor, String externalRoleColor,
+            List<UserSummary> supportUsers, List<UserSummary> tamUsers, List<UserSummary> supportOptions,
+            List<UserSummary> tamOptions, List<CountryOption> countries, List<TimezoneOption> timezones) {
     }
 
     public record UserSummary(Long id, String username, String displayName, String email, String profilePath) {
@@ -191,9 +214,10 @@ public class OwnerApiResource {
     public record OwnerUpdateRequest(String name, String address1, String address2, String city, String state,
             String zip, String phoneNumber, Long countryId, Long timezoneId, List<Long> supportIds, List<Long> tamIds,
             String headerFooterColor, String headersColor, String buttonsColor, Boolean use24HourClock,
-            Integer ticketAutoCloseDays, Boolean ticketGroupingEscalate, String adminRoleIcon, String supportRoleIcon,
-            String superuserRoleIcon, String tamRoleIcon, String userRoleIcon, String externalRoleIcon,
-            String adminRoleColor, String supportRoleColor, String superuserRoleColor, String tamRoleColor,
-            String userRoleColor, String externalRoleColor, String logoBase64, String backgroundBase64) {
+            Integer ticketAutoCloseDays, Boolean ticketGroupingEscalate, String engineeringEmail, Boolean autoEscalate,
+            Integer autoEscalateHours, String adminRoleIcon, String supportRoleIcon, String superuserRoleIcon,
+            String tamRoleIcon, String userRoleIcon, String externalRoleIcon, String adminRoleColor,
+            String supportRoleColor, String superuserRoleColor, String tamRoleColor, String userRoleColor,
+            String externalRoleColor, String logoBase64, String backgroundBase64) {
     }
 }

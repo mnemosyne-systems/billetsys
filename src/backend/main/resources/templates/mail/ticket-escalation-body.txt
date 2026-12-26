@@ -1,0 +1,13 @@
+{headline}
+
+Ticket: {ticket.name}
+Title: {title}
+Company: {company}
+Category: {category}
+Level: {level}
+Actor: {actorName}
+{#if description != null}
+
+Description:
+{description}
+{/if}

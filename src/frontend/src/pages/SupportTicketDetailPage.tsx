@@ -82,6 +82,7 @@ import { Ratings } from "../components/ui/ratings";
 import { Card, CardContent } from "../components/ui/card";
 import { Alert, AlertDescription, AlertTitle } from "../components/ui/alert";
 import { CalendarOffIcon } from "lucide-react";
+import TicketEscalationField from "../components/tickets/TicketEscalationField";
 import AsciinemaPlayer from "../components/common/AsciinemaPlayer";
 
 interface SupportTicketDetailPageProps extends SessionPageProps {
@@ -450,6 +451,8 @@ export default function SupportTicketDetailPage({
   const canEditResolvedVersion = ticket?.editableResolvedVersion ?? true;
   const showLevelField =
     apiBase !== "/api/user/tickets" || sessionState.data?.role === "tam";
+  const showSupportTier =
+    sessionState.data?.role === "support" || sessionState.data?.role === "tam";
   const showExternalContributors =
     sessionState.data?.role === "support" || sessionState.data?.role === "tam";
   const showUserUsers =
@@ -943,7 +946,14 @@ export default function SupportTicketDetailPage({
                     </div>
                   )}
                 </Field>
-                {showLevelField ? (
+                {showSupportTier ? (
+                  <TicketEscalationField
+                    key={ticket.id}
+                    ticketId={ticket.id}
+                    refreshKey={refreshNonce}
+                    onChange={() => setRefreshNonce((current) => current + 1)}
+                  />
+                ) : showLevelField ? (
                   <div className="hidden md:block" aria-hidden="true" />
                 ) : null}
                 <Field>

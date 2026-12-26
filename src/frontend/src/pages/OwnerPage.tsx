@@ -66,6 +66,9 @@ interface OwnerFormState {
   use24HourClock: boolean;
   ticketAutoCloseDays: number;
   ticketGroupingEscalate: boolean;
+  engineeringEmail: string;
+  autoEscalate: boolean;
+  autoEscalateHours: string;
   adminRoleIcon: string;
   supportRoleIcon: string;
   superuserRoleIcon: string;
@@ -193,6 +196,85 @@ function TicketGroupingEscalateField({
         disabled={disabled}
         aria-label="Escalate grouped stack traces"
       />
+    </div>
+  );
+}
+
+interface EscalationSettings {
+  engineeringEmail: string;
+  autoEscalate: boolean;
+  autoEscalateHours: string;
+}
+
+function EscalationFields({
+  settings,
+  onChange,
+}: {
+  settings: EscalationSettings;
+  onChange?: (settings: Partial<EscalationSettings>) => void;
+}) {
+  return (
+    <div className="divide-y divide-border rounded-xl border border-border">
+      <div className="flex items-center justify-between gap-4 px-4 py-3">
+        <label
+          htmlFor="engineering-email"
+          className="text-sm font-semibold text-[var(--color-section-header)]"
+        >
+          Engineering email
+        </label>
+        {onChange ? (
+          <Input
+            id="engineering-email"
+            type="email"
+            value={settings.engineeringEmail}
+            onChange={(event) =>
+              onChange({ engineeringEmail: event.target.value })
+            }
+            className="max-w-sm"
+          />
+        ) : (
+          <span className="text-sm">{settings.engineeringEmail || "-"}</span>
+        )}
+      </div>
+      <div className="flex items-center justify-between gap-4 px-4 py-3">
+        <div className="text-sm font-semibold text-[var(--color-section-header)]">
+          Auto-escalate
+        </div>
+        <Switch
+          checked={settings.autoEscalate}
+          onCheckedChange={(checked) => onChange?.({ autoEscalate: checked })}
+          disabled={!onChange}
+          aria-label="Auto-escalate"
+        />
+      </div>
+      {settings.autoEscalate && (
+        <div className="flex items-center justify-between gap-4 px-4 py-3">
+          <label
+            htmlFor="auto-escalate-hours"
+            className="text-sm font-semibold text-[var(--color-section-header)]"
+          >
+            Hours at a tier
+          </label>
+          {onChange ? (
+            <Input
+              id="auto-escalate-hours"
+              type="number"
+              min={1}
+              max={8760}
+              required
+              value={settings.autoEscalateHours}
+              onChange={(event) =>
+                onChange({ autoEscalateHours: event.target.value })
+              }
+              className="w-24 text-center"
+            />
+          ) : (
+            <span className="text-sm tabular-nums">
+              {settings.autoEscalateHours}
+            </span>
+          )}
+        </div>
+      )}
     </div>
   );
 }
@@ -565,6 +647,18 @@ export function OwnerPage(props: SessionPageProps) {
                 />
               </Field>
               <Field className="md:col-span-2">
+                <FieldLabel className="text-[var(--color-header-bg)]">
+                  Ticket escalation
+                </FieldLabel>
+                <EscalationFields
+                  settings={{
+                    engineeringEmail: owner.engineeringEmail || "",
+                    autoEscalate: Boolean(owner.autoEscalate),
+                    autoEscalateHours: String(owner.autoEscalateHours ?? 24),
+                  }}
+                />
+              </Field>
+              <Field className="md:col-span-2">
                 <FieldLabel>Colors</FieldLabel>
                 <BrandingColorTable
                   colors={{
@@ -641,6 +735,9 @@ export function OwnerEditPage(props: SessionPageProps) {
         use24HourClock: Boolean(owner.use24HourClock),
         ticketAutoCloseDays: owner.ticketAutoCloseDays ?? 7,
         ticketGroupingEscalate: Boolean(owner.ticketGroupingEscalate),
+        engineeringEmail: owner.engineeringEmail || "",
+        autoEscalate: Boolean(owner.autoEscalate),
+        autoEscalateHours: String(owner.autoEscalateHours ?? 24),
         adminRoleIcon: owner.adminRoleIcon || "shield-check",
         supportRoleIcon: owner.supportRoleIcon || "headset",
         superuserRoleIcon: owner.superuserRoleIcon || "crown",
@@ -772,6 +869,7 @@ export function OwnerEditPage(props: SessionPageProps) {
           use24HourClock: formState.use24HourClock,
           ticketAutoCloseDays: formState.ticketAutoCloseDays,
           ticketGroupingEscalate: formState.ticketGroupingEscalate,
+          autoEscalateHours: Number(formState.autoEscalateHours) || null,
           adminRoleIcon: formState.adminRoleIcon,
           supportRoleIcon: formState.supportRoleIcon,
           superuserRoleIcon: formState.superuserRoleIcon,
@@ -1088,6 +1186,19 @@ export function OwnerEditPage(props: SessionPageProps) {
                   checked={formState.ticketGroupingEscalate}
                   onCheckedChange={(checked) =>
                     updateToggleField("ticketGroupingEscalate", checked)
+                  }
+                />
+              </Field>
+              <Field className="md:col-span-2">
+                <FieldLabel className="text-[var(--color-header-bg)]">
+                  Ticket escalation
+                </FieldLabel>
+                <EscalationFields
+                  settings={formState}
+                  onChange={(settings) =>
+                    setFormState((current) =>
+                      current ? { ...current, ...settings } : current,
+                    )
                   }
                 />
               </Field>

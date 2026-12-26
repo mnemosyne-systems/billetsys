@@ -43,7 +43,8 @@ public final class UserDirectoryApiModels {
     }
 
     public record UserFormData(Long id, String name, String fullName, String email, String social, String phoneNumber,
-            String phoneExtension, Long countryId, Long timezoneId, String type, Long companyId, Boolean active) {
+            String phoneExtension, Long countryId, Long timezoneId, String type, Long companyId, Boolean active,
+            List<Integer> supportTiers) {
     }
 
     public record UserFormResponse(String title, String submitPath, String cancelPath, Long selectedCompanyId,
@@ -99,7 +100,8 @@ public final class UserDirectoryApiModels {
                 user == null ? null : user.phoneExtension,
                 user == null || user.country == null ? null : user.country.id,
                 user == null || user.timezone == null ? null : user.timezone.id, user == null ? null : user.type,
-                companyId, user == null ? null : user.active);
+                companyId, user == null ? null : user.active,
+                user == null ? List.of() : user.supportTiers.stream().sorted().toList());
     }
 
     public static String typeLabel(String type) {

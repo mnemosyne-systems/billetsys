@@ -54,6 +54,18 @@ public class Installation extends PanacheEntityBase {
     @Column(name = "ticket_grouping_escalate")
     public Boolean ticketGroupingEscalate;
 
+    @Column(name = "engineering_email")
+    public String engineeringEmail;
+
+    @Column(name = "auto_escalate")
+    public Boolean autoEscalate;
+
+    @Column(name = "auto_escalate_hours")
+    public Integer autoEscalateHours;
+
+    @Column(name = "auto_escalate_since")
+    public java.time.LocalDateTime autoEscalateSince;
+
     @Column(name = "singleton_key", nullable = false, unique = true, updatable = false)
     public String singletonKey = "installation";
 
