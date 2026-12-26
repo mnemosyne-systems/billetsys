@@ -11,6 +11,7 @@ package ai.mnemosyne_systems.resource;
 import ai.mnemosyne_systems.model.User;
 import ai.mnemosyne_systems.service.BugzillaTicketImportSource;
 import ai.mnemosyne_systems.service.CsvTicketImportSource;
+import ai.mnemosyne_systems.service.JiraTicketImportSource;
 import ai.mnemosyne_systems.service.TicketBootstrapService;
 import ai.mnemosyne_systems.service.TicketImportService;
 import ai.mnemosyne_systems.service.TicketImportSource;
@@ -62,7 +63,9 @@ public class TicketImportApiResource {
                 new TicketImportFormat("csv", "CSV", "/api/ticket-imports/csv", CsvTicketImportSource.REQUIRED_COLUMNS,
                         CsvTicketImportSource.OPTIONAL_COLUMNS),
                 new TicketImportFormat("bugzilla", "Bugzilla", "/api/ticket-imports/bugzilla",
-                        BugzillaTicketImportSource.REQUIRED_COLUMNS, BugzillaTicketImportSource.OPTIONAL_COLUMNS));
+                        BugzillaTicketImportSource.REQUIRED_COLUMNS, BugzillaTicketImportSource.OPTIONAL_COLUMNS),
+                new TicketImportFormat("jira", "Jira", "/api/ticket-imports/jira",
+                        JiraTicketImportSource.REQUIRED_COLUMNS, JiraTicketImportSource.OPTIONAL_COLUMNS));
         List<TicketImportCompany> companies = ticketBootstrapService.allCompanyOptions().stream()
                 .map(company -> new TicketImportCompany(company.id(), company.name())).toList();
         List<TicketImportEntitlement> entitlements = companyId == null ? List.of()
@@ -107,6 +110,25 @@ public class TicketImportApiResource {
             String baseUrl = AttachmentHelper.readFormValue(input, "baseUrl");
             return ticketImportService.importBugzilla(file.data(), file.fileName(), actor, companyId,
                     companyEntitlementId, timezone, baseUrl);
+        } catch (BadRequestException ex) {
+            throw badRequest(ex);
+        }
+    }
+
+    @POST
+    @Path("/jira")
+    @Consumes(MediaType.MULTIPART_FORM_DATA)
+    public TicketImportService.TicketImportSummary importJira(MultipartFormDataInput input) {
+        User actor = currentUser.get();
+        try {
+            AttachmentHelper.UploadedFile file = AttachmentHelper.readFile(input, "file",
+                    TicketImportSource.MAX_IMPORT_BYTES);
+            if (file == null || file.data() == null || file.data().length == 0) {
+                throw new BadRequestException("Jira CSV file is required");
+            }
+            return ticketImportService.importJira(file.data(), file.fileName(), actor,
+                    AttachmentHelper.readFormLong(input, "companyId"),
+                    AttachmentHelper.readFormLong(input, "companyEntitlementId"));
         } catch (BadRequestException ex) {
             throw badRequest(ex);
         }
