@@ -114,6 +114,106 @@ mvn clean package
 
 only when you want to remove previous build output before packaging.
 
+## Database migrations
+
+Flyway applies versioned SQL scripts from `src/backend/main/resources/db/migration` at startup,
+before Hibernate validates the schema. Hibernate no longer creates or updates tables.
+
+Back up the database before upgrading and retain the backup until you have verified startup
+and writes on the new version. Databases originating on 0.3.0 need the repair below before
+Flyway starts. A direct upgrade skips V1 and fails validation on missing 0.4.0 tables.
+
+An empty database runs `V1__initial_schema.sql`. A non-empty database without Flyway history
+is baselined at version 1, which skips V1. With a 0.4.0 schema in place, this preserves
+existing tables, records and identity counters. Later migrations run after the baseline,
+and then Hibernate validates the schema. If validation fails, investigate the schema
+mismatch before retrying. Keep Flyway clean disabled on existing installations.
+
+### Upgrade a PostgreSQL database from 0.3.0
+
+1. Back up the database and rehearse the upgrade on a restored copy. If you already
+   attempted a direct upgrade, restore the pre-upgrade backup first because Flyway may
+   have written its history even if validation failed.
+2. Start 0.4.0 once against the database to create the new tables. After startup completes,
+   stop Billetsys and keep other writers offline until the upgrade is complete.
+3. Connect with `psql -X -v ON_ERROR_STOP=1` as the table owner, using the same schema as
+   Billetsys (`public` by default). Run the transaction below. It adds identity generation
+   only to the affected Billetsys tables and starts new identities above retained IDs.
+   It also allows first-time Keycloak users to be created without a local password hash.
+
+```sql
+BEGIN;
+
+DO $$
+DECLARE
+    app_schema text := current_schema();
+    tbl text;
+    identity_kind text;
+    next_id bigint;
+BEGIN
+    IF to_regclass(format('%I.flyway_schema_history', app_schema)) IS NOT NULL THEN
+        RAISE EXCEPTION 'Use the pre-Flyway backup for this repair';
+    END IF;
+    IF to_regclass(format('%I.custom_fields', app_schema)) IS NULL
+       OR to_regclass(format('%I.events', app_schema)) IS NULL THEN
+        RAISE EXCEPTION 'Start Billetsys 0.4.0 once before running this repair';
+    END IF;
+
+    FOREACH tbl IN ARRAY ARRAY[
+        'articles', 'attachments', 'categories', 'companies', 'company_entitlements',
+        'countries', 'cross_references', 'entitlements', 'installations', 'messages',
+        'support_levels', 'ticket_import_batches', 'ticket_import_records', 'tickets',
+        'timezones', 'users', 'versions'
+    ] LOOP
+        SELECT is_identity INTO STRICT identity_kind
+        FROM information_schema.columns
+        WHERE table_schema = app_schema AND table_name = tbl AND column_name = 'id';
+
+        IF identity_kind = 'NO' THEN
+            EXECUTE format('ALTER TABLE %I.%I ALTER COLUMN id ADD GENERATED ALWAYS AS IDENTITY',
+                           app_schema, tbl);
+            EXECUTE format('SELECT greatest(coalesce(max(id), 0), 0) + 1 FROM %I.%I',
+                           app_schema, tbl) INTO next_id;
+            EXECUTE format('ALTER TABLE %I.%I ALTER COLUMN id RESTART WITH %s',
+                           app_schema, tbl, next_id);
+        END IF;
+    END LOOP;
+
+    EXECUTE format('ALTER TABLE %I.users ALTER COLUMN password_hash DROP NOT NULL', app_schema);
+END $$;
+
+COMMIT;
+```
+
+4. Start the Flyway-enabled version against the repaired database. Verify that an existing
+   record is still accessible, a new record receives an ID, and a first-time Keycloak user
+   can sign in. Keep the backup until those checks pass.
+
+### Authoring migrations
+
+Reference data and installation defaults remain managed by `AppSeeder`. Sample users and
+tickets are created only when `billetsys.seed.sample-data=true`, as in development and tests.
+
+For a schema change, add the next `V<number>__description.sql` script alongside the entity
+change. Keep applied scripts unchanged, since Flyway checks their checksums. Make changes
+compatible with both PostgreSQL and the H2 test database, or provide database-specific scripts
+and locations when needed. Test upgrades with existing data as well as fresh installations.
+
+V2 adds the nullable `users.preferred_language` column used by localization (#267). It also
+accepts a column already created by Hibernate before Flyway was installed, keeping saved
+preferences intact. Existing null values retain the application's English fallback. V1 stays
+unchanged, so either feature can be installed first.
+
+Run `mvn -B test` with or without Docker. Application tests use an isolated H2 database,
+applying the same migrations before Hibernate validation. `DatabaseMigrationTest` additionally
+starts PostgreSQL 18 when a Docker-compatible container service is available; its three tests
+are skipped otherwise, including in the Docker-free Fedora cisys job. With Docker available,
+`mvn -B test -Dtest=DatabaseMigrationTest` verifies fresh schemas, populated 0.4.0 upgrades and
+adoption of existing language preferences. Check that these tests execute rather than skip
+when validating PostgreSQL migrations. Frozen release fixtures are under
+`src/backend/test/resources/db/legacy`. The test-only version 999 script checks that later
+migrations execute and is outside the production migration location.
+
 ## Frontend packaging
 
 The frontend source lives in `src/frontend`.

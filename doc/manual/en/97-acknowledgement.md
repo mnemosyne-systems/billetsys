@@ -23,6 +23,7 @@ PerchAnton <101743951+PerchAnton@users.noreply.github.com>
 Hardik Kaurani <hardikkaurani1@gmail.com>
 Sai Pranav <rajasaipranav0@gmail.com>
 Anirudha98 <173884845+Anirudha98@users.noreply.github.com>
+manishpatel00 <manishpatel953249@gmail.com>
 ```
 
 ## Committers
