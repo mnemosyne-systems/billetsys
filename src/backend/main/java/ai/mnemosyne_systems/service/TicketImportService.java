@@ -39,6 +39,9 @@ public class TicketImportService {
     BugzillaTicketImportSource bugzillaSource;
 
     @Inject
+    JiraTicketImportSource jiraSource;
+
+    @Inject
     TicketCreationService ticketCreationService;
 
     @Inject
@@ -54,6 +57,14 @@ public class TicketImportService {
         CompanyEntitlement entitlement = requireEntitlement(company, companyEntitlementId);
         List<TicketImportRow> rows = bugzillaSource.parse(data, parseTimezone(timezone), baseUrl);
         return importRows(bugzillaSource, rows, fileName, actor, new ImportSelection(company, entitlement));
+    }
+
+    public TicketImportSummary importJira(byte[] data, String fileName, User actor, Long companyId,
+            Long companyEntitlementId) {
+        Company company = requireCompany(companyId);
+        CompanyEntitlement entitlement = requireEntitlement(company, companyEntitlementId);
+        return importRows(jiraSource, jiraSource.parse(data), fileName, actor,
+                new ImportSelection(company, entitlement));
     }
 
     TicketImportSummary importRows(TicketImportSource source, List<TicketImportRow> rows, String fileName, User actor) {

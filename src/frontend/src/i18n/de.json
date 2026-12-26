@@ -457,6 +457,7 @@
   "Select Language": "Sprache auswählen",
   "Select a category": "Kategorie auswählen",
   "Select a company": "Unternehmen auswählen",
+  "Select a company and entitlement for the whole file. Jira Task and Story items import as Question tickets.": "Wählen Sie ein Unternehmen und eine Berechtigung für die gesamte Datei aus. Jira-Einträge vom Typ Task und Story werden als Frage-Tickets importiert.",
   "Select a country": "Land auswählen",
   "Select a format": "Format auswählen",
   "Select a time zone": "Zeitzone auswählen",
