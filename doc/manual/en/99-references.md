@@ -3,6 +3,9 @@
 [quinoa]: https://quarkus.io/extensions/io.quarkiverse.quinoa/quarkus-quinoa/
 [vite]: https://vite.dev/
 [postgresql]: https://www.postgresql.org
+[keycloak]: https://www.keycloak.org/
+[keycloak-admin]: https://www.keycloak.org/docs/latest/server_admin/
+[releases]: https://github.com/mnemosyne-systems/billetsys/releases
 [fedora]: https://getfedora.org/
 [rhel]: https://www.redhat.com/en/technologies/linux-platforms/enterprise-linux
 [appstream]: https://access.redhat.com/documentation/en-us/red_hat_enterprise_linux/8/html/installing_managing_and_removing_user-space_components/using-appstream_using-appstream

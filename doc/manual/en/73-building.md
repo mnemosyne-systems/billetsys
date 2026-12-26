@@ -114,6 +114,50 @@ mvn clean package
 
 only when you want to remove previous build output before packaging.
 
+## Release artifacts
+
+The release workflow builds an OS-independent JVM package and creates a draft GitHub release. The release assets are:
+
+* `billetsys-<version>.tar.gz` — contains `billetsys-<version>/quarkus-app/`, `README.md`, and `LICENSE`
+* `SHA256SUMS` — checksums for the archive
+* `billetsys-en.pdf` — the manual, attached to the draft release manually before it is published
+
+The archive is built with `mvn -B package` on Java 25 with the Node.js version from `src/frontend/.nvmrc`. Unpack it on a host with Java 25 and start `quarkus-app/quarkus-run.jar`. The **Installing** chapter covers the production setup.
+
+Native executables are not verified yet. The `native` Maven profile exists and `make native` builds it in a container, but the project has no verified native configuration or native tests. `PdfService` uses Java2D/AWT through OpenPDF, and `quarkus-awt` is a transitive dependency of `quarkus-openpdf`, but native resource and build configuration have not been validated. Native support is separate from the release workflow.
+
+## Releases
+
+A release is driven by a Git tag `<version>`, such as `0.5.0`, that matches the version in `pom.xml`. The tag must point to a commit whose pom version is the release version, not `-SNAPSHOT`:
+
+1. Change `pom.xml` from the current `<version>-SNAPSHOT` to the release version.
+2. Commit that change.
+3. Create and push the tag, for example:
+
+   ```sh
+   git tag 0.5.0
+   git push origin 0.5.0
+   ```
+
+4. After the release, change `pom.xml` to the next `<version>-SNAPSHOT` and commit it.
+
+Pushing the tag runs `.github/workflows/release.yml`. The workflow builds the JVM package with `mvn -B package`, checks that the tag equals the pom version, and creates a **draft** GitHub release with the archive, `SHA256SUMS`, and generated release notes. Attach `billetsys-en.pdf` and publish the draft from the GitHub releases page.
+
+Running the workflow by hand from the **Actions** tab builds the archive as a workflow artifact only and does not create a release.
+
+### Known limitation
+
+The frontend's Keycloak settings `VITE_KEYCLOAK_URL`, `VITE_KEYCLOAK_REALM`, and `VITE_KEYCLOAK_CLIENT_ID` are build-time values compiled into the frontend assets. The release workflow does not set them, so the frontend in the release tarball points at `http://localhost:8180`, realm `billetsys`, client `billetsys-frontend`. Production use currently requires rebuilding the frontend from source with the production values:
+
+```sh
+VITE_KEYCLOAK_URL=https://sso.example.com \
+VITE_KEYCLOAK_REALM=billetsys \
+VITE_KEYCLOAK_CLIENT_ID=billetsys-frontend \
+mvn -B package
+```
+
+The rebuild needs a repository checkout with Java 25 and Node.js 24 (from `src/frontend/.nvmrc`). The **Installing** chapter describes the rebuild and installation steps.
+
 ## Frontend packaging
 
 The frontend source lives in `src/frontend`.
