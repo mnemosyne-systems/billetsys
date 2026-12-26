@@ -29,6 +29,7 @@ Anirudha98 <173884845+Anirudha98@users.noreply.github.com>
 
 ```
 Jesper Pedersen <jesper.pedersen@mnemosyne-systems.ai>
+R Sai Pranav <rajasaipranav0@gmail.com>
 ```
 
 ## Contributing
