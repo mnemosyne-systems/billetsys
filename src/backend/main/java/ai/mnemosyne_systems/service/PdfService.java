@@ -9,6 +9,7 @@
 package ai.mnemosyne_systems.service;
 
 import ai.mnemosyne_systems.model.*;
+import ai.mnemosyne_systems.resource.MessageVisibilitySupport;
 import ai.mnemosyne_systems.util.TicketStatusSupport;
 import io.quarkus.runtime.annotations.RegisterResourceBundle;
 import java.util.Locale;
@@ -91,7 +92,7 @@ public class PdfService {
             document.add(ticketTable);
             document.add(Chunk.NEWLINE);
             // Related tickets
-            List<Ticket> relatedTickets = getRelatedTickets(ticket);
+            List<Ticket> relatedTickets = getRelatedTickets(ticket, viewer);
             if (!relatedTickets.isEmpty()) {
                 Paragraph relatedSubTitle = new Paragraph(labels.getString("Related") + ":", normalFont);
                 relatedSubTitle.setAlignment(Paragraph.ALIGN_LEFT);
@@ -109,7 +110,7 @@ public class PdfService {
                 document.add(Chunk.NEWLINE);
             }
             // Related articles
-            List<Article> relatedArticles = getRelatedArticles(ticket);
+            List<Article> relatedArticles = getRelatedArticles(ticket, viewer);
             if (!relatedArticles.isEmpty()) {
                 Paragraph articlesSubTitle = new Paragraph(labels.getString("Articles") + ":", normalFont);
                 articlesSubTitle.setAlignment(Paragraph.ALIGN_LEFT);
@@ -139,7 +140,7 @@ public class PdfService {
             messagesSubTitle.setSpacingAfter(20);
             document.add(messagesSubTitle);
             // messages and attachments details
-            PdfPTable messagesTable = generateMessages(messages, writer, messageSortDirection, labels);
+            PdfPTable messagesTable = generateMessages(messages, writer, messageSortDirection, labels, viewer);
             document.add(messagesTable);
             document.add(Chunk.NEWLINE);
             document.close();
@@ -419,38 +420,54 @@ public class PdfService {
         return ticketTable;
     }
 
-    private List<Ticket> getRelatedTickets(Ticket ticket) {
-        List<CrossReference> forward = CrossReference.list("sourceTicket = ?1 and targetType = 'ticket'", ticket);
+    private List<Ticket> getRelatedTickets(Ticket ticket, User viewer) {
+        List<CrossReference> forward = CrossReference.list(
+                "select cr from CrossReference cr join fetch cr.sourceMessage where cr.sourceTicket = ?1 and cr.targetType = 'ticket'",
+                ticket);
         List<CrossReference> backward = CrossReference.list(
-                "select cr from CrossReference cr join fetch cr.sourceTicket where cr.targetType = 'ticket' and cr.targetId = ?1",
+                "select cr from CrossReference cr join fetch cr.sourceTicket join fetch cr.sourceMessage where cr.targetType = 'ticket' and cr.targetId = ?1",
                 ticket.id);
         Map<Long, Ticket> unique = new LinkedHashMap<>();
         List<Long> forwardIds = new ArrayList<>();
         for (CrossReference ref : forward) {
-            forwardIds.add(ref.targetId);
+            if (MessageVisibilitySupport.canViewMessage(viewer, ref.sourceMessage)) {
+                forwardIds.add(ref.targetId);
+            }
         }
         if (!forwardIds.isEmpty()) {
             List<Ticket> loaded = Ticket.list("id in ?1", forwardIds);
             for (Ticket t : loaded) {
-                unique.put(t.id, t);
+                if (MessageVisibilitySupport.canAccessTicket(viewer, t)) {
+                    unique.put(t.id, t);
+                }
             }
         }
         for (CrossReference ref : backward) {
-            unique.putIfAbsent(ref.sourceTicket.id, ref.sourceTicket);
+            if (MessageVisibilitySupport.canViewMessage(viewer, ref.sourceMessage)
+                    && MessageVisibilitySupport.canAccessTicket(viewer, ref.sourceTicket)) {
+                unique.putIfAbsent(ref.sourceTicket.id, ref.sourceTicket);
+            }
         }
         List<Ticket> result = new ArrayList<>(unique.values());
         result.sort(Comparator.comparing(t -> t.name));
         return result;
     }
 
-    private List<Article> getRelatedArticles(Ticket ticket) {
-        List<CrossReference> refs = CrossReference.list("sourceTicket = ?1 and targetType = 'article'", ticket);
+    private List<Article> getRelatedArticles(Ticket ticket, User viewer) {
+        List<CrossReference> refs = CrossReference.list(
+                "select cr from CrossReference cr join fetch cr.sourceMessage where cr.sourceTicket = ?1 and cr.targetType = 'article'",
+                ticket);
         if (refs.isEmpty()) {
             return Collections.emptyList();
         }
         List<Long> ids = new ArrayList<>();
         for (CrossReference ref : refs) {
-            ids.add(ref.targetId);
+            if (MessageVisibilitySupport.canViewMessage(viewer, ref.sourceMessage)) {
+                ids.add(ref.targetId);
+            }
+        }
+        if (ids.isEmpty()) {
+            return Collections.emptyList();
         }
         List<Article> loaded = Article.list("id in ?1", ids);
         Map<Long, Article> unique = new LinkedHashMap<>();
@@ -485,7 +502,7 @@ public class PdfService {
     }
 
     private PdfPTable generateMessages(List<Message> messages, PdfWriter writer, String messageSortDirection,
-            ResourceBundle labels) throws IOException {
+            ResourceBundle labels, User viewer) throws IOException {
         PdfPTable messageTable = new PdfPTable(2);
         messageTable.setWidthPercentage(100);
         List<Message> safeMessages = messages == null ? new ArrayList<>() : new ArrayList<>(messages);
@@ -502,8 +519,14 @@ public class PdfService {
             return messageTable;
         }
 
-        Map<Long, Ticket> ticketCache = crossReferenceService
+        Map<Long, Ticket> preloadedTickets = crossReferenceService
                 .preloadReferencedTickets(safeMessages.stream().map(m -> m.body).toList());
+        Map<Long, Ticket> ticketCache = new LinkedHashMap<>();
+        for (Map.Entry<Long, Ticket> entry : preloadedTickets.entrySet()) {
+            if (MessageVisibilitySupport.canAccessTicket(viewer, entry.getValue())) {
+                ticketCache.put(entry.getKey(), entry.getValue());
+            }
+        }
 
         for (Message message : safeMessages) {
             messageTable.addCell(createCell(formatDate(message.date, labels), red, Color.WHITE));
