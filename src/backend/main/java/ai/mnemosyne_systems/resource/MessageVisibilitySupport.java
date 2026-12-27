@@ -18,12 +18,12 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
-final class MessageVisibilitySupport {
+public final class MessageVisibilitySupport {
 
     private MessageVisibilitySupport() {
     }
 
-    static List<Message> loadMessagesForViewer(Ticket ticket, User viewer) {
+    public static List<Message> loadMessagesForViewer(Ticket ticket, User viewer) {
         if (ticket == null) {
             return List.of();
         }
@@ -33,7 +33,7 @@ final class MessageVisibilitySupport {
         return filterVisibleMessages(messages, viewer);
     }
 
-    static List<Message> filterVisibleMessages(List<Message> messages, User viewer) {
+    public static List<Message> filterVisibleMessages(List<Message> messages, User viewer) {
         if (messages == null || messages.isEmpty()) {
             return List.of();
         }
@@ -50,7 +50,7 @@ final class MessageVisibilitySupport {
         return visible;
     }
 
-    static boolean canViewMessage(User viewer, Message message) {
+    public static boolean canViewMessage(User viewer, Message message) {
         if (viewer == null || message == null) {
             return false;
         }
@@ -61,7 +61,7 @@ final class MessageVisibilitySupport {
         return audience != null && MessageAudienceSupport.belongsToAudience(viewer, audience);
     }
 
-    static boolean canAccessTicket(User user, Ticket ticket) {
+    public static boolean canAccessTicket(User user, Ticket ticket) {
         if (user == null || ticket == null) {
             return false;
         }
