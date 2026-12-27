@@ -2,8 +2,8 @@
 
 ## Supported Versions
 
-The local Docker Compose setup uses **Keycloak server 26.8.2** (`quay.io/keycloak/keycloak:26.8.2`).
-The frontend uses **keycloak-js 26.2.4**.
+The local Docker Compose setup uses **Keycloak server 26.8.4** (`quay.io/keycloak/keycloak:26.8.4`).
+The frontend uses **keycloak-js 26.2.5**.
 
 ## Authentication Modes
 
