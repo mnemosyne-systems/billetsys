@@ -36,6 +36,10 @@ import useAttachmentFile, {
   isAttachmentDataPath,
 } from "@/hooks/useAttachmentFile";
 
+// Places where `*` is not emphasis: fenced code, inline code, list bullets.
+const LITERAL_ASTERISKS =
+  /^(?:[ \t>]|[-+*][ \t]|\d+[.)][ \t])*(`{3,}(?=[^`\r\n]*$)|~{3,})[\s\S]*?(?:^[ \t>]*\1|(?![\s\S]))|(`+)[^\r\n]*?\2|^[ \t>]*\*(?=[ \t])/gm;
+
 interface MarkdownContentProps {
   children?: ReactNode;
   className?: string;
@@ -512,6 +516,11 @@ export default function MarkdownContent({
 
   // Auto-correct common markdown formatting mistakes (e.g. spaces inside asterisks `** bold **`)
   if (content) {
+    const literals: string[] = [];
+    content = content.replace(
+      LITERAL_ASTERISKS,
+      (literal) => `\uE000${literals.push(literal) - 1}\uE000`,
+    );
     content = content.replace(
       /\*\*([ \t]+)?([^*\r\n]+?)([ \t]+)?\*\*/g,
       "**$2**",
@@ -519,6 +528,10 @@ export default function MarkdownContent({
     content = content.replace(
       /(^|[^A-Za-z0-9_*])\*([ \t]+)?([^*\r\n]+?)([ \t]+)?\*/g,
       "$1*$3*",
+    );
+    content = content.replace(
+      /\uE000(\d+)\uE000/g,
+      (marker, index) => literals[Number(index)] ?? marker,
     );
   }
 
