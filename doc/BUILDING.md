@@ -20,14 +20,13 @@ make setup
 Hooks live in `.husky/` and run the same checks as CI so contributors
 catch failures locally before pushing:
 
-* `pre-commit` (fast, on staged files only): `lint-staged` for changes
-  under `src/frontend/`, and `mvn -B validate` (Java formatter check)
-  when Java sources are staged.
-* `pre-push` (full CI mirror): `npm run check` (ESLint + type-check +
-  Prettier) and `mvn -B test`.
+* `pre-commit` (full CI mirror): `lint-staged` for staged changes under
+  `src/frontend/`, then `npm run check` (frontend tests + ESLint +
+  type-check + Prettier) and `mvn -B test` (Java formatter check +
+  backend tests).
 
-Bypass a hook once with `git commit --no-verify` or
-`git push --no-verify` (CI will still run the checks).
+Bypass the hook once with `git commit --no-verify` (CI will still run
+the checks).
 
 ## Manual
 
