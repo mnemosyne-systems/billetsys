@@ -164,3 +164,22 @@ test("translated request errors retain the failed URL", async () => {
     await i18n.changeLanguage("en");
   }
 });
+
+test("administration summaries pluralize their counts", async () => {
+  const label = (noun, count) => i18n.t(`${noun} count`, { count });
+  try {
+    await i18n.changeLanguage("en");
+    assert.equal(label("Company", 2), "2 companies");
+    assert.equal(label("User", 4), "4 users");
+    assert.equal(label("Entitlement", 3), "3 entitlements");
+    assert.equal(label("Level", 3), "3 levels");
+    assert.equal(label("Category", 3), "3 categories");
+    assert.equal(label("Field", 0), "0 fields");
+    assert.equal(label("Article", 1), "1 article");
+    await i18n.changeLanguage("de");
+    assert.equal(label("Category", 1), "1 Kategorie");
+    assert.equal(label("Category", 3), "3 Kategorien");
+  } finally {
+    await i18n.changeLanguage("en");
+  }
+});

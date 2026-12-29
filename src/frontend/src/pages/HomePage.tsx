@@ -151,27 +151,27 @@ export default function HomePage({ sessionState }: SessionPageProps) {
     }
   };
 
-  const countLabel = (items?: unknown[]) =>
-    Array.isArray(items) ? String(items.length) : "";
+  const countLabel = (key: string, items?: unknown[]) =>
+    Array.isArray(items) ? t(key, { count: items.length }) : "";
 
   const summaryForLabel = (label: string) => {
     switch (label.toLowerCase()) {
       case "owner":
         return ownerState.data?.name || session?.installationCompanyName || "";
       case "companies":
-        return countLabel(companiesState.data?.items);
+        return countLabel("Company count", companiesState.data?.items);
       case "users":
-        return countLabel(usersState.data?.items);
+        return countLabel("User count", usersState.data?.items);
       case "entitlements":
-        return countLabel(entitlementsState.data?.items);
+        return countLabel("Entitlement count", entitlementsState.data?.items);
       case "levels":
-        return countLabel(levelsState.data?.items);
+        return countLabel("Level count", levelsState.data?.items);
       case "categories":
-        return countLabel(categoriesState.data?.items);
+        return countLabel("Category count", categoriesState.data?.items);
       case "custom fields":
-        return countLabel(customFieldsState.data?.items);
+        return countLabel("Field count", customFieldsState.data?.items);
       case "articles":
-        return countLabel(articlesState.data?.items);
+        return countLabel("Article count", articlesState.data?.items);
       default:
         return "";
     }
