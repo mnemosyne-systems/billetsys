@@ -348,7 +348,7 @@ public class UserResource {
     public Response viewUserProfile(@PathParam("id") Long id) {
         User user = requireUser();
         User viewedUser = User.findById(id);
-        if (viewedUser == null) {
+        if (viewedUser == null || !UserViewApiResource.sharesCompanyOrSelf(user, viewedUser)) {
             throw new NotFoundException();
         }
         return Response.seeOther(URI.create("/user/user-profiles/" + id)).build();
@@ -359,7 +359,7 @@ public class UserResource {
     public Response viewCompany(@PathParam("id") Long id) {
         User user = requireUser();
         Company company = Company.findById(id);
-        if (company == null) {
+        if (company == null || !UserViewApiResource.belongsToCompany(user, company)) {
             throw new NotFoundException();
         }
         return Response.seeOther(URI.create("/user/companies/" + id)).build();

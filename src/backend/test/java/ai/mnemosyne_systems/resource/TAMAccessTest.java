@@ -296,4 +296,31 @@ class TAMAccessTest extends AccessTestSupport {
         Assertions.assertTrue(refreshedUser(target.id).active);
     }
 
+    @Test
+    @TestSecurity(user = "tam1", roles = "tam")
+    @JwtSecurity(claims = { @Claim(key = "email", value = "tam1@mnemosyne-systems.ai"),
+            @Claim(key = "sub", value = "tam1") })
+    void tamDirectoryEndpointsAreScopedToAssignedCompanies() {
+        ensureUser("tam1", "tam1@mnemosyne-systems.ai", User.TYPE_TAM);
+        ensureUser("tam-assigned-user", "tam-assigned-user@mnemosyne-systems.ai", User.TYPE_USER);
+        ensureUser("tam-unassigned-user", "tam-unassigned-user@mnemosyne-systems.ai", User.TYPE_USER);
+        Long assignedCompanyId = ensureCompany("TAM Scope Assigned Co");
+        Long unassignedCompanyId = ensureCompany("TAM Scope Unassigned Co");
+        ensureCompanyUsers(assignedCompanyId, "tam1@mnemosyne-systems.ai", "tam-assigned-user@mnemosyne-systems.ai");
+        ensureCompanyUsers(unassignedCompanyId, "tam-unassigned-user@mnemosyne-systems.ai");
+
+        User assignedUser = User.find("email", "tam-assigned-user@mnemosyne-systems.ai").firstResult();
+        User unassignedUser = User.find("email", "tam-unassigned-user@mnemosyne-systems.ai").firstResult();
+
+        RestAssured.given().get("/api/user/companies/" + assignedCompanyId).then().statusCode(200);
+        RestAssured.given().get("/api/user/user-profiles/" + assignedUser.id).then().statusCode(200);
+
+        RestAssured.given().get("/api/user/companies/" + unassignedCompanyId).then().statusCode(404);
+        RestAssured.given().redirects().follow(false).get("/user/companies/" + unassignedCompanyId).then()
+                .statusCode(404);
+        RestAssured.given().get("/api/user/user-profiles/" + unassignedUser.id).then().statusCode(404);
+        RestAssured.given().redirects().follow(false).get("/user/user-profiles/" + unassignedUser.id).then()
+                .statusCode(404);
+    }
+
 }

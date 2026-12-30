@@ -53,13 +53,7 @@ public class UserViewApiResource {
     public UserDirectoryApiModels.UserDetailResponse superuser(@PathParam("id") Long id) {
         User cUser = currentUser.get();
         User user = User.findById(id);
-        if (user == null || !User.TYPE_SUPERUSER.equalsIgnoreCase(user.type)) {
-            throw new NotFoundException();
-        }
-        boolean allowed = Company.count(
-                "select count(c) from Company c join c.users current join c.users viewed where current = ?1 and viewed = ?2",
-                cUser, user) > 0;
-        if (!allowed) {
+        if (user == null || !User.TYPE_SUPERUSER.equalsIgnoreCase(user.type) || !sharesCompanyOrSelf(cUser, user)) {
             throw new NotFoundException();
         }
         return detailResponse(user);
@@ -69,8 +63,9 @@ public class UserViewApiResource {
     @Path("/user-profiles/{id}")
     @Transactional
     public UserDirectoryApiModels.UserDetailResponse profile(@PathParam("id") Long id) {
+        User cUser = currentUser.get();
         User user = User.findById(id);
-        if (user == null) {
+        if (user == null || !sharesCompanyOrSelf(cUser, user)) {
             throw new NotFoundException();
         }
         return detailResponse(user);
@@ -80,8 +75,9 @@ public class UserViewApiResource {
     @Path("/companies/{id}")
     @Transactional
     public UserDirectoryApiModels.CompanyDetailResponse company(@PathParam("id") Long id) {
+        User cUser = currentUser.get();
         Company company = Company.findById(id);
-        if (company == null) {
+        if (company == null || !belongsToCompany(cUser, company)) {
             throw new NotFoundException();
         }
         return new UserDirectoryApiModels.CompanyDetailResponse(company.id, company.name, company.address1,
@@ -91,6 +87,26 @@ public class UserViewApiResource {
                 usersForCompany(company, User.TYPE_USER, "/user/user-profiles/"),
                 usersForCompany(company, User.TYPE_SUPERUSER, "/user/superuser-users/"),
                 usersForCompany(company, User.TYPE_TAM, "/user/tam-users/"), List.of(), "/user/tickets");
+    }
+
+    static boolean sharesCompanyOrSelf(User viewer, User target) {
+        if (viewer == null || target == null) {
+            return false;
+        }
+        if (viewer.id != null && viewer.id.equals(target.id)) {
+            return true;
+        }
+        return Company.count(
+                "select count(c) from Company c join c.users current join c.users viewed where current = ?1 and viewed = ?2",
+                viewer, target) > 0;
+    }
+
+    static boolean belongsToCompany(User viewer, Company company) {
+        if (viewer == null || company == null) {
+            return false;
+        }
+        return Company.count("select count(c) from Company c join c.users u where c = ?1 and u = ?2", company,
+                viewer) > 0;
     }
 
     private UserDirectoryApiModels.UserDetailResponse profileDetail(Long id, String expectedType) {

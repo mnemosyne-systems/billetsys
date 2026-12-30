@@ -361,4 +361,34 @@ class UserAccessTest extends AccessTestSupport {
             setUserActive("inactive-user@mnemosyne-systems.ai", true);
         }
     }
+
+    @Test
+    @TestSecurity(user = "scope-user@mnemosyne-systems.ai", roles = "user")
+    @JwtSecurity(claims = { @Claim(key = "email", value = "scope-user@mnemosyne-systems.ai"),
+            @Claim(key = "sub", value = "scope-user") })
+    void userDirectoryEndpointsAreScopedToOwnCompany() {
+        ensureUser("scope-user", "scope-user@mnemosyne-systems.ai", User.TYPE_USER);
+        ensureUser("scope-peer", "scope-peer@mnemosyne-systems.ai", User.TYPE_USER);
+        ensureUser("scope-outsider", "scope-outsider@mnemosyne-systems.ai", User.TYPE_USER);
+        ensureUser("scope-admin", "scope-admin@mnemosyne-systems.ai", User.TYPE_ADMIN);
+        Long ownCompanyId = ensureCompany("Scope Own Co");
+        Long otherCompanyId = ensureCompany("Scope Other Co");
+        ensureCompanyUsers(ownCompanyId, "scope-user@mnemosyne-systems.ai", "scope-peer@mnemosyne-systems.ai");
+        ensureCompanyUsers(otherCompanyId, "scope-outsider@mnemosyne-systems.ai");
+
+        User self = User.find("email", "scope-user@mnemosyne-systems.ai").firstResult();
+        User peer = User.find("email", "scope-peer@mnemosyne-systems.ai").firstResult();
+        User outsider = User.find("email", "scope-outsider@mnemosyne-systems.ai").firstResult();
+        User admin = User.find("email", "scope-admin@mnemosyne-systems.ai").firstResult();
+
+        RestAssured.given().get("/api/user/companies/" + ownCompanyId).then().statusCode(200);
+        RestAssured.given().get("/api/user/user-profiles/" + self.id).then().statusCode(200);
+        RestAssured.given().get("/api/user/user-profiles/" + peer.id).then().statusCode(200);
+
+        RestAssured.given().get("/api/user/companies/" + otherCompanyId).then().statusCode(404);
+        RestAssured.given().redirects().follow(false).get("/user/companies/" + otherCompanyId).then().statusCode(404);
+        RestAssured.given().get("/api/user/user-profiles/" + outsider.id).then().statusCode(404);
+        RestAssured.given().redirects().follow(false).get("/user/user-profiles/" + outsider.id).then().statusCode(404);
+        RestAssured.given().get("/api/user/user-profiles/" + admin.id).then().statusCode(404);
+    }
 }
