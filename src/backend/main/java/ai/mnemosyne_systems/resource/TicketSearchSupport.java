@@ -47,8 +47,11 @@ final class TicketSearchSupport {
         }
         String normalizedQuery = normalizedSearchTerm.toLowerCase(Locale.ENGLISH);
         Set<Long> messageTicketIds = findMessageMatchTicketIds(scopedTickets, normalizedQuery, viewer);
-        return scopedTickets.stream().filter(ticket -> matchesTicketNumber(ticket, normalizedQuery)
-                || (ticket != null && ticket.id != null && messageTicketIds.contains(ticket.id))).toList();
+        return scopedTickets.stream()
+                .filter(ticket -> matchesTicketNumber(ticket, normalizedQuery)
+                        || matchesTicketTitle(ticket, normalizedQuery)
+                        || (ticket != null && ticket.id != null && messageTicketIds.contains(ticket.id)))
+                .toList();
     }
 
     static List<Ticket> suggestTickets(List<Ticket> tickets, String searchTerm, int limit) {
