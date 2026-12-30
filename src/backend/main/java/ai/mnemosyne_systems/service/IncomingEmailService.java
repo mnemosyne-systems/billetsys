@@ -15,7 +15,9 @@ import ai.mnemosyne_systems.model.CompanyEntitlement;
 import ai.mnemosyne_systems.model.Message;
 import ai.mnemosyne_systems.model.Ticket;
 import ai.mnemosyne_systems.model.User;
+import ai.mnemosyne_systems.resource.MessageVisibilitySupport;
 import ai.mnemosyne_systems.util.AttachmentHelper;
+import ai.mnemosyne_systems.util.AuthHelper;
 import ai.mnemosyne_systems.util.StackTraceExtractor.ExtractedStackTrace;
 import io.quarkus.runtime.annotations.RegisterForReflection;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -61,6 +63,10 @@ public class IncomingEmailService {
             LOGGER.warnf("Ignoring incoming email: user not found for From '%s'", fromAddress);
             return IncomingEmailResult.ignored();
         }
+        if (!sender.active) {
+            LOGGER.warnf("Ignoring incoming email: user '%s' is inactive", fromAddress);
+            return IncomingEmailResult.ignored();
+        }
         String ticketName = extractTicketName(subject);
         Ticket ticket = resolveTicket(ticketName);
         if (ticketName != null) {
@@ -80,7 +86,10 @@ public class IncomingEmailService {
                 LOGGER.warnf("Ignoring incoming email: no company found for From '%s'", sender.email);
                 return IncomingEmailResult.ignored();
             }
-            Ticket matched = ticketGroupingService.findMatchingTicket(company, null, traces).orElse(null);
+            User requesterRestriction = (AuthHelper.isTam(sender) || AuthHelper.isSuperuser(sender)
+                    || AuthHelper.isSupport(sender)) ? null : sender;
+            Ticket matched = ticketGroupingService.findMatchingTicket(company, requesterRestriction, traces)
+                    .orElse(null);
             if (matched != null) {
                 ticketGroupingService.groupIntoExistingTicket(matched, sender, body, attachments, true, null, null,
                         false, null, traces);
@@ -166,17 +175,23 @@ public class IncomingEmailService {
     }
 
     private boolean senderMatchesTicket(User sender, Ticket ticket) {
-        if (sender == null || sender.id == null || ticket == null) {
+        if (sender == null || sender.id == null || !sender.active || ticket == null) {
             return false;
         }
-        if (ticket.requester != null && sender.id.equals(ticket.requester.id)) {
+        if (MessageVisibilitySupport.canAccessTicket(sender, ticket)) {
             return true;
         }
-        if (ticket.company != null && ticket.company.users != null) {
-            for (User user : ticket.company.users) {
-                if (user != null && user.id != null && sender.id.equals(user.id)) {
-                    return true;
-                }
+        return containsUser(ticket.userUsers, sender) || containsUser(ticket.externalUsers, sender)
+                || containsUser(ticket.tamUsers, sender) || containsUser(ticket.supportUsers, sender);
+    }
+
+    private boolean containsUser(List<User> users, User sender) {
+        if (users == null || sender == null || sender.id == null) {
+            return false;
+        }
+        for (User user : users) {
+            if (user != null && user.id != null && sender.id.equals(user.id)) {
+                return true;
             }
         }
         return false;
