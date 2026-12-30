@@ -191,6 +191,75 @@ class IncomingEmailResourceTest extends AccessTestSupport {
         Assertions.assertTrue(ticketHasTamUser(saved.ticket.id, tamUser.id));
     }
 
+    @Test
+    void incomingEmailIgnoresInactiveSender() {
+        String suffix = String.valueOf(System.nanoTime());
+        String email = "inactive-incoming-" + suffix + "@mnemosyne-systems.ai";
+        ensureUser("inactive-incoming-" + suffix, email, User.TYPE_USER);
+        Long companyId = ensureCompany("Inactive Incoming Co " + suffix);
+        ensureCompanyUsers(companyId, "user@mnemosyne-systems.ai", email);
+        Ticket ticket = ensureTicket(companyId);
+        io.quarkus.narayana.jta.QuarkusTransaction.requiringNew().run(() -> {
+            Ticket managed = Ticket.findById(ticket.id);
+            managed.requester = User.find("email", email).firstResult();
+        });
+        setUserActive(email, false);
+        try {
+            String newBody = "Inactive new ticket " + suffix;
+            incoming().multiPart("from", email).multiPart("subject", "Should ignore new").multiPart("body", newBody)
+                    .post("/mail/incoming").then().statusCode(202);
+            Assertions.assertNull(findMessageByBody(newBody));
+
+            String replyBody = "Inactive reply " + suffix;
+            incoming().multiPart("from", email).multiPart("subject", "[" + ticket.name + "] Should ignore reply")
+                    .multiPart("body", replyBody).post("/mail/incoming").then().statusCode(202);
+            Assertions.assertNull(findMessageByBody(replyBody));
+        } finally {
+            setUserActive(email, true);
+        }
+    }
+
+    @Test
+    void incomingEmailRestrictsSameCompanyRegularUserRepliesToAccessibleTickets() {
+        String suffix = String.valueOf(System.nanoTime());
+        String requesterEmail = "req-" + suffix + "@mnemosyne-systems.ai";
+        String colleagueEmail = "colleague-" + suffix + "@mnemosyne-systems.ai";
+        String participantEmail = "participant-" + suffix + "@mnemosyne-systems.ai";
+        String superuserEmail = "super-" + suffix + "@mnemosyne-systems.ai";
+        ensureUser("req-" + suffix, requesterEmail, User.TYPE_USER);
+        ensureUser("colleague-" + suffix, colleagueEmail, User.TYPE_USER);
+        ensureUser("participant-" + suffix, participantEmail, User.TYPE_USER);
+        ensureUser("super-" + suffix, superuserEmail, User.TYPE_SUPERUSER);
+        Long companyId = ensureCompany("Reply Access Co " + suffix);
+        ensureCompanyUsers(companyId, "user@mnemosyne-systems.ai", requesterEmail, colleagueEmail, participantEmail,
+                superuserEmail);
+        Ticket ticket = ensureTicket(companyId);
+        io.quarkus.narayana.jta.QuarkusTransaction.requiringNew().run(() -> {
+            Ticket managed = Ticket.findById(ticket.id);
+            managed.requester = User.find("email", requesterEmail).firstResult();
+            managed.userUsers.add(User.find("email", participantEmail).firstResult());
+        });
+
+        String colleagueBody = "Unauthorized colleague reply " + suffix;
+        incoming().multiPart("from", colleagueEmail).multiPart("subject", "[" + ticket.name + "] Unrelated")
+                .multiPart("body", colleagueBody).post("/mail/incoming").then().statusCode(202);
+        Assertions.assertNull(findMessageByBody(colleagueBody));
+
+        String participantBody = "Allowed participant reply " + suffix;
+        incoming().multiPart("from", participantEmail).multiPart("subject", "[" + ticket.name + "] Follow-up")
+                .multiPart("body", participantBody).post("/mail/incoming").then().statusCode(202);
+        Message participantMessage = findMessageByBody(participantBody);
+        Assertions.assertNotNull(participantMessage);
+        Assertions.assertEquals(ticket.id, participantMessage.ticket.id);
+
+        String superuserBody = "Allowed superuser reply " + suffix;
+        incoming().multiPart("from", superuserEmail).multiPart("subject", "[" + ticket.name + "] Escalate")
+                .multiPart("body", superuserBody).post("/mail/incoming").then().statusCode(202);
+        Message superuserMessage = findMessageByBody(superuserBody);
+        Assertions.assertNotNull(superuserMessage);
+        Assertions.assertEquals(ticket.id, superuserMessage.ticket.id);
+    }
+
     public static class IncomingMailEnabledProfile implements QuarkusTestProfile {
 
         @Override

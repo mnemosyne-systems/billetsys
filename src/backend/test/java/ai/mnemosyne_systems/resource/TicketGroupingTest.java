@@ -344,4 +344,30 @@ class TicketGroupingTest extends AccessTestSupport {
             Assertions.assertEquals(2L, Message.count("ticket", t));
         });
     }
+
+    @Test
+    void incomingEmailDoesNotGroupRegularUserOntoAnotherRequestersTicket() {
+        setGroupingEscalation(false);
+        String suffix = String.valueOf(System.nanoTime());
+        String userOneEmail = "mail-one-" + suffix + "@mnemosyne-systems.ai";
+        String userTwoEmail = "mail-two-" + suffix + "@mnemosyne-systems.ai";
+        ensureUser("mail-one-" + suffix, userOneEmail, User.TYPE_USER);
+        ensureUser("mail-two-" + suffix, userTwoEmail, User.TYPE_USER);
+        ensureDefaultCategories();
+        Long companyId = ensureCompany("Mail Requester Isolation Co " + suffix);
+        ensureCompanyUsers(companyId, userOneEmail, userTwoEmail);
+        ensureCompanyEntitlement(companyId, "Enterprise", "Normal", 1440);
+        String trace = sampleStackTrace("RequesterIso" + suffix);
+
+        IncomingEmailService.IncomingEmailResult first = incomingEmailService.processIncomingEmail(userOneEmail,
+                "First requester crash", "Trace:\n" + trace, List.of());
+        IncomingEmailService.IncomingEmailResult second = incomingEmailService.processIncomingEmail(userTwoEmail,
+                "Second requester crash", "Trace:\n" + trace, List.of());
+
+        Assertions.assertTrue(first.processed());
+        Assertions.assertTrue(second.processed());
+        Assertions.assertNotEquals(first.ticketName(), second.ticketName());
+        Assertions.assertEquals(2L,
+                QuarkusTransaction.requiringNew().call(() -> Ticket.count("company.id", companyId)));
+    }
 }
