@@ -14,6 +14,7 @@ import ai.mnemosyne_systems.model.User;
 import ai.mnemosyne_systems.util.AuthHelper;
 import ai.mnemosyne_systems.util.CurrentUser;
 import ai.mnemosyne_systems.util.TicketStatusSupport;
+import io.quarkus.runtime.annotations.RegisterResourceBundle;
 import io.smallrye.common.annotation.Blocking;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
@@ -34,11 +35,14 @@ import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.ResourceBundle;
 import java.util.Set;
 
 @Path("/rss")
 @Blocking
+@RegisterResourceBundle(bundleName = "rss.Labels")
 public class RssResource {
 
     @Inject
@@ -110,6 +114,7 @@ public class RssResource {
 
     private String buildFeed(String title, String description, Collection<Ticket> tickets, UriInfo uriInfo,
             String ticketPath, User viewer) {
+        ResourceBundle labels = labels(viewer);
         List<Ticket> ticketList = tickets == null ? List.of() : new ArrayList<>(tickets);
         Map<Long, Message> latestMessages = loadLatestMessages(ticketList, viewer);
         ticketList.sort((a, b) -> latestMessageDate(latestMessages, b).compareTo(latestMessageDate(latestMessages, a)));
@@ -117,10 +122,10 @@ public class RssResource {
         StringBuilder xml = new StringBuilder();
         xml.append("<?xml version=\"1.0\" encoding=\"UTF-8\"?>");
         xml.append("<rss version=\"2.0\"><channel>");
-        xml.append("<title>").append(xmlEscape(title)).append("</title>");
+        xml.append("<title>").append(xmlEscape(localizedLabel(title, labels))).append("</title>");
         xml.append("<link>").append(xmlEscape(channelLink)).append("</link>");
-        xml.append("<description>").append(xmlEscape(description)).append("</description>");
-        xml.append("<language>en-us</language>");
+        xml.append("<description>").append(xmlEscape(localizedLabel(description, labels))).append("</description>");
+        xml.append("<language>").append(xmlEscape(labels.getString("language"))).append("</language>");
         for (Ticket ticket : ticketList) {
             if (ticket == null || ticket.id == null) {
                 continue;
@@ -128,11 +133,11 @@ public class RssResource {
             Message latest = latestMessages.get(ticket.id);
             String link = uriInfo.getBaseUriBuilder().path(ticketPath + ticket.id).build().toString();
             String companyName = ticket.company == null ? "" : ticket.company.name;
-            String status = TicketStatusSupport.forViewer(ticket.status, viewer);
-            String summary = "Status: " + (status == null ? "" : status)
-                    + (companyName.isBlank() ? "" : " | Company: " + companyName)
+            String status = localizedLabel(TicketStatusSupport.forViewer(ticket.status, viewer), labels);
+            String summary = labels.getString("Status") + ": " + (status == null ? "" : status)
+                    + (companyName.isBlank() ? "" : " | " + labels.getString("Company") + ": " + companyName)
                     + (latest == null || latest.body == null || latest.body.isBlank() ? ""
-                            : " | Last message: " + latest.body.replace('\n', ' '));
+                            : " | " + labels.getString("Last message") + ": " + latest.body.replace('\n', ' '));
             xml.append("<item>");
             xml.append("<title>").append(xmlEscape(ticket.name)).append("</title>");
             xml.append("<link>").append(xmlEscape(link)).append("</link>");
@@ -190,6 +195,16 @@ public class RssResource {
             return java.time.LocalDateTime.MIN;
         }
         return latest.date;
+    }
+
+    private ResourceBundle labels(User viewer) {
+        Locale locale = viewer != null && "de".equals(viewer.preferredLanguage) ? Locale.GERMAN : Locale.ROOT;
+        return ResourceBundle.getBundle("rss.Labels", locale,
+                ResourceBundle.Control.getNoFallbackControl(ResourceBundle.Control.FORMAT_PROPERTIES));
+    }
+
+    private String localizedLabel(String key, ResourceBundle labels) {
+        return key != null && labels.containsKey(key) ? labels.getString(key) : key;
     }
 
     private String xmlEscape(String value) {

@@ -98,16 +98,16 @@ public class ProfileApiResource {
     public PasswordResponse updatePassword(PasswordUpdateRequest request) {
         User user = currentUser.get();
         if (request == null || request.oldPassword() == null || request.oldPassword().isBlank()) {
-            throw new WebApplicationException("Old password is required", Response.Status.BAD_REQUEST);
+            throw profileValidationError("Old password is required");
         }
         if (!BcryptUtil.matches(request.oldPassword(), user.passwordHash)) {
-            throw new WebApplicationException("Old password is incorrect", Response.Status.BAD_REQUEST);
+            throw profileValidationError("Old password is incorrect");
         }
         if (request.newPassword() == null || request.newPassword().isBlank()) {
-            throw new WebApplicationException("New password is required", Response.Status.BAD_REQUEST);
+            throw profileValidationError("New password is required");
         }
         if (!request.newPassword().equals(request.confirmPassword())) {
-            throw new WebApplicationException("Passwords do not match", Response.Status.BAD_REQUEST);
+            throw profileValidationError("Passwords do not match");
         }
         user.passwordHash = BcryptUtil.bcryptHash(request.newPassword());
         return new PasswordResponse(true);
@@ -150,7 +150,7 @@ public class ProfileApiResource {
         }
         Company newCompany = Company.findById(companyId);
         if (newCompany == null) {
-            throw new WebApplicationException("Company not found", Response.Status.BAD_REQUEST);
+            throw profileValidationError("Company not found");
         }
         boolean exists = newCompany.users.stream()
                 .anyMatch(existing -> existing.id != null && existing.id.equals(user.id));

@@ -82,7 +82,7 @@ public class TicketImportApiResource {
         AttachmentHelper.UploadedFile file = AttachmentHelper.readFile(input, "file",
                 TicketImportSource.MAX_IMPORT_BYTES);
         if (file == null || file.data() == null || file.data().length == 0) {
-            throw new WebApplicationException("CSV file is required", Response.Status.BAD_REQUEST);
+            throw badRequest(new BadRequestException("CSV file is required"));
         }
         try {
             return ticketImportService.importCsv(file.data(), file.fileName(), actor);

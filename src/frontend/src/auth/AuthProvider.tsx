@@ -8,6 +8,8 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import type Keycloak from "keycloak-js";
+import i18n from "../i18n";
+import { TranslatedText } from "../i18n/TranslatedText";
 import { AuthContext } from "./AuthContext";
 import { getKeycloak, resetKeycloak } from "./keycloak";
 import { Button } from "../components/ui/button";
@@ -104,7 +106,9 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         console.error("Keycloak initialization failed:", err);
         if (active) {
           setBootstrapError(
-            "Unable to load authentication configuration. Check the server settings and try again.",
+            i18n.t(
+              "Unable to load authentication configuration. Check the server settings and try again.",
+            ),
           );
         }
       }
@@ -188,7 +192,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
             type="button"
             onClick={() => setAttempt((value) => value + 1)}
           >
-            Retry
+            <TranslatedText text="Retry" />
           </Button>
         </div>
       </div>
@@ -201,7 +205,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         <div className="text-center space-y-4">
           <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-primary mx-auto"></div>
           <p className="text-muted-foreground">
-            Initializing secure session...
+            <TranslatedText text="Initializing secure session..." />
           </p>
         </div>
       </div>

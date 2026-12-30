@@ -15,6 +15,7 @@ import ai.mnemosyne_systems.model.UserAvailability;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.transaction.Transactional;
 import jakarta.ws.rs.NotAuthorizedException;
+import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.BadRequestException;
 import jakarta.ws.rs.NotFoundException;
@@ -104,7 +105,7 @@ public class UserAvailabilityService {
         }
 
         if (id == null) {
-            throw new BadRequestException("Availability id is required");
+            throw badRequest("Availability id is required");
         }
 
         UserAvailability availability = UserAvailability.findById(id);
@@ -135,7 +136,7 @@ public class UserAvailabilityService {
         }
 
         if (id == null) {
-            throw new BadRequestException("Availability id is required");
+            throw badRequest("Availability id is required");
         }
 
         UserAvailability availability = UserAvailability.findById(id);
@@ -386,22 +387,22 @@ public class UserAvailabilityService {
         }
 
         if (overlaps) {
-            throw new BadRequestException("Personal availability period overlaps with an existing period");
+            throw badRequest("Personal availability period overlaps with an existing period");
         }
     }
 
     private void validateDates(LocalDate startDate, LocalDate endDate) {
 
         if (startDate == null) {
-            throw new BadRequestException("Start date is required");
+            throw badRequest("Start date is required");
         }
 
         if (endDate == null) {
-            throw new BadRequestException("End date is required");
+            throw badRequest("End date is required");
         }
 
         if (endDate.isBefore(startDate)) {
-            throw new BadRequestException("End date cannot be before start date");
+            throw badRequest("End date cannot be before start date");
         }
     }
 
@@ -427,10 +428,15 @@ public class UserAvailabilityService {
         }
 
         if (trimmed.length() > 255) {
-            throw new BadRequestException("Reason must not exceed 255 characters");
+            throw badRequest("Reason must not exceed 255 characters");
         }
 
         return trimmed;
+    }
+
+    private static BadRequestException badRequest(String message) {
+        return new BadRequestException(
+                Response.status(Response.Status.BAD_REQUEST).entity(message).type(MediaType.TEXT_PLAIN_TYPE).build());
     }
 
     private String displayUser(User user) {

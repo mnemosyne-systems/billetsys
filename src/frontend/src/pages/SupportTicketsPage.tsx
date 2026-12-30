@@ -316,7 +316,7 @@ export default function SupportTicketsPage({
       if (!res.ok) {
         throw new Error(
           res.status === 401
-            ? "You need to sign in again."
+            ? t("You need to sign in again.")
             : t("Unable to export."),
         );
       }

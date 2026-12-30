@@ -6,6 +6,8 @@
  *   OF THE PROGRAM CONSTITUTES RECIPIENT'S ACCEPTANCE OF THIS AGREEMENT.
  */
 
+import i18n from "../i18n";
+
 export type FormValue = string | number | boolean | File | null | undefined;
 export type FormEntryValue = FormValue | FormValue[];
 export type FormEntries = Array<[string, FormEntryValue]>;
@@ -27,14 +29,17 @@ export async function fetchJson<T>(url: string): Promise<T> {
     },
   });
   if (response.status === 401) {
-    throw new Error("You need to sign in again.");
+    throw new Error(i18n.t("You need to sign in again."));
   }
   if (response.status === 403) {
-    throw new Error("You do not have access to this page.");
+    throw new Error(i18n.t("You do not have access to this page."));
   }
   if (!response.ok) {
     throw new Error(
-      toErrorMessage(await response.text(), `Unable to load ${url}`),
+      toErrorMessage(
+        await response.text(),
+        i18n.t("Unable to load {{url}}", { url }),
+      ),
     );
   }
   return response.json() as Promise<T>;
@@ -64,13 +69,15 @@ export async function postForm(
     return response;
   }
   if (response.status === 401) {
-    throw new Error("You need to sign in again.");
+    throw new Error(i18n.t("You need to sign in again."));
   }
   if (response.status === 403) {
-    throw new Error("You do not have access to this action.");
+    throw new Error(i18n.t("You do not have access to this action."));
   }
   if (!response.ok) {
-    throw new Error(toErrorMessage(await response.text(), "Unable to save."));
+    throw new Error(
+      toErrorMessage(await response.text(), i18n.t("Unable to save.")),
+    );
   }
 
   return response;
@@ -99,13 +106,15 @@ export async function postMultipart(
     return response;
   }
   if (response.status === 401) {
-    throw new Error("You need to sign in again.");
+    throw new Error(i18n.t("You need to sign in again."));
   }
   if (response.status === 403) {
-    throw new Error("You do not have access to this action.");
+    throw new Error(i18n.t("You do not have access to this action."));
   }
   if (!response.ok) {
-    throw new Error(toErrorMessage(await response.text(), "Unable to save."));
+    throw new Error(
+      toErrorMessage(await response.text(), i18n.t("Unable to save.")),
+    );
   }
 
   return response;
@@ -159,7 +168,7 @@ function isSuccessfulRedirect(response: Response): boolean {
   );
 }
 
-function toErrorMessage(text: string, fallback: string): string {
+export function toErrorMessage(text: string, fallback: string): string {
   const trimmed = text.trim();
   if (!trimmed) {
     return fallback;

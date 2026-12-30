@@ -7,8 +7,11 @@
  */
 
 import { useEffect, useState, type FormEvent } from "react";
+import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 
+import { TranslatedText } from "../i18n/TranslatedText";
+import { toErrorMessage } from "@/utils/api";
 import {
   AvailabilityBadge,
   SCOPE_LABELS,
@@ -60,6 +63,7 @@ function AvailabilityDialog({
   onClose,
   onSaved,
 }: AvailabilityDialogProps) {
+  const { t } = useTranslation();
   const guard = useSubmissionGuard();
   const isEdit = Boolean(entry);
 
@@ -99,7 +103,7 @@ function AvailabilityDialog({
     if (!formState.startDate || !formState.endDate) {
       setSaveState({
         saving: false,
-        error: "Start date and end date are required.",
+        error: t("Start date and end date are required."),
       });
       return;
     }
@@ -107,7 +111,7 @@ function AvailabilityDialog({
     if (formState.endDate < formState.startDate) {
       setSaveState({
         saving: false,
-        error: "End date cannot be before start date.",
+        error: t("End date cannot be before start date."),
       });
       return;
     }
@@ -141,18 +145,23 @@ function AvailabilityDialog({
       });
 
       if (response.status === 401) {
-        throw new Error("You need to sign in again.");
+        throw new Error(t("You need to sign in again."));
       }
       if (response.status === 403) {
-        throw new Error("You do not have access to this action.");
+        throw new Error(t("You do not have access to this action."));
       }
       if (!response.ok) {
         throw new Error(
-          toErrorMessage(await response.text(), "Unable to save availability."),
+          toErrorMessage(
+            await response.text(),
+            t("Unable to save availability."),
+          ),
         );
       }
 
-      toast.success(isEdit ? "Availability updated." : "Availability created.");
+      toast.success(
+        t(isEdit ? "Availability updated." : "Availability created."),
+      );
       onSaved();
       onClose();
     } catch (error) {
@@ -161,7 +170,7 @@ function AvailabilityDialog({
         error:
           error instanceof Error
             ? error.message
-            : "Unable to save availability.",
+            : t("Unable to save availability."),
       });
     } finally {
       guard.exit();
@@ -180,21 +189,27 @@ function AvailabilityDialog({
       <DialogContent>
         <DialogHeader>
           <DialogTitle>
-            {isEdit ? "Edit availability" : "Add availability"}
+            <TranslatedText
+              text={isEdit ? "Edit availability" : "Add availability"}
+            />
           </DialogTitle>
           <DialogDescription>
-            Reserve a period of time when you will be unavailable.
+            <TranslatedText text="Reserve a period of time when you will be unavailable." />
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={submit} className="space-y-4">
           {isEdit ? (
             <Field>
-              <FieldLabel>Scope</FieldLabel>
+              <FieldLabel>
+                <TranslatedText text="Scope" />
+              </FieldLabel>
               {entry ? <AvailabilityBadge scope={entry.scope} /> : null}
             </Field>
           ) : (
             <Field>
-              <FieldLabel>Scope</FieldLabel>
+              <FieldLabel>
+                <TranslatedText text="Scope" />
+              </FieldLabel>
               <Select
                 value={createScope}
                 onValueChange={(value) =>
@@ -202,14 +217,14 @@ function AvailabilityDialog({
                 }
               >
                 <SelectTrigger className="w-full">
-                  <SelectValue placeholder="Select a scope" />
+                  <SelectValue placeholder={t("Select a scope")} />
                 </SelectTrigger>
                 <SelectContent>
                   {(Object.keys(SCOPE_LABELS) as AvailabilityScope[])
                     .filter((value) => canManageCompany || value === "PERSONAL")
                     .map((value) => (
                       <SelectItem key={value} value={value}>
-                        {SCOPE_LABELS[value]}
+                        {t(SCOPE_LABELS[value])}
                       </SelectItem>
                     ))}
                 </SelectContent>
@@ -219,7 +234,8 @@ function AvailabilityDialog({
           <div className="grid gap-4 sm:grid-cols-2">
             <Field>
               <FieldLabel>
-                Start date <span className="text-destructive">*</span>
+                <TranslatedText text="Start date" />{" "}
+                <span className="text-destructive">*</span>
               </FieldLabel>
               <Input
                 type="date"
@@ -232,7 +248,8 @@ function AvailabilityDialog({
             </Field>
             <Field>
               <FieldLabel>
-                End date <span className="text-destructive">*</span>
+                <TranslatedText text="End date" />{" "}
+                <span className="text-destructive">*</span>
               </FieldLabel>
               <Input
                 type="date"
@@ -245,14 +262,16 @@ function AvailabilityDialog({
             </Field>
           </div>
           <Field>
-            <FieldLabel>Reason</FieldLabel>
+            <FieldLabel>
+              <TranslatedText text="Reason" />
+            </FieldLabel>
             <Input
               type="text"
               value={formState.reason}
               onChange={(event) =>
                 updateFormState("reason", event.target.value)
               }
-              placeholder="Optional description"
+              placeholder={t("Optional description")}
             />
           </Field>
           {saveState.error ? <FieldError>{saveState.error}</FieldError> : null}
@@ -263,28 +282,21 @@ function AvailabilityDialog({
               onClick={onClose}
               disabled={saveState.saving}
             >
-              Cancel
+              <TranslatedText text="Cancel" />
             </Button>
             <Button type="submit" disabled={saveState.saving}>
               {saveState.saving ? <Spinner className="size-4" /> : null}
-              {saveState.saving ? "Saving..." : isEdit ? "Save" : "Create"}
+              <TranslatedText
+                text={
+                  saveState.saving ? "Saving..." : isEdit ? "Save" : "Create"
+                }
+              />
             </Button>
           </DialogFooter>
         </form>
       </DialogContent>
     </Dialog>
   );
-}
-
-function toErrorMessage(text: string, fallback: string): string {
-  const trimmed = text.trim();
-  if (!trimmed) {
-    return fallback;
-  }
-  if (trimmed.startsWith("<!doctype html") || trimmed.startsWith("<html")) {
-    return fallback;
-  }
-  return trimmed;
 }
 
 export { AvailabilityDialog };

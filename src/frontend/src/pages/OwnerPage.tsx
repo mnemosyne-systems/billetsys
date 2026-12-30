@@ -723,7 +723,11 @@ export function OwnerEditPage(props: SessionPageProps) {
       if (!file.type.startsWith("image/")) {
         setSaveState({
           saving: false,
-          error: `${label} must be an image file.`,
+          error: t(
+            label === "Logo"
+              ? "Logo must be an image file."
+              : "Background must be an image file.",
+          ),
         });
         return;
       }
@@ -733,7 +737,11 @@ export function OwnerEditPage(props: SessionPageProps) {
         if (typeof result !== "string") {
           setSaveState({
             saving: false,
-            error: `Unable to read ${label.toLowerCase()} file.`,
+            error: t(
+              label === "Logo"
+                ? "Unable to read logo file."
+                : "Unable to read background file.",
+            ),
           });
           return;
         }
@@ -742,7 +750,11 @@ export function OwnerEditPage(props: SessionPageProps) {
       reader.onerror = () => {
         setSaveState({
           saving: false,
-          error: `Unable to read ${label.toLowerCase()} file.`,
+          error: t(
+            label === "Logo"
+              ? "Unable to read logo file."
+              : "Unable to read background file.",
+          ),
         });
       };
       reader.readAsDataURL(file);

@@ -485,7 +485,7 @@ export default function SupportTicketDetailPage({
       const url = `${ticket.exportPath}${ticket.exportPath.includes("?") ? "&" : "?"}dir=${messageSortDir}`;
       await downloadFile(url, `${ticket.name || "ticket"}.pdf`);
     } catch {
-      setExportError("Export failed. Please try again.");
+      setExportError(t("Export failed. Please try again."));
       toast.error(t("Export failed. Please try again."));
     } finally {
       setExporting(false);
