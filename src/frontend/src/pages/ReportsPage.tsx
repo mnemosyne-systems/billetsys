@@ -388,7 +388,11 @@ export default function ReportsPage({ sessionState }: SessionPageProps) {
         },
       );
       if (!response.ok) {
-        throw new Error(`Export failed with status ${response.status}`);
+        throw new Error(
+          t("Export failed with status {{status}}", {
+            status: response.status,
+          }),
+        );
       }
       const blob = await response.blob();
       const filename =
@@ -403,7 +407,7 @@ export default function ReportsPage({ sessionState }: SessionPageProps) {
       anchor.remove();
       window.setTimeout(() => URL.revokeObjectURL(objectUrl), 5000);
     } catch {
-      setExportError("Export failed. Please try again.");
+      setExportError(t("Export failed. Please try again."));
     } finally {
       setExporting(false);
     }

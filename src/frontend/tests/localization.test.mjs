@@ -25,6 +25,9 @@ let TranslatedText;
 let DynamicTablePickerPlugin;
 let advancedSearchChips;
 let emptyAdvancedSearchDraft;
+let fetchJson;
+let postForm;
+let AvailabilityBadge;
 try {
   ({ default: i18n } = await server.ssrLoadModule("/src/i18n/index.ts"));
   ({ TranslatedText } = await server.ssrLoadModule(
@@ -35,6 +38,10 @@ try {
   ));
   ({ advancedSearchChips, emptyAdvancedSearchDraft } =
     await server.ssrLoadModule("/src/utils/advancedSearch.ts"));
+  ({ fetchJson, postForm } = await server.ssrLoadModule("/src/utils/api.ts"));
+  ({ AvailabilityBadge } = await server.ssrLoadModule(
+    "/src/availability/AvailabilityBadge.tsx",
+  ));
 } finally {
   await server.close();
 }
@@ -180,6 +187,51 @@ test("administration summaries pluralize their counts", async () => {
     assert.equal(label("Category", 1), "1 Kategorie");
     assert.equal(label("Category", 3), "3 Kategorien");
   } finally {
+    await i18n.changeLanguage("en");
+  }
+});
+
+test("api helpers and availability badges localize client errors and scope labels", async () => {
+  const originalFetch = globalThis.fetch;
+  try {
+    await i18n.changeLanguage("de");
+    globalThis.fetch = async () => ({
+      ok: false,
+      status: 401,
+      type: "basic",
+      text: async () => "",
+    });
+    await assert.rejects(() => fetchJson("/api/tickets"), {
+      message: "Sie müssen sich erneut anmelden.",
+    });
+
+    globalThis.fetch = async () => ({
+      ok: false,
+      status: 403,
+      type: "basic",
+      text: async () => "",
+    });
+    await assert.rejects(() => postForm("/api/tickets", []), {
+      message: "Sie haben keinen Zugriff auf diese Aktion.",
+    });
+
+    globalThis.fetch = async () => ({
+      ok: false,
+      status: 500,
+      type: "basic",
+      text: async () => "<!doctype html><html><body>Error</body></html>",
+    });
+    await assert.rejects(() => postForm("/api/tickets", []), {
+      message: "Speichern fehlgeschlagen.",
+    });
+
+    assert.ok(
+      renderToStaticMarkup(
+        createElement(AvailabilityBadge, { scope: "PERSONAL" }),
+      ).includes("Persönlich"),
+    );
+  } finally {
+    globalThis.fetch = originalFetch;
     await i18n.changeLanguage("en");
   }
 });

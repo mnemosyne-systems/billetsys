@@ -7,7 +7,11 @@
  */
 
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { eachDayOfInterval, format, formatISO } from "date-fns";
+import { de, enUS } from "date-fns/locale";
+import { TranslatedText } from "../i18n/TranslatedText";
+import { toErrorMessage } from "@/utils/api";
 import {
   CalendarDaysIcon,
   PencilIcon,
@@ -81,6 +85,8 @@ function availabilityDaysOf(entries: readonly Availability[]): Date[] {
 }
 
 function AvailabilityCalendar({ className, role }: AvailabilityCalendarProps) {
+  const { t, i18n } = useTranslation();
+  const dateLocale = i18n.resolvedLanguage === "de" ? de : enUS;
   const guard = useSubmissionGuard();
 
   const canManageCompany = role === "support" || role === "superuser";
@@ -269,24 +275,27 @@ function AvailabilityCalendar({ className, role }: AvailabilityCalendarProps) {
       });
 
       if (response.status === 401) {
-        throw new Error("You need to sign in again.");
+        throw new Error(t("You need to sign in again."));
       }
       if (response.status === 403) {
-        throw new Error("You do not have access to this action.");
+        throw new Error(t("You do not have access to this action."));
       }
       if (!response.ok) {
         throw new Error(
-          toErrorMessage(response.statusText, "Unable to delete availability."),
+          toErrorMessage(
+            await response.text(),
+            t("Unable to delete availability."),
+          ),
         );
       }
 
-      toast.success("Availability deleted.");
+      toast.success(t("Availability deleted."));
       refresh();
     } catch (error) {
       toast.error(
         error instanceof Error
           ? error.message
-          : "Unable to delete availability.",
+          : t("Unable to delete availability."),
       );
     } finally {
       guard.exit();
@@ -309,8 +318,8 @@ function AvailabilityCalendar({ className, role }: AvailabilityCalendarProps) {
               onFocus={() => setUserSearchFocused(true)}
               onBlur={() => setUserSearchFocused(false)}
               onKeyDown={handleUserSearchKeyDown}
-              placeholder="View another user's availability"
-              aria-label="Search users to view their availability"
+              placeholder={t("View another user's availability")}
+              aria-label={t("Search users to view their availability")}
               className="pl-8"
             />
           </div>
@@ -318,7 +327,7 @@ function AvailabilityCalendar({ className, role }: AvailabilityCalendarProps) {
             <div className="absolute z-20 mt-1 w-full rounded-md border bg-popover p-1 shadow-md">
               {userSuggestions.length === 0 ? (
                 <p className="px-2 py-1.5 text-sm text-muted-foreground">
-                  No matching users.
+                  <TranslatedText text="No matching users." />
                 </p>
               ) : (
                 userSuggestions.map((suggestion, index) => (
@@ -336,7 +345,8 @@ function AvailabilityCalendar({ className, role }: AvailabilityCalendarProps) {
                     }}
                   >
                     <span className="truncate font-medium">
-                      {suggestion.name || `User ${suggestion.id}`}
+                      {suggestion.name ||
+                        t("User {{id}}", { id: suggestion.id })}
                     </span>
                     {suggestion.title ? (
                       <span className="truncate text-xs text-muted-foreground">
@@ -354,13 +364,13 @@ function AvailabilityCalendar({ className, role }: AvailabilityCalendarProps) {
       {viewedUser ? (
         <div className="mb-4 flex items-center gap-2">
           <span className="rounded-md bg-muted px-2 py-1 text-sm font-medium">
-            Viewing availability of {viewedUser.name}
+            {t("Viewing availability of {{name}}", { name: viewedUser.name })}
           </span>
           <Button
             type="button"
             variant="ghost"
             size="icon-sm"
-            aria-label="Stop viewing this user's availability"
+            aria-label={t("Stop viewing this user's availability")}
             onClick={clearViewedUser}
           >
             <XIcon />
@@ -375,8 +385,12 @@ function AvailabilityCalendar({ className, role }: AvailabilityCalendarProps) {
             onValueChange={(value) => setScope(value as AvailabilityScope)}
           >
             <TabsList>
-              <TabsTrigger value="PERSONAL">Personal</TabsTrigger>
-              <TabsTrigger value="COMPANY">Company</TabsTrigger>
+              <TabsTrigger value="PERSONAL">
+                <TranslatedText text="Personal" />
+              </TabsTrigger>
+              <TabsTrigger value="COMPANY">
+                <TranslatedText text="Company" />
+              </TabsTrigger>
             </TabsList>
           </Tabs>
         ) : null}
@@ -384,24 +398,27 @@ function AvailabilityCalendar({ className, role }: AvailabilityCalendarProps) {
         {!viewedUser && (
           <Button type="button" onClick={() => openCreate()}>
             <PlusIcon />
-            <span>Add availability</span>
+            <span>
+              <TranslatedText text="Add availability" />
+            </span>
           </Button>
         )}
       </div>
 
       <DataState
         state={listState}
-        emptyMessage="No availability periods found."
+        emptyMessage={t("No availability periods found.")}
       >
         {entries.length === 0 ? (
           <p className="mt-6 text-muted-foreground">
-            No availability periods found.
+            <TranslatedText text="No availability periods found." />
           </p>
         ) : (
           <div className="mt-6 grid gap-6 lg:grid-cols-2">
             <Card>
               <CardContent className="flex justify-center pt-2">
                 <Calendar
+                  locale={dateLocale}
                   className="w-full min-w-[300px]"
                   modifiers={{
                     unavailable: availabilityDays,
@@ -426,9 +443,13 @@ function AvailabilityCalendar({ className, role }: AvailabilityCalendarProps) {
                       <div className="flex items-center gap-2">
                         <CalendarDaysIcon className="size-4 shrink-0 text-muted-foreground" />
                         <span className="truncate font-medium">
-                          {format(toLocalMidnightDate(entry.startDate), "PPP")}
+                          {format(toLocalMidnightDate(entry.startDate), "PPP", {
+                            locale: dateLocale,
+                          })}
                           {" \u2013 "}
-                          {format(toLocalMidnightDate(entry.endDate), "PPP")}
+                          {format(toLocalMidnightDate(entry.endDate), "PPP", {
+                            locale: dateLocale,
+                          })}
                         </span>
                       </div>
 
@@ -448,7 +469,7 @@ function AvailabilityCalendar({ className, role }: AvailabilityCalendarProps) {
                             type="button"
                             variant="ghost"
                             size="icon-sm"
-                            aria-label="Edit availability"
+                            aria-label={t("Edit availability")}
                             onClick={() => openEdit(entry)}
                           >
                             <PencilIcon />
@@ -460,7 +481,7 @@ function AvailabilityCalendar({ className, role }: AvailabilityCalendarProps) {
                                 type="button"
                                 variant="ghost"
                                 size="icon-sm"
-                                aria-label="Delete availability"
+                                aria-label={t("Delete availability")}
                               >
                                 <Trash2Icon className="text-destructive" />
                               </Button>
@@ -469,23 +490,24 @@ function AvailabilityCalendar({ className, role }: AvailabilityCalendarProps) {
                             <AlertDialogContent>
                               <AlertDialogHeader>
                                 <AlertDialogTitle>
-                                  Delete availability?
+                                  <TranslatedText text="Delete availability?" />
                                 </AlertDialogTitle>
 
                                 <AlertDialogDescription>
-                                  This action cannot be undone. This will
-                                  permanently delete this availability period.
+                                  <TranslatedText text="This action cannot be undone. This will permanently delete this availability period." />
                                 </AlertDialogDescription>
                               </AlertDialogHeader>
 
                               <AlertDialogFooter>
-                                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                <AlertDialogCancel>
+                                  <TranslatedText text="Cancel" />
+                                </AlertDialogCancel>
 
                                 <AlertDialogAction
                                   variant="destructive"
                                   onClick={() => void confirmDelete(entry)}
                                 >
-                                  Delete
+                                  <TranslatedText text="Delete" />
                                 </AlertDialogAction>
                               </AlertDialogFooter>
                             </AlertDialogContent>
@@ -512,20 +534,6 @@ function AvailabilityCalendar({ className, role }: AvailabilityCalendarProps) {
       />
     </section>
   );
-}
-
-function toErrorMessage(text: string, fallback: string): string {
-  const trimmed = text.trim();
-
-  if (!trimmed) {
-    return fallback;
-  }
-
-  if (trimmed.startsWith("<!doctype html") || trimmed.startsWith("<html")) {
-    return fallback;
-  }
-
-  return trimmed;
 }
 
 export { AvailabilityCalendar };

@@ -12,6 +12,7 @@
 import { useEffect, useState } from "react";
 import type { MouseEvent } from "react";
 import { toast } from "sonner";
+import i18n from "../i18n";
 import type { Id } from "../types/app";
 
 const attachmentDataPattern = /^\/attachments\/\d+\/data$/;
@@ -51,7 +52,12 @@ async function fetchFile(
 ): Promise<{ blob: Blob; filename: string | null }> {
   const response = await fetch(path, { credentials: "same-origin", signal });
   if (!response.ok) {
-    throw new Error(`Unable to load ${path} (${response.status})`);
+    throw new Error(
+      i18n.t("Unable to load {{url}} ({{status}})", {
+        url: path,
+        status: response.status,
+      }),
+    );
   }
   const blob = await response.blob();
   return {
@@ -86,7 +92,7 @@ export function downloadOnClick(path: string | undefined, name?: string) {
     }
     event.preventDefault();
     downloadFile(path, name || "attachment").catch(() => {
-      toast.error("Download failed. Please try again.");
+      toast.error(i18n.t("Download failed. Please try again."));
     });
   };
 }

@@ -7,6 +7,7 @@
  */
 
 import { useEffect, useState } from "react";
+import i18n from "../i18n";
 
 interface ExternalScriptState {
   loaded: boolean;
@@ -45,7 +46,11 @@ export default function useExternalScript(src: string): ExternalScriptState {
     if (existing) {
       const onLoad = () => setState({ src, loaded: true, error: "" });
       const onError = () =>
-        setState({ src, loaded: false, error: `Unable to load ${src}` });
+        setState({
+          src,
+          loaded: false,
+          error: i18n.t("Unable to load {{url}}", { url: src }),
+        });
       existing.addEventListener("load", onLoad);
       existing.addEventListener("error", onError);
       return () => {
