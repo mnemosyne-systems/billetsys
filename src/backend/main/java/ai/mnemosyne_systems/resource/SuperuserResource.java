@@ -665,6 +665,17 @@ public class SuperuserResource {
                 user, id).firstResult();
     }
 
+    Set<Long> accessibleTicketIds(User user) {
+        if (user == null) {
+            return Set.of();
+        }
+        List<Long> ids = Ticket.getEntityManager()
+                .createQuery("select distinct t.id from Ticket t join t.company c join c.users u where u = ?1",
+                        Long.class)
+                .setParameter(1, user).getResultList();
+        return new java.util.HashSet<>(ids);
+    }
+
     List<Company> userCompanies(User user) {
         return Company.find("select distinct c from Company c join c.users u where u = ?1 order by c.name", user)
                 .list();

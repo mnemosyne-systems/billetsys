@@ -519,14 +519,8 @@ public class PdfService {
             return messageTable;
         }
 
-        Map<Long, Ticket> preloadedTickets = crossReferenceService
-                .preloadReferencedTickets(safeMessages.stream().map(m -> m.body).toList());
-        Map<Long, Ticket> ticketCache = new LinkedHashMap<>();
-        for (Map.Entry<Long, Ticket> entry : preloadedTickets.entrySet()) {
-            if (MessageVisibilitySupport.canAccessTicket(viewer, entry.getValue())) {
-                ticketCache.put(entry.getKey(), entry.getValue());
-            }
-        }
+        Map<Long, Ticket> ticketCache = crossReferenceService
+                .preloadReferencedTickets(safeMessages.stream().map(m -> m.body).toList(), viewer);
 
         for (Message message : safeMessages) {
             messageTable.addCell(createCell(formatDate(message.date, labels), red, Color.WHITE));

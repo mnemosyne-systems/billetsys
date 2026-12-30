@@ -13,6 +13,7 @@ import ai.mnemosyne_systems.model.CrossReference;
 import ai.mnemosyne_systems.model.Message;
 import ai.mnemosyne_systems.model.Ticket;
 import ai.mnemosyne_systems.model.User;
+import ai.mnemosyne_systems.resource.MessageVisibilitySupport;
 import ai.mnemosyne_systems.util.TicketStatusSupport;
 import io.quarkus.runtime.annotations.RegisterForReflection;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -82,6 +83,9 @@ public class CrossReferenceService {
     }
 
     public Map<Long, Ticket> preloadReferencedTickets(List<String> bodies) {
+        if (bodies == null || bodies.isEmpty()) {
+            return Map.of();
+        }
         Set<Long> allIds = new LinkedHashSet<>();
         for (String body : bodies) {
             if (body == null || body.isBlank()) {
@@ -106,6 +110,23 @@ public class CrossReferenceService {
             map.put(t.id, t);
         }
         return map;
+    }
+
+    public Map<Long, Ticket> preloadReferencedTickets(List<String> bodies, User viewer) {
+        if (viewer == null || bodies == null || bodies.isEmpty()) {
+            return Map.of();
+        }
+        Map<Long, Ticket> preloaded = preloadReferencedTickets(bodies);
+        if (preloaded.isEmpty()) {
+            return preloaded;
+        }
+        Map<Long, Ticket> visible = new LinkedHashMap<>();
+        for (Map.Entry<Long, Ticket> entry : preloaded.entrySet()) {
+            if (MessageVisibilitySupport.canAccessTicket(viewer, entry.getValue())) {
+                visible.put(entry.getKey(), entry.getValue());
+            }
+        }
+        return visible;
     }
 
     public String transformBody(String body, String pathPrefix, Map<Long, Ticket> ticketCache) {
@@ -149,10 +170,17 @@ public class CrossReferenceService {
 
     public CrossReferencesResponse getReferences(Ticket ticket, Set<Long> accessibleTicketIds, String pathPrefix,
             User viewer) {
-        List<CrossReference> forward = CrossReference.list("sourceTicket = ?1 and targetType = ?2", ticket,
-                TARGET_TYPE_TICKET);
+        if (ticket == null || ticket.id == null) {
+            return new CrossReferencesResponse(List.of(), List.of(), List.of());
+        }
+        List<CrossReference> forward = CrossReference.list(
+                "select cr from CrossReference cr left join fetch cr.sourceMessage where cr.sourceTicket = ?1 and cr.targetType = ?2",
+                ticket, TARGET_TYPE_TICKET);
         Set<Long> forwardIds = new LinkedHashSet<>();
         for (CrossReference ref : forward) {
+            if (!isVisibleSourceMessage(viewer, ref)) {
+                continue;
+            }
             if (accessibleTicketIds != null && !accessibleTicketIds.contains(ref.targetId)) {
                 continue;
             }
@@ -166,9 +194,13 @@ public class CrossReferenceService {
             }
         }
         List<CrossReferenceEntry> references = new ArrayList<>();
+        Set<Long> seenForwardIds = new LinkedHashSet<>();
         for (CrossReference ref : forward) {
+            if (!isVisibleSourceMessage(viewer, ref)) {
+                continue;
+            }
             Ticket target = forwardTickets.get(ref.targetId);
-            if (target != null) {
+            if (canAccessTicket(viewer, target, accessibleTicketIds) && seenForwardIds.add(target.id)) {
                 references.add(new CrossReferenceEntry(target.id, target.name, target.displayTitle(),
                         pathPrefix + target.id, ref.createdAt, TicketStatusSupport.forViewer(target.status, viewer),
                         target.category != null ? target.category.name : null,
@@ -180,11 +212,13 @@ public class CrossReferenceService {
         }
 
         List<CrossReference> backward = CrossReference.list(
-                "select cr from CrossReference cr join fetch cr.sourceTicket where cr.targetType = ?1 and cr.targetId = ?2",
+                "select cr from CrossReference cr join fetch cr.sourceTicket left join fetch cr.sourceMessage where cr.targetType = ?1 and cr.targetId = ?2",
                 TARGET_TYPE_TICKET, ticket.id);
         List<CrossReferenceEntry> referencedBy = new ArrayList<>();
+        Set<Long> seenBackwardIds = new LinkedHashSet<>();
         for (CrossReference ref : backward) {
-            if (accessibleTicketIds != null && !accessibleTicketIds.contains(ref.sourceTicket.id)) {
+            if (!isVisibleSourceMessage(viewer, ref) || !canAccessTicket(viewer, ref.sourceTicket, accessibleTicketIds)
+                    || !seenBackwardIds.add(ref.sourceTicket.id)) {
                 continue;
             }
             referencedBy.add(new CrossReferenceEntry(ref.sourceTicket.id, ref.sourceTicket.name,
@@ -198,22 +232,31 @@ public class CrossReferenceService {
                                     : null));
         }
 
-        List<CrossReference> articleRefs = CrossReference.list("sourceTicket = ?1 and targetType = ?2", ticket,
-                TARGET_TYPE_ARTICLE);
+        List<CrossReference> articleRefs = CrossReference.list(
+                "select cr from CrossReference cr left join fetch cr.sourceMessage where cr.sourceTicket = ?1 and cr.targetType = ?2",
+                ticket, TARGET_TYPE_ARTICLE);
         List<ArticleReferenceEntry> articles = new ArrayList<>();
         if (!articleRefs.isEmpty()) {
             Set<Long> articleIds = new LinkedHashSet<>();
             for (CrossReference ref : articleRefs) {
-                articleIds.add(ref.targetId);
+                if (isVisibleSourceMessage(viewer, ref)) {
+                    articleIds.add(ref.targetId);
+                }
             }
-            List<Article> loadedArticles = Article.list("id in ?1", List.copyOf(articleIds));
             Map<Long, Article> articleMap = new LinkedHashMap<>();
-            for (Article a : loadedArticles) {
-                articleMap.put(a.id, a);
+            if (!articleIds.isEmpty()) {
+                List<Article> loadedArticles = Article.list("id in ?1", List.copyOf(articleIds));
+                for (Article a : loadedArticles) {
+                    articleMap.put(a.id, a);
+                }
             }
+            Set<Long> seenArticleIds = new LinkedHashSet<>();
             for (CrossReference ref : articleRefs) {
+                if (!isVisibleSourceMessage(viewer, ref)) {
+                    continue;
+                }
                 Article a = articleMap.get(ref.targetId);
-                if (a != null) {
+                if (a != null && a.id != null && seenArticleIds.add(a.id)) {
                     articles.add(new ArticleReferenceEntry(a.id, String.valueOf(a.id), a.title, buildExcerpt(a.body),
                             "/articles/" + a.id));
                 }
@@ -226,6 +269,20 @@ public class CrossReferenceService {
         }
 
         return new CrossReferencesResponse(references, referencedBy, articles);
+    }
+
+    private static boolean isVisibleSourceMessage(User viewer, CrossReference ref) {
+        return ref != null && MessageVisibilitySupport.canViewMessage(viewer, ref.sourceMessage);
+    }
+
+    private static boolean canAccessTicket(User viewer, Ticket target, Set<Long> accessibleTicketIds) {
+        if (target == null || target.id == null) {
+            return false;
+        }
+        if (accessibleTicketIds != null) {
+            return accessibleTicketIds.contains(target.id);
+        }
+        return viewer != null && MessageVisibilitySupport.canAccessTicket(viewer, target);
     }
 
     @RegisterForReflection

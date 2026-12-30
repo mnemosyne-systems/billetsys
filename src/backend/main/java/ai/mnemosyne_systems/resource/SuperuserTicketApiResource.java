@@ -302,7 +302,7 @@ public class SuperuserTicketApiResource {
                         ticket, ticket.company).list();
 
         java.util.Map<Long, Ticket> ticketCache = crossReferenceService
-                .preloadReferencedTickets(messages.stream().map(m -> m.body).toList());
+                .preloadReferencedTickets(messages.stream().map(m -> m.body).toList(), user);
         List<Event> rawEvents = eventService.getTicketTimeline(ticket.id, user);
         List<String> availabilityWarnings = userAvailabilityService.getWarningsForTicket(ticket);
         List<SupportTicketApiResource.EventEntry> eventEntries = rawEvents.stream()
@@ -341,11 +341,13 @@ public class SuperuserTicketApiResource {
     @Path("/{id}/references")
     @Transactional
     public CrossReferenceService.CrossReferencesResponse references(@PathParam("id") Long id) {
-        Ticket ticket = Ticket.findById(id);
+        User user = currentUser.get();
+        Ticket ticket = superuserResource.findTicketForSuperuser(user, id);
         if (ticket == null) {
             throw new NotFoundException();
         }
-        return crossReferenceService.getReferences(ticket, null, "/superuser/tickets/", currentUser.get());
+        return crossReferenceService.getReferences(ticket, superuserResource.accessibleTicketIds(user),
+                "/superuser/tickets/", user);
     }
 
     private SupportTicketApiResource.SupportTicketSummary toSummary(Ticket ticket,

@@ -283,7 +283,7 @@ public class SupportTicketApiResource {
                         ticket, ownerCompany).list();
         List<Message> messages = SupportTicketViewSupport.loadMessages(ticket, user);
         java.util.Map<Long, Ticket> ticketCache = crossReferenceService
-                .preloadReferencedTickets(messages.stream().map(m -> m.body).toList());
+                .preloadReferencedTickets(messages.stream().map(m -> m.body).toList(), user);
         List<MessageEntry> messageEntries = messages.stream().map(m -> toMessageEntry(m, ticketCache)).toList();
         List<Event> rawEvents = eventService.getAllChangesToEntity(ticket.id);
         List<EventEntry> eventEntries = rawEvents.stream().map(this::toEventEntry).toList();

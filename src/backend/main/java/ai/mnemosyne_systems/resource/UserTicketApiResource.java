@@ -308,7 +308,7 @@ public class UserTicketApiResource {
                         ticket, ticket.company).list();
 
         java.util.Map<Long, Ticket> ticketCache = crossReferenceService
-                .preloadReferencedTickets(messages.stream().map(m -> m.body).toList());
+                .preloadReferencedTickets(messages.stream().map(m -> m.body).toList(), user);
         List<Event> rawEvents = eventService.getTicketTimeline(ticket.id, user);
         List<SupportTicketApiResource.EventEntry> eventEntries = rawEvents.stream()
                 .map(event -> toEventEntry(event, user)).toList();
