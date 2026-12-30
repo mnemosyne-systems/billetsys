@@ -8,7 +8,9 @@
 
 package ai.mnemosyne_systems.resource;
 
+import ai.mnemosyne_systems.model.Article;
 import ai.mnemosyne_systems.model.Attachment;
+import ai.mnemosyne_systems.model.Category;
 import ai.mnemosyne_systems.model.Message;
 import ai.mnemosyne_systems.model.Ticket;
 import ai.mnemosyne_systems.model.User;
@@ -57,6 +59,54 @@ class AttachmentResourceTest extends AccessTestSupport {
                 "{\"version\": 2, \"width\": 80, \"height\": 24}\n[0.1, \"o\", \"hi\"]\n"
                         .getBytes(StandardCharsets.UTF_8));
         data(cast).contentType("application/x-asciinema").header("Content-Disposition", Matchers.startsWith("inline;"));
+    }
+
+    @Test
+    @TestSecurity(user = "user", roles = "user")
+    @JwtSecurity(claims = { @Claim(key = "email", value = "user@mnemosyne-systems.ai"),
+            @Claim(key = "sub", value = "user") })
+    void articleAttachmentIsAccessibleToUsers() {
+        ensureUser("user", "user@mnemosyne-systems.ai", User.TYPE_USER);
+        Article article = ensureArticle("Zzz Attachment Guide", "guide", "## Guide");
+        Attachment attachment = ensureArticleAttachment(article, "guide-diagram.png", "Guide text");
+
+        RestAssured.given().redirects().follow(false).get("/attachments/" + attachment.id).then().statusCode(303)
+                .header("Location", Matchers.endsWith("/attachments/" + attachment.id));
+        data(attachment).body(Matchers.equalTo("Guide text"));
+        RestAssured.given().get("/api/attachments/" + attachment.id).then().statusCode(200)
+                .body("name", Matchers.equalTo("guide-diagram.png"))
+                .body("backPath", Matchers.equalTo("/articles/" + article.id));
+    }
+
+    @Test
+    @TestSecurity(user = "admin", roles = "admin")
+    @JwtSecurity(claims = { @Claim(key = "email", value = "admin@mnemosyne-systems.ai"),
+            @Claim(key = "sub", value = "admin") })
+    void categoryAttachmentIsAccessibleToAdmins() {
+        ensureUser("admin", "admin@mnemosyne-systems.ai", User.TYPE_ADMIN);
+        Category category = ensureCategory("Hardware", "Hardware notes", false);
+        Attachment attachment = ensureCategoryAttachment(category, "hardware-spec.txt", "Category spec");
+
+        RestAssured.given().redirects().follow(false).get("/attachments/" + attachment.id).then().statusCode(303)
+                .header("Location", Matchers.endsWith("/attachments/" + attachment.id));
+        data(attachment).body(Matchers.equalTo("Category spec"));
+        RestAssured.given().get("/api/attachments/" + attachment.id).then().statusCode(200)
+                .body("name", Matchers.equalTo("hardware-spec.txt"))
+                .body("backPath", Matchers.equalTo("/categories/" + category.id));
+    }
+
+    @Test
+    @TestSecurity(user = "support1", roles = "support")
+    @JwtSecurity(claims = { @Claim(key = "email", value = "support1@mnemosyne-systems.ai"),
+            @Claim(key = "sub", value = "support") })
+    void categoryAttachmentReturnsNotFoundForNonAdmin() {
+        ensureUser("support1", "support1@mnemosyne-systems.ai", User.TYPE_SUPPORT);
+        Category category = ensureCategory("Internal Cat", "Internal category", false);
+        Attachment attachment = ensureCategoryAttachment(category, "secret-spec.txt", "Admin only");
+
+        RestAssured.given().get("/attachments/" + attachment.id + "/data").then().statusCode(404);
+        RestAssured.given().get("/attachments/" + attachment.id).then().statusCode(404);
+        RestAssured.given().get("/api/attachments/" + attachment.id).then().statusCode(404);
     }
 
     private ValidatableResponse data(Attachment attachment) {

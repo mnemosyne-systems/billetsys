@@ -49,18 +49,14 @@ public class AttachmentApiResource {
         User user = currentUser.get();
 
         Attachment attachment = Attachment.findById(id);
-        if (attachment == null) {
+        if (!MessageVisibilitySupport.canAccessAttachment(user, attachment)) {
             throw new NotFoundException();
         }
         Message message = attachment.message;
         Ticket ticket = message == null ? null : message.ticket;
-        if (!MessageVisibilitySupport.canAccessTicket(user, ticket)
-                || !MessageVisibilitySupport.canViewMessage(user, message)) {
-            throw new NotFoundException();
-        }
         return new AttachmentResponse(attachment.id, attachment.name, attachment.mimeType, attachment.sizeLabel(),
                 attachment.isImage(), "/attachments/" + attachment.id + "/data", ticket == null ? null : ticket.id,
-                ticket == null ? null : ticket.name, resolveBackPath(user, ticket), textLines(attachment),
+                ticket == null ? null : ticket.name, resolveBackPath(user, attachment), textLines(attachment),
                 message == null ? null : message.body);
     }
 
@@ -77,7 +73,17 @@ public class AttachmentApiResource {
         return lines;
     }
 
-    private String resolveBackPath(User user, Ticket ticket) {
+    private String resolveBackPath(User user, Attachment attachment) {
+        if (attachment == null) {
+            return null;
+        }
+        if (attachment.article != null) {
+            return "/articles/" + attachment.article.id;
+        }
+        if (attachment.category != null) {
+            return "/categories/" + attachment.category.id;
+        }
+        Ticket ticket = attachment.message == null ? null : attachment.message.ticket;
         if (ticket == null) {
             return null;
         }

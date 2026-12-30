@@ -8,6 +8,7 @@
 
 package ai.mnemosyne_systems.resource;
 
+import ai.mnemosyne_systems.model.Attachment;
 import ai.mnemosyne_systems.model.Message;
 import ai.mnemosyne_systems.model.Ticket;
 import ai.mnemosyne_systems.model.User;
@@ -77,6 +78,23 @@ public final class MessageVisibilitySupport {
         }
         return User.TYPE_USER.equalsIgnoreCase(user.type) && ticket.requester != null && ticket.requester.id != null
                 && ticket.requester.id.equals(user.id);
+    }
+
+    public static boolean canAccessAttachment(User user, Attachment attachment) {
+        if (user == null || !user.active || attachment == null) {
+            return false;
+        }
+        if (attachment.message != null) {
+            return canAccessTicket(user, attachment.message.ticket) && canViewMessage(user, attachment.message);
+        }
+        if (attachment.article != null) {
+            return AuthHelper.isAdmin(user) || AuthHelper.isSupport(user) || AuthHelper.isSuperuser(user)
+                    || AuthHelper.isTam(user) || AuthHelper.isUser(user);
+        }
+        if (attachment.category != null) {
+            return AuthHelper.isAdmin(user);
+        }
+        return false;
     }
 
 }
