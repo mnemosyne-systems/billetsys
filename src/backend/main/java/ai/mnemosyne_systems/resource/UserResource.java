@@ -268,11 +268,8 @@ public class UserResource {
         User requesterRestriction = User.TYPE_TAM.equalsIgnoreCase(user.type) ? null : user;
         Ticket matched = ticketGroupingService.findMatchingTicket(entitlement.company, requesterRestriction, traces)
                 .orElse(null);
+        java.util.Set<Long> accessibleIds = accessibleTicketIds(user);
         if (matched != null) {
-            SupportTicketData data = buildTicketDataForUser(user);
-            java.util.Set<Long> accessibleIds = TicketSearchSupport
-                    .combineTickets(data.assignedTickets, data.openTickets, data.closedTickets).stream().map(t -> t.id)
-                    .collect(java.util.stream.Collectors.toSet());
             ticketGroupingService.groupIntoExistingTicket(matched, user, messageBody, attachments, isPublic, null, null,
                     true, accessibleIds, traces);
             return createTicketRedirect(client, "/user/tickets/" + matched.id + "?grouped=1");
@@ -298,6 +295,7 @@ public class UserResource {
         AttachmentHelper.attachToMessage(message, attachments);
         message.persistAndFlush();
         eventService.recordMessageCreated(message);
+        crossReferenceService.extractAndSaveReferences(message, accessibleIds);
         ticketGroupingService.registerStackTraces(ticket, message, traces);
         AttachmentHelper.resolveInlineAttachmentUrls(message, attachments);
         ticketEmailService.notifyMessageChange(ticket, message, user);
@@ -419,11 +417,7 @@ public class UserResource {
         message.persistAndFlush();
         eventService.recordMessageCreated(message);
         ticketGroupingService.registerStackTracesFromMessage(ticket, message, attachments);
-        SupportTicketData data = buildTicketDataForUser(user);
-        java.util.Set<Long> accessibleIds = TicketSearchSupport
-                .combineTickets(data.assignedTickets, data.openTickets, data.closedTickets).stream().map(t -> t.id)
-                .collect(java.util.stream.Collectors.toSet());
-        crossReferenceService.extractAndSaveReferences(message, accessibleIds);
+        crossReferenceService.extractAndSaveReferences(message, accessibleTicketIds(user));
         AttachmentHelper.resolveInlineAttachmentUrls(message, attachments);
         ticketEmailService.notifyMessageChange(ticket, message, user);
         return Response.seeOther(URI.create("/user/tickets/" + id + "?replyAdded=1")).build();
@@ -1037,6 +1031,13 @@ public class UserResource {
         Map<Long, String> supportAssignmentNames;
         Map<Long, Long> supportAssignmentIds;
         Map<Long, User> supportAssignmentUsers;
+    }
+
+    private java.util.Set<Long> accessibleTicketIds(User user) {
+        SupportTicketData data = buildTicketDataForUser(user);
+        return TicketSearchSupport.combineTickets(data.assignedTickets, data.openTickets, data.closedTickets).stream()
+                .filter(ticket -> ticket != null && ticket.id != null).map(ticket -> ticket.id)
+                .collect(java.util.stream.Collectors.toSet());
     }
 
     Ticket findTicketForUser(User user, Long id) {

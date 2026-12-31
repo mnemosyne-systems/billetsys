@@ -255,7 +255,7 @@ public class SuperuserResource {
         AttachmentHelper.attachToMessage(message, attachments);
         message.persistAndFlush();
         eventService.recordMessageCreated(message);
-        crossReferenceService.extractAndSaveReferences(message, null);
+        crossReferenceService.extractAndSaveReferences(message, accessibleTicketIds(user));
         ticketGroupingService.registerStackTraces(ticket, message, traces);
         AttachmentHelper.resolveInlineAttachmentUrls(message, attachments);
         ticketEmailService.notifyMessageChange(ticket, message, user);
@@ -349,7 +349,7 @@ public class SuperuserResource {
         AttachmentHelper.attachToMessage(message, attachments);
         message.persistAndFlush();
         eventService.recordMessageCreated(message);
-        crossReferenceService.extractAndSaveReferences(message, null);
+        crossReferenceService.extractAndSaveReferences(message, accessibleTicketIds(user));
         ticketGroupingService.registerStackTracesFromMessage(ticket, message, attachments);
         AttachmentHelper.resolveInlineAttachmentUrls(message, attachments);
         ticketEmailService.notifyMessageChange(ticket, message, user);
