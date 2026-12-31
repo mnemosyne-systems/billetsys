@@ -117,6 +117,18 @@ For tickets, the search matches:
 
 Arrow keys can be used to navigate results, and `Enter` selects the highlighted item.
 
+## Filtering ticket lists
+
+For the **Support** role, the active, open and closed ticket lists have a **Filter** button. It opens a dialog with filters such as text, status, category, company, assigned support, versions, dates and custom fields.
+
+Filters are combined with AND: a ticket is only listed when it matches every filter that is set. When several statuses are selected, a ticket has to have one of them. Filters only narrow the list being viewed, so filtering the closed tickets never shows open ones.
+
+* **Apply** shows the tickets that match
+* **Clear** removes all filters and shows the full list again
+* **Cancel** closes the dialog and keeps the filters that were already applied
+
+The filters in effect are shown above the list, where they can be removed one at a time. They also apply to **Export CSV**.
+
 ## Detail view
 
 The ticket detail page is where the full case comes together. It combines the current ticket data with the full conversation history, attached files, assignments, and related references.
