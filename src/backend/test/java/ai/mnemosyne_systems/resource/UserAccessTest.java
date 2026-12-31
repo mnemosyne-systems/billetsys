@@ -390,5 +390,37 @@ class UserAccessTest extends AccessTestSupport {
         RestAssured.given().get("/api/user/user-profiles/" + outsider.id).then().statusCode(404);
         RestAssured.given().redirects().follow(false).get("/user/user-profiles/" + outsider.id).then().statusCode(404);
         RestAssured.given().get("/api/user/user-profiles/" + admin.id).then().statusCode(404);
+        RestAssured.given().get("/api/profile").then().statusCode(200)
+                .body("companies.name", Matchers.hasItem("Scope Own Co"))
+                .body("companies.name", Matchers.not(Matchers.hasItem("Scope Other Co")));
+    }
+
+    @Test
+    @TestSecurity(user = "profile-support@mnemosyne-systems.ai", roles = "support")
+    @JwtSecurity(claims = { @Claim(key = "email", value = "profile-support@mnemosyne-systems.ai"),
+            @Claim(key = "sub", value = "profile-support") })
+    void supportProfileListsAllCompanies() {
+        ensureUser("profile-support", "profile-support@mnemosyne-systems.ai", User.TYPE_SUPPORT);
+        Long ownCompanyId = ensureCompany("Profile Support Own Co");
+        Long otherCompanyId = ensureCompany("Profile Support Other Co");
+        ensureCompanyUsers(ownCompanyId, "profile-support@mnemosyne-systems.ai");
+
+        RestAssured.given().get("/api/profile").then().statusCode(200).body("canSelectCompany", Matchers.is(true))
+                .body("companies.id", Matchers.hasItems(ownCompanyId.intValue(), otherCompanyId.intValue()));
+    }
+
+    @Test
+    @TestSecurity(user = "profile-tam@mnemosyne-systems.ai", roles = "tam")
+    @JwtSecurity(claims = { @Claim(key = "email", value = "profile-tam@mnemosyne-systems.ai"),
+            @Claim(key = "sub", value = "profile-tam") })
+    void tamProfileListsOnlyOwnCompanies() {
+        ensureUser("profile-tam", "profile-tam@mnemosyne-systems.ai", User.TYPE_TAM);
+        Long ownCompanyId = ensureCompany("Profile TAM Own Co");
+        Long otherCompanyId = ensureCompany("Profile TAM Other Co");
+        ensureCompanyUsers(ownCompanyId, "profile-tam@mnemosyne-systems.ai");
+
+        RestAssured.given().get("/api/profile").then().statusCode(200).body("canSelectCompany", Matchers.is(false))
+                .body("companies.id", Matchers.hasItem(ownCompanyId.intValue()))
+                .body("companies.id", Matchers.not(Matchers.hasItem(otherCompanyId.intValue())));
     }
 }
