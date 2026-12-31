@@ -13,6 +13,10 @@ import { useLocation } from "react-router-dom";
 import { Toaster } from "./components/ui/sonner";
 import { TooltipProvider } from "./components/ui/tooltip";
 import AppFooter from "./components/layout/AppFooter";
+import {
+  OranguAssistantProvider,
+  OranguAssistantWindow,
+} from "./components/common/OranguAssistant";
 import AuthenticatedHeader from "./components/layout/AuthenticatedHeader";
 import LoginHeader from "./components/layout/LoginHeader";
 import SessionInactivityManager from "./components/layout/SessionInactivityManager";
@@ -150,7 +154,7 @@ function App() {
   }, [branding.installationLogoBase64]);
 
   return (
-    <>
+    <OranguAssistantProvider enabled={!isLoginRoute}>
       <div
         style={brandingStyle(
           branding.installationHeaderFooterColor,
@@ -204,9 +208,10 @@ function App() {
         )}
         <AppFooter />
       </div>
+      {!isLoginRoute && <OranguAssistantWindow />}
       <SessionInactivityManager session={session} />
       <Toaster position="bottom-right" richColors />
-    </>
+    </OranguAssistantProvider>
   );
 }
 
