@@ -128,8 +128,8 @@ public class ProfileApiResource {
         List<Company> userCompanies = Company
                 .find("select c from Company c join c.users u where u = ?1 order by c.name", user).list();
         Company currentCompany = userCompanies.isEmpty() ? null : userCompanies.get(0);
-        List<CompanyOption> companies = Company.<Company> list("order by name").stream()
-                .map(company -> new CompanyOption(company.id, company.name)).toList();
+        List<CompanyOption> companies = (AuthHelper.isSupport(user) ? Company.<Company> list("order by name")
+                : userCompanies).stream().map(company -> new CompanyOption(company.id, company.name)).toList();
         return new ProfileResponse(user.type, user.name, user.getDisplayName(), user.email, user.fullName, user.social,
                 user.phoneNumber, user.phoneExtension, user.country == null ? null : user.country.id,
                 user.country == null ? null : user.country.name, user.timezone == null ? null : user.timezone.id,
