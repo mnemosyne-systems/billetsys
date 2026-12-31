@@ -38,6 +38,9 @@ class SupportExternalUserRoutingTest extends AccessTestSupport {
         User created = User.find("email", email).firstResult();
         Assertions.assertNotNull(created);
 
+        RestAssured.given().queryParam("userId", created.id).get("/api/support/externals/bootstrap").then()
+                .statusCode(200).body("selectedCompanyId", org.hamcrest.Matchers.equalTo(companyId.intValue()));
+
         RestAssured.given().redirects().follow(false).contentType(ContentType.URLENC)
                 .formParam("fullName", "Routing Target").formParam("email", email)
                 .post("/support/externals/" + created.id).then().statusCode(303);
@@ -100,6 +103,11 @@ class SupportExternalUserRoutingTest extends AccessTestSupport {
 
     void checkRoleCrud(String role, Long companyId) {
         String email = "routing-" + role + "-" + UUID.randomUUID() + "@mnemosyne-systems.ai";
+        String foreignEmail = "foreign-" + role + "-" + UUID.randomUUID() + "@mnemosyne-systems.ai";
+        ensureUser("foreign-" + role + "-" + UUID.randomUUID(), foreignEmail, User.TYPE_EXTERNAL);
+        Long foreignCompanyId = ensureCompany("Foreign Externals Co " + UUID.randomUUID());
+        ensureCompanyUsers(foreignCompanyId, foreignEmail);
+        User foreign = User.find("email", foreignEmail).firstResult();
 
         RestAssured.given().get("/api/" + role + "/externals").then().statusCode(200);
 
@@ -109,6 +117,10 @@ class SupportExternalUserRoutingTest extends AccessTestSupport {
         User created = User.find("email", email).firstResult();
         Assertions.assertNotNull(created);
 
+        RestAssured.given().queryParam("userId", created.id).get("/api/" + role + "/externals/bootstrap").then()
+                .statusCode(200).body("selectedCompanyId", org.hamcrest.Matchers.equalTo(companyId.intValue()));
+        RestAssured.given().queryParam("userId", foreign.id).get("/api/" + role + "/externals/bootstrap").then()
+                .statusCode(404);
         RestAssured.given().get("/api/" + role + "/externals/" + created.id).then().statusCode(200);
 
         RestAssured.given().redirects().follow(false).contentType(ContentType.URLENC)

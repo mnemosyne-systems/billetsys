@@ -74,9 +74,19 @@ public class ExternalUserApiResource {
             @QueryParam("userId") Long userId, @QueryParam("companyId") Long companyId,
             @QueryParam("countryId") Long countryId) {
         User actor = requireRole(currentUser.get(), role);
-        Long resolvedCompanyId = resolveCompanyIdForRole(actor, role, companyId);
-        if (resolvedCompanyId == null && !("support".equals(role) && companyId == null)) {
-            throw new NotFoundException();
+        User user;
+        Long resolvedCompanyId;
+        if (userId != null) {
+            CompanyExternalUser target = requireAccessibleExternalUser(actor, role, userId);
+            user = target.user();
+            resolvedCompanyId = target.company().id;
+        } else {
+            resolvedCompanyId = resolveCompanyIdForRole(actor, role, companyId);
+            if (resolvedCompanyId == null && !("support".equals(role) && companyId == null)) {
+                throw new NotFoundException();
+            }
+            user = new User();
+            user.type = User.TYPE_EXTERNAL;
         }
 
         List<DirectoryService.CompanyOption> availableCompanies;
@@ -85,14 +95,6 @@ public class ExternalUserApiResource {
                     .map(company -> new DirectoryService.CompanyOption(company.id, company.name)).toList();
         } else {
             availableCompanies = directoryService.companyOptionsForActor(actor.id);
-        }
-
-        User user = userId == null ? new User() : User.findById(userId);
-        if (userId != null && (user == null || !User.TYPE_EXTERNAL.equals(user.type))) {
-            throw new NotFoundException();
-        }
-        if (userId == null) {
-            user.type = User.TYPE_EXTERNAL;
         }
 
         Country selectedCountry = selectCountry(user, countryId);
@@ -132,25 +134,32 @@ public class ExternalUserApiResource {
     @Transactional
     public UserDirectoryApiModels.UserDetailResponse detail(@PathParam("role") String role, @PathParam("id") Long id) {
         User actor = requireRole(currentUser.get(), role);
-
-        User user = User.findById(id);
-        if (user == null || !User.TYPE_EXTERNAL.equals(user.type)) {
-            throw new NotFoundException();
-        }
-
-        Company userCompany = Company.<Company> find("select c from Company c join c.users u where u = ?1", user)
-                .firstResult();
-        Long roleCompanyId = resolveCompanyIdForRole(actor, role, userCompany == null ? null : userCompany.id);
-
-        if (userCompany == null || roleCompanyId == null || !userCompany.id.equals(roleCompanyId)) {
-            throw new NotFoundException();
-        }
+        CompanyExternalUser target = requireAccessibleExternalUser(actor, role, id);
+        User user = target.user();
+        Company userCompany = target.company();
 
         return new UserDirectoryApiModels.UserDetailResponse(user.id, user.name, user.getDisplayName(), user.fullName,
                 user.email, user.social, user.phoneNumber, user.phoneExtension, user.type, "External",
                 user.country == null ? null : user.country.name, user.timezone == null ? null : user.timezone.name,
                 user.logoBase64, userCompany.id, userCompany.name, null, "/" + role + "/externals/" + user.id + "/edit",
                 "/" + role + "/externals/" + user.id + "/delete", "/" + role + "/externals", user.active);
+    }
+
+    private CompanyExternalUser requireAccessibleExternalUser(User actor, String role, Long id) {
+        User user = User.findById(id);
+        if (user == null || !User.TYPE_EXTERNAL.equals(user.type)) {
+            throw new NotFoundException();
+        }
+        Company userCompany = Company.<Company> find("select c from Company c join c.users u where u = ?1", user)
+                .firstResult();
+        Long roleCompanyId = resolveCompanyIdForRole(actor, role, userCompany == null ? null : userCompany.id);
+        if (userCompany == null || roleCompanyId == null || !userCompany.id.equals(roleCompanyId)) {
+            throw new NotFoundException();
+        }
+        return new CompanyExternalUser(user, userCompany);
+    }
+
+    private record CompanyExternalUser(User user, Company company) {
     }
 
     private User requireRole(User user, String role) {
