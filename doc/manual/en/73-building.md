@@ -44,7 +44,7 @@ are listed in `README.md`.
 ## Keycloak
 
 Keycloak is required. `make platform-start`, which `make full` runs, starts it at
-<http://localhost:8180>, listening on `127.0.0.1` only, with the `billetsys` realm imported from
+<http://localhost:8180>, listening on all addresses, with the `billetsys` realm imported from
 `contrib/keycloak/keycloak-realm.json`.
 
 That file is not in Git. `make platform-start` generates it from
@@ -167,6 +167,19 @@ and forwards every other request to the backend at <http://localhost:8080>, or a
 
 The backend on <http://localhost:8080> works too. There, Quinoa gets the frontend's pages and
 files from Vite.
+
+### Signing in from another machine
+
+Browsers only allow the Keycloak sign-in over HTTPS or on `localhost`. The Vite dev server therefore
+also listens on HTTPS port 5443. From another machine, open `https://<address>:5443` and accept the
+self-signed certificate. Pages opened at `http://<address>:5173` redirect there. Keycloak's `/realms` and `/resources` are served on the same address.
+
+To open it by host name instead of IP address, add the name to `src/frontend/.env`, separating
+several names with commas:
+
+```sh
+BILLETSYS_ALLOWED_HOSTS=myhost
+```
 
 During packaging, Quinoa builds the frontend into `src/frontend/dist` and stages the packaged
 frontend assets under `target/quinoa/build`.

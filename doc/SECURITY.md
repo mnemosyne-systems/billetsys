@@ -26,7 +26,8 @@ This application is configured to use HTTPS with TLSv1.3 by default, using Quark
 
 - HTTP is enabled on `8080`.
 - HTTPS listens on port `8443` by default (`HTTPS_PORT` override supported).
-- In dev mode, HTTP/HTTPS bind on `localhost` so local access is `http://localhost:8080` and `https://localhost:8443`.
+- In dev mode, HTTP/HTTPS and the Vite dev server bind on `0.0.0.0`, so other machines on the network can reach them. Local access is `http://localhost:8080` and `https://localhost:8443`.
+- In dev mode, other machines sign in at `https://<address>:5443`. Keycloak listens on all addresses with its development passwords, so only run dev mode on a trusted network.
 - TLS protocol is restricted to `TLSv1.3`.
 - Default keystore path is `src/main/resources/tls/server-keystore.p12`.
 
@@ -40,7 +41,7 @@ quarkus.http.tls-configuration-name=app
 quarkus.tls.app.key-store.p12.path=${TLS_KEYSTORE_PATH:src/main/resources/tls/server-keystore.p12}
 quarkus.tls.app.key-store.p12.password=${TLS_KEYSTORE_PASSWORD:changeit}
 quarkus.tls.app.protocols=TLSv1.3
-%dev.quarkus.http.host=localhost
+%dev.quarkus.http.host=0.0.0.0
 ```
 
 With this setup, both of these URLs work:

@@ -52,9 +52,10 @@ services:
       KC_BOOTSTRAP_ADMIN_USERNAME: admin
       KC_BOOTSTRAP_ADMIN_PASSWORD: admin
       KC_HTTP_RELATIVE_PATH: /
+      KC_PROXY_HEADERS: xforwarded
       KC_SPI_THEME__DEFAULT: billetsys
     ports:
-      - "127.0.0.1:8180:8080"
+      - "8180:8080"
     volumes:
       - ./contrib/keycloak/keycloak-realm.json:/opt/keycloak/data/import/realm.json:ro,z
       - ./contrib/keycloak/themes/billetsys:/opt/keycloak/themes/billetsys:ro,z

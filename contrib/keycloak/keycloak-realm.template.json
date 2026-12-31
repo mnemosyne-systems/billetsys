@@ -71,7 +71,8 @@
       "implicitFlowEnabled": false,
       "directAccessGrantsEnabled": false,
       "redirectUris": [
-        "${FRONTEND_URL}/*"
+        "${FRONTEND_URL}/*",
+        "/*"
       ],
       "webOrigins": [
         "${FRONTEND_URL}"

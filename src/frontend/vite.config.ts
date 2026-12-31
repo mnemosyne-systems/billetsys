@@ -6,15 +6,23 @@
  *   OF THE PROGRAM CONSTITUTES RECIPIENT'S ACCEPTANCE OF THIS AGREEMENT.
  */
 
-import { defineConfig } from "vite";
+import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import fs from "node:fs";
 import type { IncomingMessage } from "node:http";
 import path from "node:path";
+import { httpsForOtherMachines } from "./vite-https";
 
 const backend = process.env.BILLETSYS_BACKEND_URL || "http://localhost:8080";
 const port = 5173;
+const httpsPort = 5443;
+const allowedHosts = (
+  loadEnv("development", __dirname, "BILLETSYS_").BILLETSYS_ALLOWED_HOSTS ?? ""
+)
+  .split(",")
+  .map((host) => host.trim())
+  .filter(Boolean);
 const publicDir = path.resolve(__dirname, "public");
 
 // Set on every request forwarded to the backend. Quinoa there passes GET
@@ -46,7 +54,11 @@ function isPublicFile(pathname: string): boolean {
 }
 
 function servedByVite(req: IncomingMessage): boolean {
-  if (req.headers[forwardedHeader] || !req.headers.host?.endsWith(`:${port}`)) {
+  const requestedPort = req.headers.host?.split(":").pop();
+  if (
+    req.headers[forwardedHeader] ||
+    (requestedPort !== `${port}` && requestedPort !== `${httpsPort}`)
+  ) {
     return true;
   }
   if (req.method === "GET" && req.headers.accept?.includes("text/html")) {
@@ -59,7 +71,7 @@ function servedByVite(req: IncomingMessage): boolean {
 }
 
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), httpsForOtherMachines(httpsPort, backend)],
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),
@@ -67,9 +79,10 @@ export default defineConfig({
   },
   base: "/",
   server: {
-    host: "localhost",
+    host: "0.0.0.0",
     port,
     strictPort: true,
+    allowedHosts,
     proxy: {
       "/": {
         target: backend,

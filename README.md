@@ -99,6 +99,9 @@ This starts PostgreSQL 19, Keycloak, CAP and Valkey with `podman-compose`, `podm
 `docker compose`, runs the checks and tests, builds the manual when pandoc is installed, and starts
 billetsys at <http://localhost:5173>.
 
+To sign in from another machine, open `https://<address of this machine>:5443` there and accept the
+self-signed certificate.
+
 Keycloak runs at <http://localhost:8180> with the `billetsys` realm, which is generated from
 `contrib/keycloak/keycloak-realm.template.json` and `contrib/keycloak/.env-keycloak`.
 

@@ -103,6 +103,10 @@
   function load() {
     var source = document.querySelector('[data-billetsys-api]');
     var api = source ? source.getAttribute('data-billetsys-api') : null;
+    // Other machines reach Keycloak and billetsys on one https address.
+    if (window.location.protocol === 'https:' && /^http:\/\/localhost(:|\/|$)/.test(api || '')) {
+      api = window.location.origin;
+    }
     setUpTitle();
     applyNameAndLogo(stored);
     if (!api || !window.fetch) {
