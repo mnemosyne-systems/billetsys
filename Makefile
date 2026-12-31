@@ -27,8 +27,10 @@ format: frontend
 clean:
 	@mvn clean
 
+# An unanswered build analytics question takes the key presses, Ctrl+C included,
+# from the dev console: https://github.com/quarkusio/quarkus/issues/59271
 run:
-	@mvn quarkus:dev
+	@mvn quarkus:dev -Dquarkus.analytics.disabled=true
 
 test:
 	@mvn test
