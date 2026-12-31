@@ -201,8 +201,10 @@ public class IncomingEmailService {
         if (ticket == null || ticket.company == null) {
             return;
         }
-        List<User> tams = User.find("select u from Company c join c.users u where c = ?1 and lower(u.type) = ?2",
-                ticket.company, User.TYPE_TAM).list();
+        List<User> tams = User
+                .find("select u from Company c join c.users u where c = ?1 and lower(u.type) = ?2 and u.active = true",
+                        ticket.company, User.TYPE_TAM)
+                .list();
         if (tams.isEmpty()) {
             return;
         }

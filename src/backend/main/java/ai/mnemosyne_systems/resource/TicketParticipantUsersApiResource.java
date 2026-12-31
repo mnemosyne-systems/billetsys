@@ -91,6 +91,9 @@ public class TicketParticipantUsersApiResource {
             if (participantUserCompany == null || !participantUserCompany.id.equals(roleCompany.id)) {
                 throw new NotFoundException();
             }
+            if (!participantUser.active) {
+                throw new jakarta.ws.rs.BadRequestException("User is deactivated");
+            }
         }
 
         if (!ticket.userUsers.contains(participantUser)) {

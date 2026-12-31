@@ -141,7 +141,7 @@ public class TicketEmailService {
     }
 
     private void addUser(Set<Long> seen, List<User> result, User user, MessageAudienceSupport.Audience audience) {
-        if (user == null || user.id == null || user.email == null || user.email.isBlank()) {
+        if (user == null || user.id == null || !user.active || user.email == null || user.email.isBlank()) {
             return;
         }
         if (audience != null && !MessageAudienceSupport.belongsToAudience(user, audience)) {

@@ -85,6 +85,9 @@ public class TicketExternalUsersApiResource {
             if (externalUserCompany == null || roleCompany == null || !externalUserCompany.id.equals(roleCompany.id)) {
                 throw new NotFoundException();
             }
+            if (!externalUser.active) {
+                throw new jakarta.ws.rs.BadRequestException("User is deactivated");
+            }
         }
 
         if (!ticket.externalUsers.contains(externalUser)) {
