@@ -22,6 +22,7 @@ import ai.mnemosyne_systems.service.TicketBootstrapService;
 import ai.mnemosyne_systems.service.TicketCustomFieldService;
 import ai.mnemosyne_systems.util.AuthHelper;
 import ai.mnemosyne_systems.util.CurrentUser;
+import ai.mnemosyne_systems.util.ExternalUrlSupport;
 import io.smallrye.common.annotation.Blocking;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
@@ -69,8 +70,10 @@ public class TicketResource {
     private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("MMMM d yyyy, h.mma",
             Locale.ENGLISH);
 
+    private static final int MAX_PREVIEW_REDIRECTS = 5;
+
     // Not static: a static HttpClient would be built into the native image heap, which native-image rejects
-    private final HttpClient httpClient = HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NORMAL)
+    private final HttpClient httpClient = HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NEVER)
             .connectTimeout(Duration.ofSeconds(10)).build();
 
     @Inject
@@ -155,21 +158,10 @@ public class TicketResource {
     @Path("/external-preview")
     @RolesAllowed("support")
     public Response externalPreview(@QueryParam("url") String url) {
-        if (url == null || url.isBlank()) {
-            throw new BadRequestException("URL is required");
-        }
-        URI previewUri;
-        try {
-            previewUri = URI.create(url.trim());
-        } catch (IllegalArgumentException e) {
-            throw new BadRequestException("URL is invalid");
-        }
-        String scheme = previewUri.getScheme();
-        if (scheme == null || (!"http".equalsIgnoreCase(scheme) && !"https".equalsIgnoreCase(scheme))) {
-            throw new BadRequestException("URL is invalid");
-        }
+        URI previewUri = ExternalUrlSupport.validatePreviewUri(url);
         String html = fetchExternalPreviewHtml(previewUri);
-        return Response.ok(html).type(MediaType.TEXT_HTML + ";charset=UTF-8").build();
+        return Response.ok(html).type(MediaType.TEXT_HTML + ";charset=UTF-8")
+                .header("X-Content-Type-Options", "nosniff").header("Content-Security-Policy", "sandbox").build();
     }
 
     @POST
@@ -267,8 +259,7 @@ public class TicketResource {
         ticket.affectsVersion = resolveVersion(entitlement, affectsVersionId, "Affects", true);
         ticket.resolvedVersion = resolveVersion(entitlement, resolvedVersionId, "Resolved", false);
         ticket.category = categoryId != null ? Category.findById(categoryId) : null;
-        ticket.externalIssueLink = externalIssueLink != null && !externalIssueLink.isBlank() ? externalIssueLink.trim()
-                : null;
+        ticket.externalIssueLink = ExternalUrlSupport.normalizeExternalIssueLink(externalIssueLink);
 
         if (!sameStatus(previousStatus, ticket.status)) {
             ticketEmailService.notifyStatusChange(ticket, previousStatus, user);
@@ -345,14 +336,30 @@ public class TicketResource {
     }
 
     private String fetchExternalPreviewHtml(URI previewUri) {
-        HttpRequest request = HttpRequest.newBuilder(previewUri).timeout(Duration.ofSeconds(15))
-                .header("User-Agent", "billetsys-preview").GET().build();
+        URI currentUri = previewUri;
         try {
-            HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
-            if (response.statusCode() >= 400) {
-                return previewErrorHtml(previewUri, "Unable to load page (" + response.statusCode() + ").");
+            for (int redirects = 0; redirects <= MAX_PREVIEW_REDIRECTS; redirects++) {
+                ExternalUrlSupport.validatePreviewUri(currentUri);
+                HttpRequest request = HttpRequest.newBuilder(currentUri).timeout(Duration.ofSeconds(15))
+                        .header("User-Agent", "billetsys-preview").GET().build();
+                HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+                int status = response.statusCode();
+                if (status >= 300 && status < 400) {
+                    String location = response.headers().firstValue("Location").orElse(null);
+                    if (location == null || location.isBlank()) {
+                        return previewErrorHtml(previewUri, "Unable to load page (" + status + ").");
+                    }
+                    URI nextUri = currentUri.resolve(location.trim());
+                    ExternalUrlSupport.validatePreviewUri(nextUri);
+                    currentUri = nextUri;
+                    continue;
+                }
+                if (status >= 400) {
+                    return previewErrorHtml(previewUri, "Unable to load page (" + status + ").");
+                }
+                return wrapPreviewHtml(currentUri, response.body());
             }
-            return wrapPreviewHtml(previewUri, response.body());
+            return previewErrorHtml(previewUri, "Too many redirects.");
         } catch (IOException | InterruptedException e) {
             if (e instanceof InterruptedException) {
                 Thread.currentThread().interrupt();

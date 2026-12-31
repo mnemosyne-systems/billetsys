@@ -18,7 +18,7 @@
     "prepare": "cd ../.. && husky",
     "test:references": "node --test tests/ticket-references.test.mjs",
     "test:localization": "node --test tests/localization.test.mjs",
-    "test:json": "node --test tests/use-json.test.mjs && node --test tests/markdown-content.test.mjs",
+    "test:json": "node --test tests/use-json.test.mjs && node --test tests/markdown-content.test.mjs && node --test tests/external-url.test.mjs",
     "test:runtime-config": "node --test tests/runtime-config.test.mjs"
   },
   "lint-staged": {

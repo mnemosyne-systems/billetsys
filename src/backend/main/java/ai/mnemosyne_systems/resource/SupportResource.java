@@ -27,6 +27,7 @@ import ai.mnemosyne_systems.service.TicketCustomFieldService;
 import ai.mnemosyne_systems.service.TicketGroupingService;
 import ai.mnemosyne_systems.util.AttachmentHelper;
 import ai.mnemosyne_systems.util.AuthHelper;
+import ai.mnemosyne_systems.util.ExternalUrlSupport;
 import ai.mnemosyne_systems.util.CurrentUser;
 import ai.mnemosyne_systems.util.StackTraceExtractor.ExtractedStackTrace;
 import io.quarkus.elytron.security.common.BcryptUtil;
@@ -479,8 +480,7 @@ public class SupportResource {
         ticket.affectsVersion = resolveVersion(entitlement, affectsVersionId, "Affects", true);
         ticket.resolvedVersion = resolveVersion(entitlement, resolvedVersionId, "Resolved", false);
         ticket.category = categoryId != null ? Category.findById(categoryId) : null;
-        ticket.externalIssueLink = externalIssueLink != null && !externalIssueLink.isBlank() ? externalIssueLink.trim()
-                : null;
+        ticket.externalIssueLink = ExternalUrlSupport.normalizeExternalIssueLink(externalIssueLink);
         if ("Assigned".equalsIgnoreCase(status)) {
             boolean assigned = ticket.supportUsers.stream()
                     .anyMatch(existing -> existing.id != null && existing.id.equals(user.id));
