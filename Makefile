@@ -77,10 +77,12 @@ elif command -v docker >/dev/null 2>&1 && docker compose ls --format json 2>/dev
 else echo "No container runtime reachable (podman-compose, podman compose or docker compose). Skipping compose services."; exit 0; fi
 endef
 
+# The CAP key is exported because podman-compose before 1.0.6 has no --env-file.
 platform-start: keycloak-realm cap-key
 	@$(select_runtime); \
 	echo "Starting the platform with $$compose."; \
-	$$compose --env-file contrib/cap/.env-cap up -d
+	set -a; . ./contrib/cap/.env-cap; set +a; \
+	$$compose up -d
 
 # Removes the compose containers, pod and network that exist, quietly; with
 # argument "volumes" the data volumes too. Sets "removed" when anything was removed.

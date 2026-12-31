@@ -2,7 +2,7 @@ name: billetsys
 
 services:
   postgres:
-    image: postgres:19
+    image: docker.io/library/postgres:19
     container_name: billetsys-postgres
     environment:
       POSTGRES_DB: ticketdb
@@ -19,7 +19,7 @@ services:
       retries: 10
 
   cap:
-    image: tiago2/cap:latest
+    image: docker.io/tiago2/cap:latest
     container_name: billetsys-cap
     ports:
       - "127.0.0.1:3000:3000"
@@ -32,7 +32,7 @@ services:
     restart: unless-stopped
 
   valkey:
-    image: valkey/valkey:8-alpine
+    image: docker.io/valkey/valkey:8-alpine
     container_name: billetsys-valkey
     volumes:
       - valkey-data:/data
