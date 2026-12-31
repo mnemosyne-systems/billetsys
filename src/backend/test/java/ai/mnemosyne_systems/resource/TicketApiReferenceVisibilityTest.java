@@ -9,11 +9,16 @@
 package ai.mnemosyne_systems.resource;
 
 import ai.mnemosyne_systems.model.Article;
+import ai.mnemosyne_systems.model.Category;
 import ai.mnemosyne_systems.model.Company;
+import ai.mnemosyne_systems.model.CompanyEntitlement;
 import ai.mnemosyne_systems.model.CrossReference;
+import ai.mnemosyne_systems.model.Entitlement;
+import ai.mnemosyne_systems.model.Level;
 import ai.mnemosyne_systems.model.Message;
 import ai.mnemosyne_systems.model.Ticket;
 import ai.mnemosyne_systems.model.User;
+import ai.mnemosyne_systems.model.Version;
 import ai.mnemosyne_systems.service.CrossReferenceService;
 import io.quarkus.narayana.jta.QuarkusTransaction;
 import io.quarkus.test.junit.QuarkusTest;
@@ -38,7 +43,8 @@ class TicketApiReferenceVisibilityTest extends AccessTestSupport {
     private static final String SUPPORT_EMAIL = "apiref-support@mnemosyne-systems.ai";
 
     private static final List<String> TEST_TICKET_TITLES = List.of("APIREF_MAIN_TICKET", "APIREF_ACCESSIBLE_TITLE",
-            "APIREF_OTHER_REQUESTER_TITLE", "APIREF_PRIVATE_ACCESSIBLE_TITLE", "APIREF_CONFIDENTIAL_COMPANY_B_TITLE");
+            "APIREF_OTHER_REQUESTER_TITLE", "APIREF_PRIVATE_ACCESSIBLE_TITLE", "APIREF_CONFIDENTIAL_COMPANY_B_TITLE",
+            "APIREF_SUPERUSER_CREATED_TITLE", "APIREF_USER_CREATED_TITLE");
     private static final List<String> TEST_ARTICLE_TITLES = List.of("APIREF_PUBLIC_ARTICLE_TITLE",
             "APIREF_INTERNAL_SUPPORT_ARTICLE_TITLE");
 
@@ -280,5 +286,89 @@ class TicketApiReferenceVisibilityTest extends AccessTestSupport {
         ref.targetId = targetId;
         ref.createdAt = LocalDateTime.now();
         ref.persist();
+    }
+
+    private record TicketFormIds(Long companyEntitlementId, Long versionId, Long categoryId) {
+    }
+
+    private TicketFormIds ensureTicketFormIds(Long ticketId) {
+        Entitlement entitlement = ensureEntitlement("ApiRef Entitlement", "ApiRef Entitlement");
+        Level level = ensureLevel("ApiRef Normal", "Normal", 1, "#336699");
+        CompanyEntitlement companyEntitlement = QuarkusTransaction.requiringNew().call(() -> {
+            Ticket t = Ticket.findById(ticketId);
+            return ensureCompanyEntitlement(t.company, entitlement, level);
+        });
+        Version version = ensureVersion(entitlement, "1.0.0");
+        ensureDefaultCategories();
+        Category category = Category.findDefault();
+        return new TicketFormIds(companyEntitlement.id, version.id, category.id);
+    }
+
+    @Test
+    @TestSecurity(user = "apiref-super-a", roles = "superuser")
+    @JwtSecurity(claims = { @Claim(key = "email", value = SUPERUSER_A_EMAIL),
+            @Claim(key = "sub", value = "apiref-super-a") })
+    void superuserMessagesAndCreateIgnoreForeignCompanyReferences() {
+        SeededTickets seeded = seedCrossReferences();
+        TicketFormIds formIds = ensureTicketFormIds(seeded.ticketAId());
+
+        // Reply referencing both same-company and foreign-company tickets: only same-company is saved.
+        RestAssured.given().redirects().follow(false)
+                .multiPart("body",
+                        "Reply mentioning #[" + seeded.sameCoOtherId() + "] and #[" + seeded.otherCompanyId() + "]")
+                .post("/superuser/tickets/" + seeded.ticketAId() + "/messages").then().statusCode(303);
+
+        // New ticket referencing both same-company and foreign-company tickets: only same-company is saved.
+        RestAssured.given().redirects().follow(false).multiPart("status", "Open")
+                .multiPart("title", "APIREF_SUPERUSER_CREATED_TITLE")
+                .multiPart("message", "Initial #[" + seeded.accessibleId() + "] and #[" + seeded.otherCompanyId() + "]")
+                .multiPart("companyEntitlementId", formIds.companyEntitlementId())
+                .multiPart("categoryId", formIds.categoryId()).multiPart("affectsVersionId", formIds.versionId())
+                .post("/superuser/tickets").then().statusCode(303);
+
+        QuarkusTransaction.requiringNew().run(() -> {
+            Ticket created = Ticket.find("title", "APIREF_SUPERUSER_CREATED_TITLE").firstResult();
+            Assertions.assertNotNull(created);
+            Assertions.assertEquals(1L, CrossReference.count("sourceTicket = ?1 and targetType = ?2 and targetId = ?3",
+                    created, CrossReferenceService.TARGET_TYPE_TICKET, seeded.accessibleId()));
+            Assertions.assertEquals(0L, CrossReference.count("sourceTicket = ?1 and targetType = ?2 and targetId = ?3",
+                    created, CrossReferenceService.TARGET_TYPE_TICKET, seeded.otherCompanyId()));
+
+            Ticket replyTicket = Ticket.findById(seeded.ticketAId());
+            long foreignReplyRefs = CrossReference.count("sourceTicket = ?1 and targetType = ?2 and targetId = ?3",
+                    replyTicket, CrossReferenceService.TARGET_TYPE_TICKET, seeded.otherCompanyId());
+            // seedCrossReferences adds 2 explicit foreign refs (publicMsg + privateMsg); reply must not add a 3rd.
+            Assertions.assertEquals(2L, foreignReplyRefs);
+        });
+    }
+
+    @Test
+    @TestSecurity(user = "apiref-user-a", roles = "user")
+    @JwtSecurity(claims = { @Claim(key = "email", value = USER_A_EMAIL), @Claim(key = "sub", value = "apiref-user-a") })
+    void userTicketCreationExtractsOnlyAccessibleReferences() {
+        SeededTickets seeded = seedCrossReferences();
+        TicketFormIds formIds = ensureTicketFormIds(seeded.ticketAId());
+
+        RestAssured.given().redirects().follow(false).multiPart("status", "Open")
+                .multiPart("title", "APIREF_USER_CREATED_TITLE")
+                .multiPart("message",
+                        "User ticket referencing #[" + seeded.accessibleId() + "], #[" + seeded.sameCoOtherId()
+                                + "], #[" + seeded.otherCompanyId() + "], and $[" + seeded.publicArticleId() + "]")
+                .multiPart("companyEntitlementId", formIds.companyEntitlementId())
+                .multiPart("categoryId", formIds.categoryId()).multiPart("affectsVersionId", formIds.versionId())
+                .post("/user/tickets").then().statusCode(303);
+
+        QuarkusTransaction.requiringNew().run(() -> {
+            Ticket created = Ticket.find("title", "APIREF_USER_CREATED_TITLE").firstResult();
+            Assertions.assertNotNull(created);
+            Assertions.assertEquals(1L, CrossReference.count("sourceTicket = ?1 and targetType = ?2 and targetId = ?3",
+                    created, CrossReferenceService.TARGET_TYPE_TICKET, seeded.accessibleId()));
+            Assertions.assertEquals(0L, CrossReference.count("sourceTicket = ?1 and targetType = ?2 and targetId = ?3",
+                    created, CrossReferenceService.TARGET_TYPE_TICKET, seeded.sameCoOtherId()));
+            Assertions.assertEquals(0L, CrossReference.count("sourceTicket = ?1 and targetType = ?2 and targetId = ?3",
+                    created, CrossReferenceService.TARGET_TYPE_TICKET, seeded.otherCompanyId()));
+            Assertions.assertEquals(1L, CrossReference.count("sourceTicket = ?1 and targetType = ?2 and targetId = ?3",
+                    created, CrossReferenceService.TARGET_TYPE_ARTICLE, seeded.publicArticleId()));
+        });
     }
 }
