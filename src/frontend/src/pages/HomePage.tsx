@@ -208,36 +208,23 @@ export default function HomePage({ sessionState }: SessionPageProps) {
             </div>
           </SmartLink>
         ))}
-      </div>
-
-      <div className="mt-8 space-y-4 px-2">
-        <div className="space-y-1">
-          <h2 className="text-lg font-semibold tracking-tight text-foreground">
-            <TranslatedText text="Import" />
-          </h2>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-          <SmartLink
-            href={PATHS.workbenchTicketsImport}
-            className="group flex h-36 flex-col rounded-sm border bg-card p-5 shadow-sm transition-all hover:border-foreground/30"
-          >
-            <div className="relative z-10 flex h-full flex-col justify-between gap-4">
-              <div className="flex items-center gap-3">
-                <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-sm bg-sky-50 text-sky-700 ring-1 ring-sky-100 transition-colors group-hover:bg-sky-100">
-                  <FileUp className="h-5 w-5" />
-                </span>
-                <h3 className="min-w-0 flex-1 text-[15px] font-medium tracking-tight text-foreground/90 transition-colors group-hover:text-foreground">
-                  <TranslatedText text="Import" />
-                </h3>
-              </div>
-
-              <p className="line-clamp-2 text-sm leading-6 text-muted-foreground">
-                <TranslatedText text="CSV, Bugzilla, or Jira" />
-              </p>
+        <SmartLink
+          href={PATHS.workbenchTicketsImport}
+          className="group flex flex-col p-5 h-36 rounded-sm bg-card border shadow-sm hover:border-foreground/30 transition-all overflow-hidden"
+        >
+          <div className="relative z-10 flex h-full flex-col justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <FileUp className="h-6 w-6 shrink-0 text-sky-600 transition-colors group-hover:text-sky-700" />
+              <h3 className="min-w-0 flex-1 text-[15px] font-medium tracking-tight text-foreground/90 transition-colors group-hover:text-foreground">
+                <TranslatedText text="Import" />
+              </h3>
             </div>
-          </SmartLink>
-        </div>
+
+            <p className="line-clamp-2 text-sm leading-6 text-muted-foreground">
+              <TranslatedText text="CSV, Bugzilla, or Jira" />
+            </p>
+          </div>
+        </SmartLink>
       </div>
     </div>
   );
