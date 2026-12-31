@@ -177,3 +177,22 @@ export function ticketShortcutPaths(role?: Role): TicketShortcutPaths | null {
   }
   return null;
 }
+
+export function safeExternalUrl(href?: string | null): string | undefined {
+  if (!href) {
+    return undefined;
+  }
+  const candidate = href.trim();
+  if (!candidate) {
+    return undefined;
+  }
+  try {
+    const url = new URL(candidate);
+    if (url.protocol === "http:" || url.protocol === "https:") {
+      return url.toString();
+    }
+  } catch {
+    return undefined;
+  }
+  return undefined;
+}

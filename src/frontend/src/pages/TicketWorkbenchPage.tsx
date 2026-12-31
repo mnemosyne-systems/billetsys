@@ -15,6 +15,7 @@ import PageHeader from "../components/layout/PageHeader";
 import useJson from "../hooks/useJson";
 import useClientPagination from "../hooks/useClientPagination";
 import { SmartLink } from "../utils/routing";
+import { safeExternalUrl } from "../utils/navigation";
 import type { SessionPageProps } from "../types/app";
 import type {
   CollectionResponse,
@@ -151,14 +152,18 @@ export default function TicketWorkbenchPage({
                   </p>
                   {ticket.externalIssueLink && (
                     <p className="text-sm text-muted-foreground mt-1">
-                      <a
-                        href={ticket.externalIssueLink}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="text-primary hover:underline hover:text-primary/80"
-                      >
-                        <TranslatedText text="External issue" />
-                      </a>
+                      {safeExternalUrl(ticket.externalIssueLink) ? (
+                        <a
+                          href={safeExternalUrl(ticket.externalIssueLink)}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="text-primary hover:underline hover:text-primary/80"
+                        >
+                          <TranslatedText text="External issue" />
+                        </a>
+                      ) : (
+                        <span>{ticket.externalIssueLink}</span>
+                      )}
                     </p>
                   )}
                 </div>

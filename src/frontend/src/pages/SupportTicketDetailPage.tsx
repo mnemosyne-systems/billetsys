@@ -47,6 +47,7 @@ import {
   versionLabel,
 } from "../utils/formatting";
 import { resolvePostRedirectPath } from "../utils/routing";
+import { safeExternalUrl } from "../utils/navigation";
 import type { SessionPageProps } from "../types/app";
 import type {
   AttachmentDetail,
@@ -953,15 +954,24 @@ export default function SupportTicketDetailPage({
                   {isClosed || !canEditExternalIssue ? (
                     formState.externalIssueLink ? (
                       <div className="h-10 px-3 py-2 border rounded-md bg-muted/50 truncate">
-                        <a
-                          href={formState.externalIssueLink}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="text-sm font-medium text-primary hover:underline truncate"
-                          data-shortcut-index="4"
-                        >
-                          {formState.externalIssueLink}
-                        </a>
+                        {safeExternalUrl(formState.externalIssueLink) ? (
+                          <a
+                            href={safeExternalUrl(formState.externalIssueLink)}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="text-sm font-medium text-primary hover:underline truncate"
+                            data-shortcut-index="4"
+                          >
+                            {formState.externalIssueLink}
+                          </a>
+                        ) : (
+                          <span
+                            className="text-sm font-medium truncate"
+                            data-shortcut-index="4"
+                          >
+                            {formState.externalIssueLink}
+                          </span>
+                        )}
                       </div>
                     ) : (
                       <Input value="-" readOnly data-shortcut-index="4" />
@@ -979,10 +989,10 @@ export default function SupportTicketDetailPage({
                         data-shortcut-index="4"
                         className="pr-14"
                       />
-                      {formState.externalIssueLink ? (
+                      {safeExternalUrl(formState.externalIssueLink) ? (
                         <a
                           className="absolute right-3 top-1/2 -translate-y-1/2 text-sm font-medium text-primary hover:underline bg-background pl-2"
-                          href={formState.externalIssueLink}
+                          href={safeExternalUrl(formState.externalIssueLink)}
                           target="_blank"
                           rel="noreferrer"
                         >

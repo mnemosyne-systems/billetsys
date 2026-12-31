@@ -15,6 +15,7 @@ import ai.mnemosyne_systems.model.Message;
 import ai.mnemosyne_systems.model.Ticket;
 import ai.mnemosyne_systems.model.User;
 import ai.mnemosyne_systems.model.Version;
+import ai.mnemosyne_systems.util.ExternalUrlSupport;
 import ai.mnemosyne_systems.util.StackTraceExtractor.ExtractedStackTrace;
 import io.quarkus.runtime.annotations.RegisterForReflection;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -54,7 +55,7 @@ public class TicketCreationService {
         ticket.companyEntitlement = request.companyEntitlement();
         ticket.affectsVersion = defaultAffectsVersion(request.companyEntitlement());
         ticket.category = request.category() == null ? Category.findDefault() : request.category();
-        ticket.externalIssueLink = trimOrNull(request.externalIssueLink());
+        ticket.externalIssueLink = ExternalUrlSupport.normalizeExternalIssueLink(request.externalIssueLink());
         ticket.persist();
         eventService.saveTicketEvent(ticket, request.requester());
         assignCompanyTams(ticket);
@@ -99,13 +100,6 @@ public class TicketCreationService {
 
     public Version defaultAffectsVersion(CompanyEntitlement companyEntitlement) {
         return ticketBootstrapService.defaultAffectsVersion(companyEntitlement);
-    }
-
-    private String trimOrNull(String value) {
-        if (value == null || value.isBlank()) {
-            return null;
-        }
-        return value.trim();
     }
 
     @RegisterForReflection
