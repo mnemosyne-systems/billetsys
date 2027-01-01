@@ -3,7 +3,7 @@
 # License
 
 ```text
-Copyright (C) 2026 The billetsys community
+Copyright (C) 2027 The billetsys community
 
 Eclipse Public License - v 2.0
 
