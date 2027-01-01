@@ -9,6 +9,7 @@
 package ai.mnemosyne_systems.resource;
 
 import ai.mnemosyne_systems.model.Company;
+import ai.mnemosyne_systems.model.Ticket;
 import ai.mnemosyne_systems.model.User;
 import ai.mnemosyne_systems.util.AuthHelper;
 import ai.mnemosyne_systems.util.CurrentUser;
@@ -44,7 +45,12 @@ public class UserViewApiResource {
     @Path("/tam-users/{id}")
     @Transactional
     public UserDirectoryApiModels.UserDetailResponse tamUser(@PathParam("id") Long id) {
-        return profileDetail(id, User.TYPE_TAM);
+        User cUser = currentUser.get();
+        User user = User.findById(id);
+        if (user == null || !User.TYPE_TAM.equalsIgnoreCase(user.type) || !canViewTamUser(cUser, user)) {
+            throw new NotFoundException();
+        }
+        return detailResponse(cUser, user);
     }
 
     @GET
@@ -109,6 +115,23 @@ public class UserViewApiResource {
                 viewer) > 0;
     }
 
+    static boolean canViewTamUser(User viewer, User target) {
+        if (viewer == null || target == null || !User.TYPE_TAM.equalsIgnoreCase(target.type)) {
+            return false;
+        }
+        if (sharesCompanyOrSelf(viewer, target)) {
+            return true;
+        }
+        if (User.TYPE_TAM.equalsIgnoreCase(viewer.type)) {
+            return Ticket.count(
+                    "select count(distinct t) from Ticket t join t.tamUsers tam left join t.company c left join c.users cu left join t.tamUsers vt where tam = ?1 and (cu = ?2 or vt = ?2)",
+                    target, viewer) > 0;
+        }
+        return Ticket.count(
+                "select count(distinct t) from Ticket t join t.tamUsers tam where tam = ?1 and t.requester = ?2",
+                target, viewer) > 0;
+    }
+
     private UserDirectoryApiModels.UserDetailResponse profileDetail(Long id, String expectedType) {
         User user = User.findById(id);
         if (user == null || !expectedType.equalsIgnoreCase(user.type)) {
@@ -118,8 +141,15 @@ public class UserViewApiResource {
     }
 
     private UserDirectoryApiModels.UserDetailResponse detailResponse(User user) {
-        Company company = Company.<Company> find("select c from Company c join c.users u where u = ?1", user)
-                .firstResult();
+        return detailResponse(null, user);
+    }
+
+    private UserDirectoryApiModels.UserDetailResponse detailResponse(User viewer, User user) {
+        Company company = viewer == null
+                ? Company.<Company> find("select c from Company c join c.users u where u = ?1", user).firstResult()
+                : Company.<Company> find(
+                        "select c from Company c join c.users viewer join c.users target where viewer = ?1 and target = ?2 order by c.id",
+                        viewer, user).firstResult();
         return new UserDirectoryApiModels.UserDetailResponse(user.id, user.name, user.getDisplayName(), user.fullName,
                 user.email, user.social, user.phoneNumber, user.phoneExtension, user.type,
                 UserDirectoryApiModels.typeLabel(user.type), user.country == null ? null : user.country.name,

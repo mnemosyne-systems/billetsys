@@ -318,7 +318,7 @@ public class UserResource {
     public Response viewTamUser(@PathParam("id") Long id) {
         User user = requireUser();
         User tamUser = User.findById(id);
-        if (tamUser == null || !User.TYPE_TAM.equalsIgnoreCase(tamUser.type)) {
+        if (tamUser == null || !UserViewApiResource.canViewTamUser(user, tamUser)) {
             throw new NotFoundException();
         }
         return Response.seeOther(URI.create("/user/tam-users/" + id)).build();

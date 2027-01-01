@@ -323,4 +323,30 @@ class TAMAccessTest extends AccessTestSupport {
                 .statusCode(404);
     }
 
+    @Test
+    @TestSecurity(user = "tam1", roles = "tam")
+    @JwtSecurity(claims = { @Claim(key = "email", value = "tam1@mnemosyne-systems.ai"),
+            @Claim(key = "sub", value = "tam1") })
+    void tamDirectoryEndpointsScopeOtherTamProfiles() {
+        ensureUser("tam1", "tam1@mnemosyne-systems.ai", User.TYPE_TAM);
+        ensureUser("tam-peer", "tam-peer@mnemosyne-systems.ai", User.TYPE_TAM);
+        ensureUser("tam-outsider", "tam-outsider@mnemosyne-systems.ai", User.TYPE_TAM);
+        Long assignedCompanyId = ensureCompany("TAM Peer Assigned Co");
+        Long unassignedCompanyId = ensureCompany("TAM Peer Unassigned Co");
+        ensureCompanyUsers(assignedCompanyId, "tam1@mnemosyne-systems.ai", "tam-peer@mnemosyne-systems.ai");
+        ensureCompanyUsers(unassignedCompanyId, "tam-outsider@mnemosyne-systems.ai");
+
+        User self = User.find("email", "tam1@mnemosyne-systems.ai").firstResult();
+        User peerTam = User.find("email", "tam-peer@mnemosyne-systems.ai").firstResult();
+        User outsiderTam = User.find("email", "tam-outsider@mnemosyne-systems.ai").firstResult();
+
+        RestAssured.given().get("/api/user/tam-users/" + self.id).then().statusCode(200);
+        RestAssured.given().get("/api/user/tam-users/" + peerTam.id).then().statusCode(200).body("companyName",
+                Matchers.equalTo("TAM Peer Assigned Co"));
+        RestAssured.given().redirects().follow(false).get("/user/tam-users/" + peerTam.id).then().statusCode(303);
+
+        RestAssured.given().get("/api/user/tam-users/" + outsiderTam.id).then().statusCode(404);
+        RestAssured.given().redirects().follow(false).get("/user/tam-users/" + outsiderTam.id).then().statusCode(404);
+    }
+
 }

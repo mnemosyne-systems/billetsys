@@ -423,4 +423,50 @@ class UserAccessTest extends AccessTestSupport {
                 .body("companies.id", Matchers.hasItem(ownCompanyId.intValue()))
                 .body("companies.id", Matchers.not(Matchers.hasItem(otherCompanyId.intValue())));
     }
+
+    @Test
+    @TestSecurity(user = "scope-tam-viewer@mnemosyne-systems.ai", roles = "user")
+    @JwtSecurity(claims = { @Claim(key = "email", value = "scope-tam-viewer@mnemosyne-systems.ai"),
+            @Claim(key = "sub", value = "scope-tam-viewer") })
+    void userTamEndpointsAreScopedToCompanyOrTicket() {
+        ensureUser("scope-tam-viewer", "scope-tam-viewer@mnemosyne-systems.ai", User.TYPE_USER);
+        ensureUser("scope-own-tam", "scope-own-tam@mnemosyne-systems.ai", User.TYPE_TAM);
+        ensureUser("scope-other-tam", "scope-other-tam@mnemosyne-systems.ai", User.TYPE_TAM);
+        ensureUser("scope-ticket-tam", "scope-ticket-tam@mnemosyne-systems.ai", User.TYPE_TAM);
+        Long ownCompanyId = ensureCompany("Scope User TAM Own Co");
+        Long otherCompanyId = ensureCompany("Scope User TAM Other Co");
+        ensureCompanyUsers(ownCompanyId, "scope-tam-viewer@mnemosyne-systems.ai", "scope-own-tam@mnemosyne-systems.ai");
+        ensureCompanyUsers(otherCompanyId, "scope-other-tam@mnemosyne-systems.ai",
+                "scope-ticket-tam@mnemosyne-systems.ai");
+
+        User viewer = User.find("email", "scope-tam-viewer@mnemosyne-systems.ai").firstResult();
+        User ownTam = User.find("email", "scope-own-tam@mnemosyne-systems.ai").firstResult();
+        User otherTam = User.find("email", "scope-other-tam@mnemosyne-systems.ai").firstResult();
+        User ticketTam = User.find("email", "scope-ticket-tam@mnemosyne-systems.ai").firstResult();
+
+        io.quarkus.narayana.jta.QuarkusTransaction.requiringNew().run(() -> {
+            Company ownCompany = Company.findById(ownCompanyId);
+            Ticket ticket = new Ticket();
+            ticket.name = Ticket.nextName(ownCompany);
+            ticket.title = "User ticket with external TAM";
+            ticket.status = "Assigned";
+            ticket.company = ownCompany;
+            ticket.requester = User.findById(viewer.id);
+            ticket.tamUsers.add(User.findById(ticketTam.id));
+            ticket.persist();
+        });
+
+        RestAssured.given().get("/api/user/tam-users/" + ownTam.id).then().statusCode(200)
+                .body("username", Matchers.equalTo("scope-own-tam"))
+                .body("companyName", Matchers.equalTo("Scope User TAM Own Co"));
+        RestAssured.given().redirects().follow(false).get("/user/tam-users/" + ownTam.id).then().statusCode(303);
+
+        RestAssured.given().get("/api/user/tam-users/" + ticketTam.id).then().statusCode(200)
+                .body("username", Matchers.equalTo("scope-ticket-tam")).body("companyId", Matchers.nullValue())
+                .body("companyName", Matchers.nullValue());
+        RestAssured.given().redirects().follow(false).get("/user/tam-users/" + ticketTam.id).then().statusCode(303);
+
+        RestAssured.given().get("/api/user/tam-users/" + otherTam.id).then().statusCode(404);
+        RestAssured.given().redirects().follow(false).get("/user/tam-users/" + otherTam.id).then().statusCode(404);
+    }
 }
