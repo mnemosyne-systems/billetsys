@@ -17,9 +17,11 @@ import ai.mnemosyne_systems.model.Entitlement;
 import ai.mnemosyne_systems.model.Level;
 import ai.mnemosyne_systems.model.Message;
 import ai.mnemosyne_systems.model.Ticket;
+import ai.mnemosyne_systems.model.TicketStackTrace;
 import ai.mnemosyne_systems.model.User;
 import ai.mnemosyne_systems.model.Version;
 import ai.mnemosyne_systems.service.CrossReferenceService;
+import ai.mnemosyne_systems.service.TicketGroupingService;
 import io.quarkus.narayana.jta.QuarkusTransaction;
 import io.quarkus.test.junit.QuarkusTest;
 import io.quarkus.test.security.TestSecurity;
@@ -44,7 +46,7 @@ class TicketApiReferenceVisibilityTest extends AccessTestSupport {
 
     private static final List<String> TEST_TICKET_TITLES = List.of("APIREF_MAIN_TICKET", "APIREF_ACCESSIBLE_TITLE",
             "APIREF_OTHER_REQUESTER_TITLE", "APIREF_PRIVATE_ACCESSIBLE_TITLE", "APIREF_CONFIDENTIAL_COMPANY_B_TITLE",
-            "APIREF_SUPERUSER_CREATED_TITLE", "APIREF_USER_CREATED_TITLE");
+            "APIREF_SUPERUSER_CREATED_TITLE", "APIREF_SUPERUSER_GROUPED_TITLE", "APIREF_USER_CREATED_TITLE");
     private static final List<String> TEST_ARTICLE_TITLES = List.of("APIREF_PUBLIC_ARTICLE_TITLE",
             "APIREF_INTERNAL_SUPPORT_ARTICLE_TITLE");
 
@@ -56,6 +58,7 @@ class TicketApiReferenceVisibilityTest extends AccessTestSupport {
                 List<Long> ticketIds = tickets.stream().map(t -> t.id).toList();
                 CrossReference.delete("sourceTicket in ?1 or (targetType = ?2 and targetId in ?3)", tickets,
                         CrossReferenceService.TARGET_TYPE_TICKET, ticketIds);
+                TicketStackTrace.delete("ticket in ?1", tickets);
                 Message.delete("ticket in ?1", tickets);
                 Ticket.delete("id in ?1", ticketIds);
             }
@@ -369,6 +372,46 @@ class TicketApiReferenceVisibilityTest extends AccessTestSupport {
                     created, CrossReferenceService.TARGET_TYPE_TICKET, seeded.otherCompanyId()));
             Assertions.assertEquals(1L, CrossReference.count("sourceTicket = ?1 and targetType = ?2 and targetId = ?3",
                     created, CrossReferenceService.TARGET_TYPE_ARTICLE, seeded.publicArticleId()));
+        });
+    }
+
+    @Test
+    @TestSecurity(user = "apiref-super-a", roles = "superuser")
+    @JwtSecurity(claims = { @Claim(key = "email", value = SUPERUSER_A_EMAIL),
+            @Claim(key = "sub", value = "apiref-super-a") })
+    void superuserGroupedTicketCreateIgnoresForeignCompanyReferences() {
+        SeededTickets seeded = seedCrossReferences();
+        TicketFormIds formIds = ensureTicketFormIds(seeded.ticketAId());
+        String stackTrace = """
+                java.lang.IllegalStateException: Grouped boom
+                    at ai.mnemosyne_systems.Example.execute(Example.java:42)
+                    at ai.mnemosyne_systems.EntryPoint.run(EntryPoint.java:18)
+                """;
+
+        QuarkusTransaction.requiringNew().run(() -> {
+            Ticket target = Ticket.findById(seeded.accessibleId());
+            TicketGroupingService grouping = jakarta.enterprise.inject.spi.CDI.current()
+                    .select(TicketGroupingService.class).get();
+            grouping.registerStackTraces(target, null, grouping.extractStackTraces(stackTrace, List.of()));
+        });
+
+        String redirect = RestAssured.given().redirects().follow(false).multiPart("status", "Open")
+                .multiPart("title", "APIREF_SUPERUSER_GROUPED_TITLE")
+                .multiPart("message",
+                        "Grouped #[" + seeded.sameCoOtherId() + "] and #[" + seeded.otherCompanyId() + "]\n"
+                                + stackTrace)
+                .multiPart("companyEntitlementId", formIds.companyEntitlementId())
+                .multiPart("categoryId", formIds.categoryId()).multiPart("affectsVersionId", formIds.versionId())
+                .post("/superuser/tickets").then().statusCode(303).extract().header("Location");
+        Assertions.assertTrue(redirect.endsWith("/superuser/tickets/" + seeded.accessibleId() + "?grouped=1"),
+                redirect);
+
+        QuarkusTransaction.requiringNew().run(() -> {
+            Ticket grouped = Ticket.findById(seeded.accessibleId());
+            Assertions.assertEquals(1L, CrossReference.count("sourceTicket = ?1 and targetType = ?2 and targetId = ?3",
+                    grouped, CrossReferenceService.TARGET_TYPE_TICKET, seeded.sameCoOtherId()));
+            Assertions.assertEquals(0L, CrossReference.count("sourceTicket = ?1 and targetType = ?2 and targetId = ?3",
+                    grouped, CrossReferenceService.TARGET_TYPE_TICKET, seeded.otherCompanyId()));
         });
     }
 }
