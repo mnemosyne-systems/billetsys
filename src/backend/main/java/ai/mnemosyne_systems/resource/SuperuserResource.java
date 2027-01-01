@@ -231,7 +231,7 @@ public class SuperuserResource {
         Ticket matched = ticketGroupingService.findMatchingTicket(entitlement.company, null, traces).orElse(null);
         if (matched != null) {
             ticketGroupingService.groupIntoExistingTicket(matched, user, messageBody, attachments, isPublic, null, null,
-                    true, null, traces);
+                    true, accessibleTicketIds(user), traces);
             return createTicketRedirect(client, "/superuser/tickets/" + matched.id + "?grouped=1");
         }
         Ticket ticket = new Ticket();
