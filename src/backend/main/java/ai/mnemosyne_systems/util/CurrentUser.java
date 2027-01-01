@@ -71,6 +71,14 @@ public class CurrentUser {
         if (resolved != null) {
             return "de".equals(resolved.preferredLanguage) ? Locale.GERMAN : Locale.ROOT;
         }
+        return acceptedLocale(acceptedLanguages);
+    }
+
+    /** Resolves a supported locale from Accept-Language headers when no request-scoped user is active. */
+    public static Locale acceptedLocale(List<Locale> acceptedLanguages) {
+        if (acceptedLanguages == null) {
+            return Locale.ROOT;
+        }
         return acceptedLanguages.stream()
                 .filter(locale -> "en".equals(locale.getLanguage()) || "de".equals(locale.getLanguage())).findFirst()
                 .orElse(Locale.ROOT);

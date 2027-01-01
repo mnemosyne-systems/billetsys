@@ -13,6 +13,10 @@ import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { toast } from "sonner";
 import { TicketReference } from "../components/tickets/OptionalTicketReferences";
+import {
+  OranguAssistantTrigger,
+  useOranguTicketContext,
+} from "../components/common/OranguAssistant";
 import DataState from "../components/common/DataState";
 import PageHeader from "../components/layout/PageHeader";
 import MarkdownContent from "../components/markdown/MarkdownContent";
@@ -422,6 +426,7 @@ export default function SupportTicketDetailPage({
     { keepPreviousData: true, resetKey: id },
   );
   const ticket = ticketState.data;
+  useOranguTicketContext(ticket?.id, ticket?.name, ticket?.title);
   const refsState = useJson<CrossReferencesResponse>(
     id
       ? `${apiBase}/${id}/references${toQueryString({ refresh: refreshNonce })}`
@@ -784,6 +789,7 @@ export default function SupportTicketDetailPage({
           <div className="space-y-8">
             <PageHeader
               title={ticketHeading}
+              actions={<OranguAssistantTrigger ticketPage />}
               subtitle={
                 showSummaryField ? ticket.title || formState.title : undefined
               }

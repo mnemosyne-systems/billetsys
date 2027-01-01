@@ -27,6 +27,8 @@ let advancedSearchChips;
 let emptyAdvancedSearchDraft;
 let fetchJson;
 let postForm;
+let postJson;
+let ticketIdFromPath;
 let AvailabilityBadge;
 try {
   ({ default: i18n } = await server.ssrLoadModule("/src/i18n/index.ts"));
@@ -38,7 +40,11 @@ try {
   ));
   ({ advancedSearchChips, emptyAdvancedSearchDraft } =
     await server.ssrLoadModule("/src/utils/advancedSearch.ts"));
-  ({ fetchJson, postForm } = await server.ssrLoadModule("/src/utils/api.ts"));
+  ({ fetchJson, postForm, postJson } =
+    await server.ssrLoadModule("/src/utils/api.ts"));
+  ({ ticketIdFromPath } = await server.ssrLoadModule(
+    "/src/components/common/OranguAssistant.tsx",
+  ));
   ({ AvailabilityBadge } = await server.ssrLoadModule(
     "/src/availability/AvailabilityBadge.tsx",
   ));
@@ -229,6 +235,81 @@ test("api helpers and availability badges localize client errors and scope label
       renderToStaticMarkup(
         createElement(AvailabilityBadge, { scope: "PERSONAL" }),
       ).includes("Persönlich"),
+    );
+    assert.equal(
+      ticketIdFromPath("/support/tickets/42"),
+      42,
+      "resolves support ticket id from path",
+    );
+    assert.equal(
+      ticketIdFromPath("/user/tickets/108"),
+      108,
+      "resolves user ticket id from path",
+    );
+    assert.equal(
+      ticketIdFromPath("/superuser/tickets/7"),
+      7,
+      "resolves superuser ticket id from path",
+    );
+    assert.equal(
+      ticketIdFromPath("/support/tickets/open"),
+      undefined,
+      "ignores non-numeric ticket routes",
+    );
+  } finally {
+    globalThis.fetch = originalFetch;
+    await i18n.changeLanguage("en");
+  }
+});
+
+test("postJson localizes authorization and fallback errors", async () => {
+  const originalFetch = globalThis.fetch;
+  const send = () => postJson("/api/orangu/chat", { prompt: "Help" });
+  try {
+    await i18n.changeLanguage("de");
+    for (const [status, message] of [
+      [401, "Sie müssen sich erneut anmelden."],
+      [403, "Sie haben keinen Zugriff auf diese Aktion."],
+    ]) {
+      globalThis.fetch = async () => ({ ok: false, status });
+      await assert.rejects(send, { message });
+    }
+    for (const body of ["", "<!doctype html><html><body>502</body></html>"]) {
+      globalThis.fetch = async () => ({
+        ok: false,
+        status: 502,
+        text: async () => body,
+      });
+      await assert.rejects(send, {
+        message: "orangu konnte nicht erreicht werden",
+      });
+    }
+    await i18n.changeLanguage("en");
+    globalThis.fetch = async () => ({
+      ok: false,
+      status: 502,
+      text: async () => "",
+    });
+    await assert.rejects(send, { message: "Unable to contact orangu" });
+    assert.equal(
+      ticketIdFromPath("/support/tickets/42"),
+      42,
+      "resolves support ticket id from path",
+    );
+    assert.equal(
+      ticketIdFromPath("/user/tickets/108"),
+      108,
+      "resolves user ticket id from path",
+    );
+    assert.equal(
+      ticketIdFromPath("/superuser/tickets/7"),
+      7,
+      "resolves superuser ticket id from path",
+    );
+    assert.equal(
+      ticketIdFromPath("/support/tickets/open"),
+      undefined,
+      "ignores non-numeric ticket routes",
     );
   } finally {
     globalThis.fetch = originalFetch;

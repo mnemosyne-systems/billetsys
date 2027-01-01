@@ -1,4 +1,4 @@
-﻿/*
+/*
  * Eclipse Public License - v 2.0
  *
  *   THE ACCOMPANYING PROGRAM IS PROVIDED UNDER THE TERMS OF THIS ECLIPSE
@@ -42,6 +42,34 @@ export async function fetchJson<T>(url: string): Promise<T> {
       ),
     );
   }
+  return response.json() as Promise<T>;
+}
+
+export async function postJson<T>(
+  url: string,
+  body: unknown,
+  options: { signal?: AbortSignal } = {},
+): Promise<T> {
+  const response = await performRequest(url, {
+    method: "POST",
+    credentials: "same-origin",
+    headers: {
+      "Content-Type": "application/json",
+      "X-Billetsys-Client": "react",
+    },
+    body: JSON.stringify(body),
+    signal: options.signal,
+  });
+  if (response.status === 401) {
+    throw new Error(i18n.t("You need to sign in again."));
+  }
+  if (response.status === 403) {
+    throw new Error(i18n.t("You do not have access to this action."));
+  }
+  if (!response.ok)
+    throw new Error(
+      toErrorMessage(await response.text(), i18n.t("Unable to contact orangu")),
+    );
   return response.json() as Promise<T>;
 }
 

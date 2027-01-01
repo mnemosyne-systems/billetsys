@@ -9,6 +9,7 @@
 package ai.mnemosyne_systems.infra;
 
 import ai.mnemosyne_systems.util.CurrentUser;
+import io.quarkus.arc.Arc;
 import io.quarkus.runtime.annotations.RegisterResourceBundle;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.container.ContainerRequestContext;
@@ -21,6 +22,9 @@ import java.util.ResourceBundle;
 @Provider
 @RegisterResourceBundle(bundleName = "errors.Messages")
 public class LocalizedErrorResponseFilter implements ContainerResponseFilter {
+
+    public static final String PREFERRED_LOCALE_PROPERTY = LocalizedErrorResponseFilter.class.getName()
+            + ".preferredLocale";
 
     @Inject
     CurrentUser currentUser;
@@ -35,7 +39,15 @@ public class LocalizedErrorResponseFilter implements ContainerResponseFilter {
         if (!english.containsKey(message)) {
             return;
         }
-        Locale locale = currentUser.preferredLocale(request.getAcceptableLanguages());
+        Locale locale;
+        if (request.getProperty(PREFERRED_LOCALE_PROPERTY) instanceof Locale resolved) {
+            locale = resolved;
+        } else {
+            // Async completions can resume outside CDI request scope; fall back to request headers safely.
+            locale = Arc.container().requestContext().isActive()
+                    ? currentUser.preferredLocale(request.getAcceptableLanguages())
+                    : CurrentUser.acceptedLocale(request.getAcceptableLanguages());
+        }
         ResourceBundle labels = ResourceBundle.getBundle("errors.Messages", locale,
                 ResourceBundle.Control.getNoFallbackControl(ResourceBundle.Control.FORMAT_PROPERTIES));
         response.setEntity(labels.getString(message));
