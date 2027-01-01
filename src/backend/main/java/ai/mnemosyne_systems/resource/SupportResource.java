@@ -421,6 +421,7 @@ public class SupportResource {
         AttachmentHelper.attachToMessage(message, attachments);
         message.persistAndFlush();
         eventService.recordMessageCreated(message);
+        crossReferenceService.extractAndSaveReferences(message, null);
         ticketGroupingService.registerStackTraces(ticket, message, traces);
         AttachmentHelper.resolveInlineAttachmentUrls(message, attachments);
         ticketEmailService.notifyMessageChange(ticket, message, user);
