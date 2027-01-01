@@ -200,4 +200,37 @@ class InactiveUserTicketNotificationsTest extends AccessTestSupport {
                 .formParam("email", "inactive-ext2@mnemosyne-systems.ai")
                 .post("/api/tam/tickets/" + ticket.id + "/externals/add").then().statusCode(400);
     }
+
+    @Test
+    @TestSecurity(user = "support1@mnemosyne-systems.ai", roles = "support")
+    @JwtSecurity(claims = { @Claim(key = "email", value = "support1@mnemosyne-systems.ai"),
+            @Claim(key = "sub", value = "support1") })
+    void supportTicketDetailApiDoesNotAutoAssignDeactivatedTams() {
+        ensureUser("support1", "support1@mnemosyne-systems.ai", User.TYPE_SUPPORT);
+        ensureUser("tam-api-active", "tam-api-active@mnemosyne-systems.ai", User.TYPE_TAM);
+        ensureUser("tam-api-inactive", "tam-api-inactive@mnemosyne-systems.ai", User.TYPE_TAM);
+        ensureUser("user", "user@mnemosyne-systems.ai", User.TYPE_USER);
+        ensureDefaultCategories();
+
+        Long companyId = ensureCompany("Inactive API TAM Co");
+        ensureCompanyUsers(companyId, "user@mnemosyne-systems.ai", "tam-api-active@mnemosyne-systems.ai",
+                "tam-api-inactive@mnemosyne-systems.ai");
+        Ticket ticket = ensureTicket(companyId);
+
+        QuarkusTransaction.requiringNew().run(() -> {
+            Ticket managed = Ticket.findById(ticket.id);
+            managed.tamUsers.clear();
+            User inactiveTam = User.find("email", "tam-api-inactive@mnemosyne-systems.ai").firstResult();
+            inactiveTam.active = false;
+        });
+
+        RestAssured.given().get("/api/support/tickets/" + ticket.id).then().statusCode(200);
+
+        List<String> assignedTamEmails = QuarkusTransaction.requiringNew().call(() -> {
+            Ticket refreshed = Ticket.findById(ticket.id);
+            return refreshed.tamUsers.stream().map(u -> u.email).toList();
+        });
+        Assertions.assertTrue(assignedTamEmails.contains("tam-api-active@mnemosyne-systems.ai"));
+        Assertions.assertFalse(assignedTamEmails.contains("tam-api-inactive@mnemosyne-systems.ai"));
+    }
 }
