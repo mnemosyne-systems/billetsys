@@ -74,7 +74,7 @@ SQL
 
 Then set `QUARKUS_DATASOURCE_USERNAME=billetsys` and `QUARKUS_DATASOURCE_PASSWORD=change-this-password` in the environment file.
 
-On startup, Hibernate updates the schema (`quarkus.hibernate-orm.schema-management.strategy=update`), creates schemas when needed, and runs `init.sql`. The application seeds countries, timezones, the support catalog, and the installation row. Sample users, companies, and tickets are only created when `billetsys.seed.sample-data` is `true`; it is `false` outside the development and test profiles, so a production installation does not create the development test accounts.
+On startup, Flyway applies `R__schema.sql` (`src/backend/main/resources/db/migration`) and Hibernate validates the schema (`quarkus.hibernate-orm.schema-management.strategy=validate`). Existing databases without Flyway history are baselined at version `0` before the repeatable schema script runs. The application seeds countries, timezones, the support catalog, and the installation row. Sample users, companies, and tickets are only created when `billetsys.seed.sample-data` is `true`; it is `false` outside the development and test profiles, so a production installation does not create the development test accounts.
 
 Because the schema is updated automatically, always back up the database before an upgrade.
 
