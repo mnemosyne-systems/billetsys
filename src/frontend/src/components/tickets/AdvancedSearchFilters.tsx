@@ -19,7 +19,6 @@ import {
   type AdvancedSearchCustomFieldDraft,
   type AdvancedSearchDraft,
 } from "../../utils/advancedSearch";
-import { Badge } from "../ui/badge";
 import { Button } from "../ui/button";
 import { Checkbox } from "../ui/checkbox";
 import {
@@ -37,7 +36,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "../ui/select";
-import { XIcon } from "lucide-react";
+import ActiveFilterChips from "./ActiveFilterChips";
 
 interface AdvancedSearchFiltersProps {
   role?: Role;
@@ -49,6 +48,8 @@ interface AdvancedSearchFiltersProps {
   onApply: () => void;
   onReset: () => void;
   onRemoveChip: (chipId: string) => void;
+  /** Set when the filters are shown in a dialog that can be cancelled. */
+  onCancel?: () => void;
 }
 
 export default function AdvancedSearchFilters({
@@ -61,6 +62,7 @@ export default function AdvancedSearchFilters({
   onApply,
   onReset,
   onRemoveChip,
+  onCancel,
 }: AdvancedSearchFiltersProps) {
   const { t } = useTranslation();
   const capabilities = advancedSearchCapabilities(role);
@@ -104,7 +106,11 @@ export default function AdvancedSearchFilters({
   return (
     <section
       aria-label={t("Advanced search filters")}
-      className="mb-6 rounded-xl border bg-card p-4 text-card-foreground shadow-sm"
+      className={
+        onCancel
+          ? undefined
+          : "mb-6 rounded-xl border bg-card p-4 text-card-foreground shadow-sm"
+      }
     >
       <form
         className="space-y-5"
@@ -113,14 +119,16 @@ export default function AdvancedSearchFilters({
           onApply();
         }}
       >
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-base font-semibold text-[var(--color-section-header)]">
-            <TranslatedText text="Advanced search" />{" "}
-          </h2>
-          <p className="text-xs text-muted-foreground">
-            <TranslatedText text="Combine any filters. Empty filters are ignored." />{" "}
-          </p>
-        </div>
+        {!onCancel && (
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-base font-semibold text-[var(--color-section-header)]">
+              <TranslatedText text="Advanced search" />{" "}
+            </h2>
+            <p className="text-xs text-muted-foreground">
+              <TranslatedText text="Combine any filters. Empty filters are ignored." />{" "}
+            </p>
+          </div>
+        )}
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           <Field className="sm:col-span-2">
@@ -595,36 +603,20 @@ export default function AdvancedSearchFilters({
         <div className="flex flex-wrap items-center gap-2 border-t pt-4">
           <Button type="submit">
             {" "}
-            <TranslatedText text="Search" />{" "}
+            <TranslatedText text={onCancel ? "Apply" : "Search"} />{" "}
           </Button>
           <Button type="button" variant="secondary" onClick={onReset}>
-            <TranslatedText text="Reset" />{" "}
+            <TranslatedText text={onCancel ? "Clear" : "Reset"} />{" "}
           </Button>
+          {onCancel && (
+            <Button type="button" variant="outline" onClick={onCancel}>
+              <TranslatedText text="Cancel" />
+            </Button>
+          )}
         </div>
 
         {chips.length > 0 && (
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs font-medium text-muted-foreground">
-              <TranslatedText text="Active filters:" />{" "}
-            </span>
-            {chips.map((chip) => (
-              <Badge
-                key={chip.id}
-                variant="secondary"
-                className="max-w-full gap-1 pr-1"
-              >
-                <span className="truncate">{chip.label}</span>
-                <button
-                  type="button"
-                  className="ml-0.5 rounded-full p-0.5 hover:bg-foreground/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                  aria-label={t("Remove {{filter}}", { filter: chip.label })}
-                  onClick={() => onRemoveChip(chip.id)}
-                >
-                  <XIcon className="size-3" aria-hidden="true" />
-                </button>
-              </Badge>
-            ))}
-          </div>
+          <ActiveFilterChips chips={chips} onRemoveChip={onRemoveChip} />
         )}
       </form>
     </section>

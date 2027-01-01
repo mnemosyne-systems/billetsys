@@ -13,6 +13,7 @@ import DataState from "../components/common/DataState";
 import PaginationControls from "../components/common/PaginationControls";
 import SortableTableHead from "../components/common/SortableTableHead";
 import PageHeader from "../components/layout/PageHeader";
+import ActiveFilterChips from "../components/tickets/ActiveFilterChips";
 import AdvancedSearchFilters from "../components/tickets/AdvancedSearchFilters";
 import useJson from "../hooks/useJson";
 import usePaginatedList from "../hooks/usePaginatedList";
@@ -33,6 +34,13 @@ import {
 import type { SessionPageProps } from "../types/app";
 import type { CollectionResponse, TicketListItem } from "../types/domain";
 import { Button } from "../components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "../components/ui/dialog";
 import { useLocation, useSearchParams } from "react-router-dom";
 import {
   Table,
@@ -49,6 +57,8 @@ interface SupportTicketsPageProps extends SessionPageProps {
   createFallbackPath?: string;
   title?: string;
   advancedSearch?: boolean;
+  /** Shows the Filter dialog, which narrows the current view. */
+  filterable?: boolean;
 }
 
 interface TicketListResponse extends CollectionResponse<TicketListItem> {
@@ -75,6 +85,7 @@ export default function SupportTicketsPage({
   apiBase = "/api/support/tickets",
   createFallbackPath = "/support/tickets/new",
   advancedSearch = false,
+  filterable = false,
 }: SupportTicketsPageProps) {
   const { t } = useTranslation();
   const location = useLocation();
@@ -83,10 +94,18 @@ export default function SupportTicketsPage({
     new URLSearchParams(location.search).get("q") || "";
   const role = sessionState.data?.role;
 
+  const filterSignature = useMemo(
+    () => advancedSearchFilterSignature(searchParams, role),
+    [searchParams, role],
+  );
+  const [filterOpen, setFilterOpen] = useState(false);
+  const needsBootstrap =
+    advancedSearch || (filterable && (filterOpen || filterSignature !== ""));
+
   const [bootstrapRefresh, setBootstrapRefresh] = useState(0);
   const bootstrapLoadedRef = useRef(false);
   const bootstrapState = useJson<AdvancedSearchBootstrap>(
-    advancedSearch
+    needsBootstrap
       ? `${apiBase}/bootstrap?allVersions=true&refresh=${bootstrapRefresh}`
       : null,
     { keepPreviousData: true },
@@ -102,7 +121,7 @@ export default function SupportTicketsPage({
   // Custom fields can be added while this page is open in another tab. Refresh
   // the lookups when the tab becomes visible again so the new fields appear.
   useEffect(() => {
-    if (!advancedSearch) {
+    if (!needsBootstrap) {
       return undefined;
     }
     const refresh = () => {
@@ -121,7 +140,7 @@ export default function SupportTicketsPage({
       window.removeEventListener("focus", refresh);
       document.removeEventListener("visibilitychange", handleVisibilityChange);
     };
-  }, [advancedSearch]);
+  }, [needsBootstrap]);
 
   const customFields = useMemo(
     () =>
@@ -135,10 +154,6 @@ export default function SupportTicketsPage({
   const [validationErrors, setValidationErrors] = useState<
     Record<string, string>
   >({});
-  const filterSignature = useMemo(
-    () => advancedSearchFilterSignature(searchParams, role),
-    [searchParams, role],
-  );
   const [draftSignature, setDraftSignature] = useState(filterSignature);
 
   if (draftSignature !== filterSignature) {
@@ -161,22 +176,27 @@ export default function SupportTicketsPage({
     [appliedDraft, role, bootstrap, customFields],
   );
 
-  const extraParams = useMemo(
+  const filtersApplied = filterable && Object.keys(appliedParams).length > 0;
+  const usesSearch = advancedSearch || filtersApplied;
+
+  const extraParams = useMemo<Record<string, string | undefined>>(
     () =>
-      advancedSearch
-        ? appliedParams
+      usesSearch
+        ? advancedSearch
+          ? appliedParams
+          : { ...appliedParams, view }
         : {
             view: view !== "assigned" ? view : undefined,
             q: locationSearchTerm || undefined,
           },
-    [advancedSearch, appliedParams, view, locationSearchTerm],
+    [usesSearch, advancedSearch, appliedParams, view, locationSearchTerm],
   );
 
   const chips = useMemo(
     () =>
-      advancedSearch
+      usesSearch
         ? advancedSearchChips(
-            draft,
+            advancedSearch ? draft : appliedDraft,
             {
               companies: bootstrap?.companies,
               categories: bootstrap?.categories,
@@ -186,7 +206,15 @@ export default function SupportTicketsPage({
             t,
           )
         : [],
-    [advancedSearch, draft, bootstrap, customFields, t],
+    [
+      usesSearch,
+      advancedSearch,
+      draft,
+      appliedDraft,
+      bootstrap,
+      customFields,
+      t,
+    ],
   );
 
   function applyDraft(nextDraft: AdvancedSearchDraft) {
@@ -200,7 +228,7 @@ export default function SupportTicketsPage({
     const serialized = serializeAdvancedSearchParams(
       nextDraft,
       role,
-      customFields,
+      bootstrap ? customFields : undefined,
     );
     for (const [key, value] of Object.entries(serialized)) {
       next.set(key, value);
@@ -223,6 +251,7 @@ export default function SupportTicketsPage({
       return;
     }
     applyDraft(draft);
+    setFilterOpen(false);
   }
 
   function handleReset() {
@@ -230,10 +259,22 @@ export default function SupportTicketsPage({
     setDraft(empty);
     setValidationErrors({});
     applyDraft(empty);
+    setFilterOpen(false);
+  }
+
+  // Closing without applying drops the edits, so opening always starts from the
+  // filters that are in effect.
+  function handleFilterOpenChange(open: boolean) {
+    setDraft(appliedDraft);
+    setValidationErrors({});
+    setFilterOpen(open);
   }
 
   function handleRemoveChip(chipId: string) {
-    const nextDraft = removeAdvancedSearchChip(draft, chipId);
+    const nextDraft = removeAdvancedSearchChip(
+      advancedSearch ? draft : appliedDraft,
+      chipId,
+    );
     setDraft(nextDraft);
     setValidationErrors({});
     applyDraft(nextDraft);
@@ -254,7 +295,7 @@ export default function SupportTicketsPage({
     setSort,
     pageSizeOptions,
   } = usePaginatedList<TicketListResponse>({
-    apiUrl: advancedSearch ? `${apiBase}/search` : apiBase,
+    apiUrl: usesSearch ? `${apiBase}/search` : apiBase,
     extraParams,
     defaultPageSize,
     defaultSort: "name",
@@ -280,9 +321,11 @@ export default function SupportTicketsPage({
     ? hasActiveAdvancedFilters
       ? t("No tickets matched your search.")
       : t("No tickets")
-    : activeSearch
-      ? `No tickets matched "${activeSearch}".`
-      : t("No tickets");
+    : filtersApplied
+      ? t("No tickets matched your filters.")
+      : activeSearch
+        ? `No tickets matched "${activeSearch}".`
+        : t("No tickets");
 
   const shortcutTickets = (ticketsState.data?.items || []).slice(0, 10);
 
@@ -301,8 +344,8 @@ export default function SupportTicketsPage({
     dir: dir || undefined,
   });
   const exportUrl = useMemo(
-    () => `${apiBase}${advancedSearch ? "/search" : ""}/export${urlQuery}`,
-    [apiBase, advancedSearch, urlQuery],
+    () => `${apiBase}${usesSearch ? "/search" : ""}/export${urlQuery}`,
+    [apiBase, usesSearch, urlQuery],
   );
 
   const exportHandler = async () => {
@@ -344,6 +387,14 @@ export default function SupportTicketsPage({
         title={pageTitle}
         actions={
           <div className="flex flex-wrap gap-2">
+            {filterable ? (
+              <Button
+                variant="outline"
+                onClick={() => handleFilterOpenChange(true)}
+              >
+                <TranslatedText text="Filter" />
+              </Button>
+            ) : null}
             <Button
               variant="outline"
               onClick={exportHandler}
@@ -383,6 +434,40 @@ export default function SupportTicketsPage({
             onReset={handleReset}
             onRemoveChip={handleRemoveChip}
           />
+        ) : null}
+        {filterable ? (
+          <Dialog open={filterOpen} onOpenChange={handleFilterOpenChange}>
+            <DialogContent className="max-h-[calc(100vh-2rem)] overflow-y-auto sm:max-w-5xl">
+              <DialogHeader>
+                <DialogTitle>
+                  <TranslatedText text="Filter tickets" />
+                </DialogTitle>
+                <DialogDescription>
+                  <TranslatedText text="Combine any filters. Empty filters are ignored." />
+                </DialogDescription>
+              </DialogHeader>
+              <AdvancedSearchFilters
+                role={role}
+                bootstrap={bootstrap || undefined}
+                draft={draft}
+                errors={validationErrors}
+                chips={[]}
+                onChange={handleDraftChange}
+                onApply={handleApply}
+                onReset={handleReset}
+                onRemoveChip={handleRemoveChip}
+                onCancel={() => handleFilterOpenChange(false)}
+              />
+            </DialogContent>
+          </Dialog>
+        ) : null}
+        {filtersApplied ? (
+          <div className="mb-4 flex flex-wrap items-center gap-2 px-2">
+            <ActiveFilterChips chips={chips} onRemoveChip={handleRemoveChip} />
+            <Button variant="ghost" size="sm" onClick={handleReset}>
+              <TranslatedText text="Clear" />
+            </Button>
+          </div>
         ) : null}
         <DataState state={ticketsState} emptyMessage={emptyMessage}>
           <div className="max-w-full overflow-x-auto">

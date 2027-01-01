@@ -50,20 +50,36 @@ export function getTicketRoutes(sessionState: SessionState): AppRoute[] {
     {
       path: PATHS.supportTickets,
       element: (
-        <SupportTicketsPage sessionState={sessionState} view="assigned" />
+        <SupportTicketsPage
+          sessionState={sessionState}
+          view="assigned"
+          filterable
+        />
       ),
       requiresAuth: true,
       allowedRoles: ["support"],
     },
     {
       path: PATHS.supportTicketsOpen,
-      element: <SupportTicketsPage sessionState={sessionState} view="open" />,
+      element: (
+        <SupportTicketsPage
+          sessionState={sessionState}
+          view="open"
+          filterable
+        />
+      ),
       requiresAuth: true,
       allowedRoles: ["support"],
     },
     {
       path: PATHS.supportTicketsClosed,
-      element: <SupportTicketsPage sessionState={sessionState} view="closed" />,
+      element: (
+        <SupportTicketsPage
+          sessionState={sessionState}
+          view="closed"
+          filterable
+        />
+      ),
       requiresAuth: true,
       allowedRoles: ["support"],
     },

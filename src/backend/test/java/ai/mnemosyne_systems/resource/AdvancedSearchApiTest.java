@@ -726,6 +726,48 @@ class AdvancedSearchApiTest extends AccessTestSupport {
                 .body("items.id", Matchers.hasItem(ticket.id.intValue()));
     }
 
+    @Test
+    @TestSecurity(user = SUPPORT_EMAIL, roles = "support")
+    @JwtSecurity(claims = { @Claim(key = "email", value = SUPPORT_EMAIL), @Claim(key = "sub", value = "adv-support") })
+    void supportViewFiltersOnlyNarrowTheirOwnList() {
+        ensureUser("adv-support", SUPPORT_EMAIL, User.TYPE_SUPPORT);
+        Long companyId = seedCompany("ADV View Filter Co");
+        EntitlementData entry = seedEntitlement(companyId, "ADV View Filter Entitlement", "Normal");
+        Long otherCompanyId = seedCompany("ADV View Filter Other Co");
+        EntitlementData otherEntry = seedEntitlement(otherCompanyId, "ADV View Filter Other Entitlement", "Normal");
+        Ticket active = seedTicket(companyId, entry.id, "ADV View Filter Active", "Assigned", USER_EMAIL, SUPPORT_EMAIL,
+                null, null, entry.version100, null, null);
+        Ticket unassigned = seedTicket(companyId, entry.id, "ADV View Filter Open", "Open", USER_EMAIL, null, null,
+                null, entry.version100, null, null);
+        Ticket closed = seedTicket(companyId, entry.id, "ADV View Filter Closed", "Closed", USER_EMAIL, SUPPORT_EMAIL,
+                null, null, entry.version100, null, null);
+        Ticket closedOtherVersion = seedTicket(companyId, entry.id, "ADV View Filter Closed Later", "Closed",
+                USER_EMAIL, SUPPORT_EMAIL, null, null, entry.version101, null, null);
+        seedTicket(otherCompanyId, otherEntry.id, "ADV View Filter Closed Elsewhere", "Closed", USER_EMAIL,
+                SUPPORT_EMAIL, null, null, otherEntry.version100, null, null);
+
+        Assertions.assertEquals(Set.of(active.id),
+                searchAllIds(SUPPORT_PATH, Map.of("view", "assigned", "companyId", companyId)));
+        Assertions.assertEquals(Set.of(unassigned.id),
+                searchAllIds(SUPPORT_PATH, Map.of("view", "open", "companyId", companyId)));
+        Assertions.assertEquals(Set.of(closed.id, closedOtherVersion.id),
+                searchAllIds(SUPPORT_PATH, Map.of("view", "closed", "companyId", companyId)));
+        Assertions.assertEquals(Set.of(closed.id), searchAllIds(SUPPORT_PATH,
+                Map.of("view", "closed", "companyId", companyId, "affectsVersionId", entry.version100)));
+        Assertions.assertEquals(Set.of(), searchAllIds(SUPPORT_PATH,
+                Map.of("view", "closed", "companyId", companyId, "q", "ADV View Filter Active")));
+
+        RestAssured.given().queryParam("view", "closed").get(SUPPORT_PATH).then().statusCode(200)
+                .body("view", Matchers.equalTo("closed")).body("title", Matchers.equalTo("Closed tickets"));
+
+        String csv = RestAssured.given().queryParam("view", "closed").queryParam("companyId", companyId)
+                .get(SUPPORT_PATH + "/export").then().statusCode(200)
+                .header("Content-Disposition", Matchers.containsString("tickets-closed.csv")).extract().asString();
+        Assertions.assertTrue(csv.contains("ADV View Filter Closed Later"));
+        Assertions.assertFalse(csv.contains("ADV View Filter Active"));
+        Assertions.assertFalse(csv.contains("ADV View Filter Closed Elsewhere"));
+    }
+
     private void badRequest(Map<String, Object> parameters) {
         RestAssured.given().queryParams(parameters).get(SUPPORT_PATH).then().statusCode(400);
     }

@@ -83,11 +83,7 @@ public class SupportTicketApiResource {
         SupportTicketViewSupport.SupportTicketData data = SupportTicketViewSupport.buildTicketData(user);
         SupportTicketViewSupport.SupportTicketCounts counts = SupportTicketViewSupport.loadTicketCounts(user);
         String normalizedView = normalizeView(view);
-        List<Ticket> tickets = switch (normalizedView) {
-            case "open" -> data.openTickets();
-            case "closed" -> data.closedTickets();
-            default -> data.assignedTickets();
-        };
+        List<Ticket> tickets = ticketsForView(data, normalizedView);
         String searchTerm = TicketSearchSupport.normalizeSearchTerm(q);
         if (searchTerm != null) {
             tickets = TicketSearchSupport.combineTickets(data.assignedTickets(), data.openTickets(),
@@ -99,11 +95,7 @@ public class SupportTicketApiResource {
         List<SupportTicketSummary> pageItems = PaginationSupport.sortAndPaginate(allSummaries, sort, dir,
                 ticketSortColumns(), page, pageSize);
         PaginationSupport.PaginationMeta meta = PaginationSupport.meta(page, pageSize, totalItems);
-        String title = switch (normalizedView) {
-            case "open" -> "Open tickets";
-            case "closed" -> "Closed tickets";
-            default -> "Tickets";
-        };
+        String title = viewTitle(normalizedView);
         return new SupportTicketListResponse(normalizedView, title, counts.assignedCount(), counts.openCount(),
                 "/support/tickets/new", searchTerm, pageItems, meta.page(), meta.pageSize(), meta.totalItems(),
                 meta.totalPages());
@@ -112,13 +104,13 @@ public class SupportTicketApiResource {
     @GET
     @Path("/search")
     @Transactional
-    public SupportTicketListResponse search(@Context UriInfo uriInfo, @QueryParam("page") Integer page,
-            @QueryParam("pageSize") Integer pageSize, @QueryParam("sort") String sort, @QueryParam("dir") String dir) {
+    public SupportTicketListResponse search(@Context UriInfo uriInfo, @QueryParam("view") String view,
+            @QueryParam("page") Integer page, @QueryParam("pageSize") Integer pageSize, @QueryParam("sort") String sort,
+            @QueryParam("dir") String dir) {
         User user = currentUser.get();
         SupportTicketViewSupport.SupportTicketData data = SupportTicketViewSupport.buildTicketData(user);
         SupportTicketViewSupport.SupportTicketCounts counts = SupportTicketViewSupport.loadTicketCounts(user);
-        List<Ticket> scoped = TicketSearchSupport.combineTickets(data.assignedTickets(), data.openTickets(),
-                data.closedTickets());
+        List<Ticket> scoped = searchScope(data, view);
         TicketAdvancedSearchSupport.Criteria criteria = TicketAdvancedSearchSupport.parse(uriInfo, user,
                 ticketCustomFieldService);
         List<Ticket> tickets = TicketAdvancedSearchSupport.filter(scoped, criteria, user, data.messageDates(),
@@ -130,7 +122,9 @@ public class SupportTicketApiResource {
         List<SupportTicketSummary> pageItems = PaginationSupport.sortAndPaginate(allSummaries, sort, dir,
                 ticketSortColumns(), page, pageSize);
         PaginationSupport.PaginationMeta meta = PaginationSupport.meta(page, pageSize, totalItems);
-        return new SupportTicketListResponse("advanced", "Search results", counts.assignedCount(), counts.openCount(),
+        String normalizedView = view == null ? "advanced" : normalizeView(view);
+        String title = view == null ? "Search results" : viewTitle(normalizedView);
+        return new SupportTicketListResponse(normalizedView, title, counts.assignedCount(), counts.openCount(),
                 "/support/tickets/new", criteria.q(), pageItems, meta.page(), meta.pageSize(), meta.totalItems(),
                 meta.totalPages());
     }
@@ -191,12 +185,11 @@ public class SupportTicketApiResource {
     @Path("/search/export")
     @Transactional
     @Produces("text/csv")
-    public Response searchExport(@Context UriInfo uriInfo, @QueryParam("sort") String sort,
-            @QueryParam("dir") String dir) {
+    public Response searchExport(@Context UriInfo uriInfo, @QueryParam("view") String view,
+            @QueryParam("sort") String sort, @QueryParam("dir") String dir) {
         User user = currentUser.get();
         SupportTicketViewSupport.SupportTicketData data = SupportTicketViewSupport.buildTicketData(user);
-        List<Ticket> scoped = TicketSearchSupport.combineTickets(data.assignedTickets(), data.openTickets(),
-                data.closedTickets());
+        List<Ticket> scoped = searchScope(data, view);
         TicketAdvancedSearchSupport.Criteria criteria = TicketAdvancedSearchSupport.parse(uriInfo, user,
                 ticketCustomFieldService);
         List<Ticket> tickets = TicketAdvancedSearchSupport.filter(scoped, criteria, user, data.messageDates(),
@@ -205,7 +198,8 @@ public class SupportTicketApiResource {
         List<SupportTicketSummary> all = tickets.stream()
                 .map(ticket -> toSummary(displayTickets.getOrDefault(ticket.id, ticket), data)).toList();
         byte[] csv = csvExportService.exportSummaries(PaginationSupport.sortOnly(all, sort, dir, ticketSortColumns()));
-        return Response.ok(csv).header("Content-Disposition", "attachment; filename=\"tickets-search.csv\"").build();
+        String fileName = "tickets-" + (view == null ? "search" : normalizeView(view)) + ".csv";
+        return Response.ok(csv).header("Content-Disposition", "attachment; filename=\"" + fileName + "\"").build();
     }
 
     @GET
@@ -323,6 +317,30 @@ public class SupportTicketApiResource {
             throw new NotFoundException();
         }
         return crossReferenceService.getReferences(ticket, null, "/support/tickets/", currentUser.get());
+    }
+
+    /** Without a view the search covers every ticket list of the user; with one it only narrows that list. */
+    private List<Ticket> searchScope(SupportTicketViewSupport.SupportTicketData data, String view) {
+        if (view == null) {
+            return TicketSearchSupport.combineTickets(data.assignedTickets(), data.openTickets(), data.closedTickets());
+        }
+        return ticketsForView(data, normalizeView(view));
+    }
+
+    private List<Ticket> ticketsForView(SupportTicketViewSupport.SupportTicketData data, String normalizedView) {
+        return switch (normalizedView) {
+            case "open" -> data.openTickets();
+            case "closed" -> data.closedTickets();
+            default -> data.assignedTickets();
+        };
+    }
+
+    private String viewTitle(String normalizedView) {
+        return switch (normalizedView) {
+            case "open" -> "Open tickets";
+            case "closed" -> "Closed tickets";
+            default -> "Tickets";
+        };
     }
 
     private String normalizeView(String view) {
