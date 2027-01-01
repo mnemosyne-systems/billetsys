@@ -46,7 +46,8 @@ class TicketApiReferenceVisibilityTest extends AccessTestSupport {
 
     private static final List<String> TEST_TICKET_TITLES = List.of("APIREF_MAIN_TICKET", "APIREF_ACCESSIBLE_TITLE",
             "APIREF_OTHER_REQUESTER_TITLE", "APIREF_PRIVATE_ACCESSIBLE_TITLE", "APIREF_CONFIDENTIAL_COMPANY_B_TITLE",
-            "APIREF_SUPERUSER_CREATED_TITLE", "APIREF_SUPERUSER_GROUPED_TITLE", "APIREF_USER_CREATED_TITLE");
+            "APIREF_SUPERUSER_CREATED_TITLE", "APIREF_SUPERUSER_GROUPED_TITLE", "APIREF_SUPPORT_CREATED_TITLE",
+            "APIREF_USER_CREATED_TITLE");
     private static final List<String> TEST_ARTICLE_TITLES = List.of("APIREF_PUBLIC_ARTICLE_TITLE",
             "APIREF_INTERNAL_SUPPORT_ARTICLE_TITLE");
 
@@ -412,6 +413,39 @@ class TicketApiReferenceVisibilityTest extends AccessTestSupport {
                     grouped, CrossReferenceService.TARGET_TYPE_TICKET, seeded.sameCoOtherId()));
             Assertions.assertEquals(0L, CrossReference.count("sourceTicket = ?1 and targetType = ?2 and targetId = ?3",
                     grouped, CrossReferenceService.TARGET_TYPE_TICKET, seeded.otherCompanyId()));
+        });
+    }
+
+    @Test
+    @TestSecurity(user = "apiref-support", roles = "support")
+    @JwtSecurity(claims = { @Claim(key = "email", value = SUPPORT_EMAIL),
+            @Claim(key = "sub", value = "apiref-support") })
+    void supportTicketCreationExtractsCrossReferencesFromInitialMessage() {
+        SeededTickets seeded = seedCrossReferences();
+        TicketFormIds formIds = ensureTicketFormIds(seeded.ticketAId());
+        Long companyAId = QuarkusTransaction.requiringNew().call(() -> {
+            Ticket t = Ticket.findById(seeded.ticketAId());
+            return t.company.id;
+        });
+
+        RestAssured.given().redirects().follow(false).multiPart("status", "Open")
+                .multiPart("title", "APIREF_SUPPORT_CREATED_TITLE")
+                .multiPart("message",
+                        "Support ticket referencing #[" + seeded.accessibleId() + "], #[" + seeded.otherCompanyId()
+                                + "], and $[" + seeded.publicArticleId() + "]")
+                .multiPart("companyId", companyAId).multiPart("companyEntitlementId", formIds.companyEntitlementId())
+                .multiPart("categoryId", formIds.categoryId()).multiPart("affectsVersionId", formIds.versionId())
+                .post("/support/tickets").then().statusCode(303);
+
+        QuarkusTransaction.requiringNew().run(() -> {
+            Ticket created = Ticket.find("title", "APIREF_SUPPORT_CREATED_TITLE").firstResult();
+            Assertions.assertNotNull(created);
+            Assertions.assertEquals(1L, CrossReference.count("sourceTicket = ?1 and targetType = ?2 and targetId = ?3",
+                    created, CrossReferenceService.TARGET_TYPE_TICKET, seeded.accessibleId()));
+            Assertions.assertEquals(1L, CrossReference.count("sourceTicket = ?1 and targetType = ?2 and targetId = ?3",
+                    created, CrossReferenceService.TARGET_TYPE_TICKET, seeded.otherCompanyId()));
+            Assertions.assertEquals(1L, CrossReference.count("sourceTicket = ?1 and targetType = ?2 and targetId = ?3",
+                    created, CrossReferenceService.TARGET_TYPE_ARTICLE, seeded.publicArticleId()));
         });
     }
 }
